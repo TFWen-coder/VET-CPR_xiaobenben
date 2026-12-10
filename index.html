@@ -3223,7 +3223,10 @@ function FluidsDefibView({
     className: "mt-3 text-xs text-amber-300 bg-amber-500/5 border border-amber-500/20 rounded-lg px-3 py-2"
   }, t('catOverload')), species === 'rabbit' && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 text-xs text-emerald-300 bg-emerald-500/5 border border-emerald-500/20 rounded-lg px-3 py-2"
-  }, t('rabbitOverload'))), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
+  }, t('rabbitOverload'))), /*#__PURE__*/React.createElement(FluidPlanSection, {
+    w: w,
+    species: species
+  }), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-3 mb-3"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-1.5 h-6 bg-cyan-500 rounded-full"
@@ -3314,6 +3317,503 @@ function FluidsDefibView({
   })), /*#__PURE__*/React.createElement("p", {
     className: "mt-3 text-xs text-slate-400 leading-relaxed"
   }, t('defibNote'))));
+}
+// ───────────────────────────────────────────────────────────────
+// 維持輸液速率與熱量需求（輸液 / 電擊 分頁，緊接在休克輸液之後）
+// 輸液：2024 AAHA Fluid Therapy Guidelines Table 9、Box 3
+//   ・維持量三種公式並列（指引說明沒有證據顯示哪一種較好）
+//   ・缺水量 = 體重 × 脫水 %，於 12–24 小時補完；持續流失依進出量另外加上
+//   ・兔：100 mL/kg/day ≈ 4 mL/kg/hr（UNSW 兔腸胃停滯指引，引 Varga 2014、Grint 2013）
+//         或 120 mL/kg/day（Merck Veterinary Manual, Mayer 2021 的飲水量研究）
+// 熱量：2021 AAHA Nutrition and Weight Management Guidelines Box 1
+//   ・RER = 70 × BW^0.75；MER = RER × 生命階段係數
+//   ・住院以 RER 為目標、不乘疾病係數；厭食 > 3 天：⅓ → ⅔ → 全量（Liss 2019）
+//   ・再餵食症候群高風險：25–50% RER 起始，4–7 天達 RER（MSPCA 2026）
+//   ・兔：BMR = 70 × BW^0.75 × 疾病係數 1.2–2.0；飢餓／消瘦 0.5–0.9（Merck, Mayer 2021）
+// ───────────────────────────────────────────────────────────────
+
+const MAINT_FORMULAS = {
+  dog: [{
+    id: 'allo',
+    label: '132 × BW^0.75',
+    calc: w => 132 * Math.pow(w, 0.75),
+    expr: w => `132 × ${nf(w, 1)}^0.75 = 132 × ${nf(Math.pow(w, 0.75), 2)}`
+  }, {
+    id: 'perkg',
+    label: '60 mL/kg/day',
+    calc: w => 60 * w,
+    expr: w => `60 mL/kg/day × ${nf(w, 1)} kg`
+  }, {
+    id: 'lin',
+    label: '30 × BW + 70',
+    calc: w => 30 * w + 70,
+    expr: w => `30 × ${nf(w, 1)} + 70`
+  }],
+  cat: [{
+    id: 'allo',
+    label: '80 × BW^0.75',
+    calc: w => 80 * Math.pow(w, 0.75),
+    expr: w => `80 × ${nf(w, 1)}^0.75 = 80 × ${nf(Math.pow(w, 0.75), 2)}`
+  }, {
+    id: 'perkg',
+    label: '40 mL/kg/day',
+    calc: w => 40 * w,
+    expr: w => `40 mL/kg/day × ${nf(w, 1)} kg`
+  }, {
+    id: 'lin',
+    label: '30 × BW + 70',
+    calc: w => 30 * w + 70,
+    expr: w => `30 × ${nf(w, 1)} + 70`
+  }],
+  rabbit: [{
+    id: 'r100',
+    label: '100 mL/kg/day',
+    calc: w => 100 * w,
+    expr: w => `100 mL/kg/day × ${nf(w, 1)} kg`
+  }, {
+    id: 'r120',
+    label: '120 mL/kg/day',
+    calc: w => 120 * w,
+    expr: w => `120 mL/kg/day × ${nf(w, 1)} kg`
+  }]
+};
+const DEHYD_PCTS = ['0', '5', '6', '7', '8', '10', '12'];
+const REHYD_HOURS = ['12', '18', '24'];
+const FP_S = {
+  zh: {
+    section: '維持輸液與熱量需求',
+    cn: '輸液速率：維持＋補水＋持續流失', sub: '休克穩定後使用。缺水量依理學檢查估計的脫水 % 計算，於 12–24 小時補完；持續流失另外加上。',
+    formula: '維持量公式',
+    formulaNote: '2024 AAHA 指引並列三種維持量公式，並說明沒有證據顯示哪一種比較好。線性公式（30 × BW + 70）在很小或很大的動物誤差較大。',
+    formulaNoteRabbit: '兔的維持量約為犬貓的兩倍：100 mL/kg/day（約 4 mL/kg/hr）是常用值；代謝研究測得的飲水量約 120 mL/kg/day。',
+    dehyd: '脫水程度', none: '無', hours: '缺水分幾小時補完',
+    loss: '持續流失（估計）', lossHint: '嘔吐、腹瀉、多尿等的每日量',
+    rate1: '前 {h} 小時輸液速率', rateOnly: '輸液速率', rate2: '補完之後（維持＋流失）', perKg: '{v} mL/kg/hr',
+    day1: '第一個 24 小時總量', day1Sub: '維持 {m}＋缺水 {d}＋流失 {l} mL',
+    s1: '維持量（{f}）', s1out: '{d} mL/day ＝ {h} mL/hr',
+    s2: '缺水量 ＝ 體重 × 脫水 %', s3: '分 {h} 小時補完', s4: '持續流失平均到 24 小時',
+    s5: '加總：前 {h} 小時的速率', s5only: '加總：輸液速率',
+    noteShock: '休克先依上方的 bolus 復甦，灌流改善後再用本表。',
+    noteMult: '依缺水量計算，不要用「兩倍維持量」之類的固定倍數 — 固定倍數可能補不夠，也可能造成過載。',
+    noteRecheck: '脫水 % 是估計值：補水期間持續評估體重、尿量、呼吸速率與肺音，再調整速率。補鉀的速度上限見「電解質 / 輸血」分頁。',
+    overCat: '⚠ 貓容易輸液過載：呼吸變快、出現濕囉音或體重快速上升時，放慢或停止。',
+    overRabbit: '⚠ 兔容易輸液過載與低體溫：小量分次給，留意呼吸與體溫。'
+  },
+  en: {
+    section: 'Maintenance fluids & energy needs',
+    cn: 'Fluid rate: maintenance + rehydration + ongoing losses', sub: 'For use once shock is stabilised. The deficit comes from the % dehydration estimated on examination and is replaced over 12–24 hours; ongoing losses are added on top.',
+    formula: 'Maintenance formula',
+    formulaNote: 'The 2024 AAHA guidelines list three maintenance formulas side by side and note there is no evidence that any one is superior. The linear formula (30 × BW + 70) is less accurate in very small or very large animals.',
+    formulaNoteRabbit: 'Rabbits need about twice the maintenance volume of dogs and cats: 100 mL/kg/day (about 4 mL/kg/hr) is the usual figure, and metabolic studies measured water intake of about 120 mL/kg/day.',
+    dehyd: 'Dehydration', none: 'none', hours: 'Replace the deficit over',
+    loss: 'Ongoing losses (estimate)', lossHint: 'vomiting, diarrhoea, polyuria — per day',
+    rate1: 'Rate for the first {h} hr', rateOnly: 'Fluid rate', rate2: 'After the deficit (maintenance + losses)', perKg: '{v} mL/kg/hr',
+    day1: 'Total for the first 24 hr', day1Sub: 'maintenance {m} + deficit {d} + losses {l} mL',
+    s1: 'Maintenance ({f})', s1out: '{d} mL/day = {h} mL/hr',
+    s2: 'Deficit = body weight × % dehydration', s3: 'Replaced over {h} hours', s4: 'Ongoing losses spread over 24 hours',
+    s5: 'Total rate for the first {h} hours', s5only: 'Total fluid rate',
+    noteShock: 'Resuscitate shock with the boluses above first; use this plan once perfusion has improved.',
+    noteMult: 'Base the rate on the deficit rather than a fixed multiple such as "twice maintenance" — a blanket multiple can under-replace or overload.',
+    noteRecheck: '% dehydration is an estimate: keep reassessing body weight, urine output, respiratory rate and lung sounds during rehydration, and adjust. For the potassium rate ceiling see the Lytes / Transfusion tab.',
+    overCat: '⚠ Cats overload easily: slow down or stop if the respiratory rate rises, crackles appear or body weight climbs quickly.',
+    overRabbit: '⚠ Rabbits are prone to fluid overload and hypothermia: give small split volumes and watch breathing and temperature.'
+  },
+  ja: {
+    section: '維持輸液とエネルギー要求量',
+    cn: '輸液速度：維持＋補水＋継続的喪失', sub: 'ショック安定後に使用します。欠乏量は身体検査で推定した脱水 % から計算し、12–24 時間で補正します。継続的な喪失は別に上乗せします。',
+    formula: '維持量の計算式',
+    formulaNote: '2024 AAHA ガイドラインは 3 つの維持量計算式を併記し、どれが優れているかを示すエビデンスはないとしています。線形式（30 × BW + 70）はごく小さい・大きい動物で誤差が大きくなります。',
+    formulaNoteRabbit: 'ウサギの維持量は犬猫の約 2 倍です。100 mL/kg/day（約 4 mL/kg/hr）が一般的な値で、代謝研究では飲水量が約 120 mL/kg/day と測定されています。',
+    dehyd: '脱水の程度', none: 'なし', hours: '欠乏量の補正時間',
+    loss: '継続的な喪失（推定）', lossHint: '嘔吐・下痢・多尿などの 1 日量',
+    rate1: '最初の {h} 時間の輸液速度', rateOnly: '輸液速度', rate2: '補正後（維持＋喪失）', perKg: '{v} mL/kg/hr',
+    day1: '最初の 24 時間の総量', day1Sub: '維持 {m}＋欠乏 {d}＋喪失 {l} mL',
+    s1: '維持量（{f}）', s1out: '{d} mL/day ＝ {h} mL/hr',
+    s2: '欠乏量 ＝ 体重 × 脱水 %', s3: '{h} 時間で補正', s4: '継続的な喪失を 24 時間に配分',
+    s5: '合計：最初の {h} 時間の速度', s5only: '合計：輸液速度',
+    noteShock: 'ショックは上記のボーラスでまず蘇生し、灌流が改善してからこの計画を使います。',
+    noteMult: '「維持量の 2 倍」のような固定倍数ではなく、欠乏量に基づいて計算します — 固定倍数は補正不足にも輸液過剰にもなり得ます。',
+    noteRecheck: '脱水 % は推定値です。補水中も体重・尿量・呼吸数・肺音を再評価して速度を調整します。カリウムの速度上限は「電解質 / 輸血」タブを参照。',
+    overCat: '⚠ 猫は輸液過剰になりやすい：呼吸数の増加、ラ音の出現、体重の急増があれば減速または中止します。',
+    overRabbit: '⚠ ウサギは輸液過剰と低体温に弱い：少量分割で投与し、呼吸と体温を観察します。'
+  }
+};
+function FluidPlanCard({
+  w,
+  species
+}) {
+  const lang = useLang();
+  const S = FP_S[lang] || FP_S.zh;
+  const list = MAINT_FORMULAS[species] || MAINT_FORMULAS.dog;
+  const [fid, setFid] = useState('allo');
+  const [pct, setPct] = useState('0');
+  const [hrs, setHrs] = useState('24');
+  const [loss, setLoss] = useState('');
+  // 換到兔時沒有 allo 公式，退回該物種的第一個
+  const f = list.find(x => x.id === fid) || list[0];
+  const ok = w > 0;
+  const maintDay = ok ? f.calc(w) : 0;
+  const maintHr = maintDay / 24;
+  const p = parseFloat(pct) || 0;
+  const h = parseFloat(hrs) || 24;
+  const deficit = ok ? w * p / 100 * 1000 : 0;
+  const defHr = deficit / h;
+  const lossDay = Math.max(parseFloat(loss) || 0, 0);
+  const lossHr = lossDay / 24;
+  const rate1 = maintHr + defHr + lossHr;
+  const rate2 = maintHr + lossHr;
+  // 補水時數最多 24 小時，所以第一天總量就是三者相加
+  const day1 = maintDay + deficit + lossDay;
+  const hasDef = deficit > 0;
+  const parts = [maintHr, defHr, lossHr].filter(v => v > 0).map(v => fmt(v));
+  const steps = ok ? [{
+    label: fill(S.s1, { f: f.label }),
+    expr: f.expr(w),
+    out: fill(S.s1out, { d: fmt(maintDay), h: fmt(maintHr) })
+  }].concat(hasDef ? [{
+    label: S.s2,
+    expr: `= ${nf(w, 1)} kg × ${p}% × 1000 mL/L`,
+    out: `${fmt(deficit)} mL`
+  }, {
+    label: fill(S.s3, { h: h }),
+    expr: `${fmt(deficit)} mL ÷ ${h} hr`,
+    out: `${fmt(defHr)} mL/hr`
+  }] : [], lossDay > 0 ? [{
+    label: S.s4,
+    expr: `${fmt(lossDay)} mL ÷ 24 hr`,
+    out: `${fmt(lossHr)} mL/hr`
+  }] : [], [{
+    label: hasDef ? fill(S.s5, { h: h }) : S.s5only,
+    expr: parts.join(' + ') + ' mL/hr',
+    out: `${fmt(rate1)} mL/hr（${fmt(rate1 / w)} mL/kg/hr）`
+  }]) : [];
+  return /*#__PURE__*/React.createElement(CalcCard, {
+    title: "Fluid Plan",
+    cn: S.cn,
+    color: "emerald",
+    sub: S.sub
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "space-y-3"
+  }, /*#__PURE__*/React.createElement(Seg, {
+    label: S.formula,
+    value: f.id,
+    onChange: setFid,
+    color: "emerald",
+    options: list.map(x => ({
+      value: x.id,
+      label: ok ? `${x.label} · ${fmt(x.calc(w))} mL/d` : x.label
+    }))
+  }), /*#__PURE__*/React.createElement(Seg, {
+    label: S.dehyd,
+    value: pct,
+    onChange: setPct,
+    color: "emerald",
+    options: DEHYD_PCTS.map(v => ({
+      value: v,
+      label: v === '0' ? S.none : `${v}%`
+    }))
+  }), p > 0 && /*#__PURE__*/React.createElement(Seg, {
+    label: S.hours,
+    value: hrs,
+    onChange: setHrs,
+    color: "emerald",
+    options: REHYD_HOURS.map(v => ({
+      value: v,
+      label: `${v} hr`
+    }))
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "max-w-[14rem]"
+  }, /*#__PURE__*/React.createElement(NumField, {
+    label: S.loss,
+    value: loss,
+    onChange: setLoss,
+    unit: "mL/day",
+    step: "10",
+    hint: S.lossHint
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: `grid grid-cols-1 ${hasDef ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`
+  }, /*#__PURE__*/React.createElement(BigStat, {
+    label: hasDef ? fill(S.rate1, { h: h }) : S.rateOnly,
+    value: ok ? fmt(rate1) : '—',
+    unit: "mL/hr",
+    sub: ok ? fill(S.perKg, { v: fmt(rate1 / w) }) : '—',
+    color: "emerald",
+    highlight: true
+  }), hasDef && /*#__PURE__*/React.createElement(BigStat, {
+    label: S.rate2,
+    value: ok ? fmt(rate2) : '—',
+    unit: "mL/hr",
+    sub: ok ? fill(S.perKg, { v: fmt(rate2 / w) }) : '—',
+    color: "emerald"
+  }), /*#__PURE__*/React.createElement(BigStat, {
+    label: S.day1,
+    value: ok ? fmt(day1) : '—',
+    unit: "mL",
+    sub: ok ? fill(S.day1Sub, { m: fmt(maintDay), d: hasDef ? fmt(deficit) : '0', l: lossDay > 0 ? fmt(lossDay) : '0' }) : '—',
+    color: "cyan"
+  })), /*#__PURE__*/React.createElement(Formula, {
+    steps: steps,
+    color: "emerald"
+  }), species === 'cat' && /*#__PURE__*/React.createElement(Warn, {
+    tone: "amber"
+  }, S.overCat), species === 'rabbit' && /*#__PURE__*/React.createElement(Warn, {
+    tone: "amber"
+  }, S.overRabbit), /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, species === 'rabbit' ? S.formulaNoteRabbit : S.formulaNote), /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteShock, ' ', S.noteMult), /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteRecheck));
+}
+
+// 生命階段係數（2021 AAHA Nutrition and Weight Management Guidelines, Box 1）
+const LIFE_STAGES = {
+  dog: [{ id: 'neut', f: [1.4, 1.6] }, { id: 'intact', f: [1.6, 1.8] }, { id: 'obese', f: [1.0, 1.2] }, { id: 'loss', f: [1.0, 1.0] }, { id: 'pup1', f: [3.0, 3.0] }, { id: 'pup2', f: [2.0, 2.0] }],
+  cat: [{ id: 'neut', f: [1.2, 1.4] }, { id: 'intact', f: [1.4, 1.6] }, { id: 'obese', f: [1.0, 1.0] }, { id: 'loss', f: [0.8, 0.8] }, { id: 'kit', f: [2.5, 2.5] }]
+};
+const EN_S = {
+  zh: {
+    cn: '熱量需求：RER／MER 與餵食量', sub: '住院動物以 RER 為目標；MER 用於健康動物或出院後的餵食計畫。輸入飲食的熱量密度，就能換算每日與每餐份量。',
+    subRabbit: '兔以哺乳類通用的 BMR（70 × BW^0.75）乘上疾病係數估算。輸入飲食的熱量密度，就能換算份量。',
+    rer: 'RER（住院目標）', rerSub: '70 × BW^0.75', mer: 'MER（健康／出院）', merSub: '{s}．× {f}',
+    bmr: 'BMR', rbGoal: '生病兔的目標', rbGoalSub: '× 1.2–2.0',
+    stage: '生命階段（算 MER 用）', risk: '起始方式',
+    riskStd: '一般（厭食 > 3 天）', riskHigh: '再餵食症候群高風險', rbStd: '生病（× 1.2–2.0）', rbHigh: '飢餓／消瘦（× 0.5–0.9）',
+    dens: '飲食熱量密度', densHint: '看包裝標示', unit: '單位', can: '罐', meals: '每日餐數',
+    colItem: '項目', colKcal: 'kcal/day', colDay: '每日量', colMeal: '每餐', colCri: 'CRI',
+    d1: '第 1 天 ⅓ RER', d2: '第 2 天 ⅔ RER', d3: '第 3 天起 RER',
+    rf25: '起始 25% RER', rf50: '起始 50% RER', rfGoal: '4–7 天內達 RER',
+    s1: 'RER ＝ 70 × BW^0.75', s1rb: 'BMR ＝ 70 × BW^0.75', s2: 'MER ＝ RER × 生命階段係數', s3: '換算每日份量（以 {k} 計）',
+    noteIllness: '住院動物以 RER 為目標，不再乘疾病係數；過度餵食會造成胰島素阻抗、高血糖與低血磷。',
+    noteRamp: '厭食超過 3 天：第 1 天給 ⅓ RER、第 2 天 ⅔、第 3 天全量。',
+    noteRefeed: '⚠ 長期飢餓、極度消瘦、高齡或重症：從 25–50% RER（約 5–10 kcal/kg/day）開始，4–7 天才達到 RER。電解質與血糖每 4–6 小時監測到穩定；磷、鉀、鎂下降超過 20% 就要懷疑再餵食症候群。貓在約 6 kcal/kg/day 也曾發生。',
+    noteMer: 'MER 係數只是起點，依體重與 BCS 調整；減重以理想體重計算。',
+    noteRabbit: '兔的係數：生病 1.2–2.0、成長期 1.5–3.0、飢餓或消瘦 0.5–0.9。犬貓的住院漸進表不適用於兔；輔助餵食以高纖維配方為主。',
+    noteCri: 'CRI 欄只在單位選 kcal/mL 時出現（流質飲食經餵管 24 小時持續給）。',
+    st: { neut: '已結紮', intact: '未結紮', obese: '不太活動／易胖', loss: '減重', pup1: '幼犬 < 4 月', pup2: '幼犬 ≥ 4 月', kit: '幼貓' }
+  },
+  en: {
+    cn: 'Energy needs: RER / MER and amount to feed', sub: 'Feed hospitalised patients to RER; MER is for healthy animals or the plan after discharge. Enter the diet\'s energy density to convert to daily and per-meal amounts.',
+    subRabbit: 'For rabbits the general mammalian BMR (70 × BW^0.75) is multiplied by an illness factor. Enter the diet\'s energy density to convert to amounts.',
+    rer: 'RER (inpatient target)', rerSub: '70 × BW^0.75', mer: 'MER (healthy / discharge)', merSub: '{s} · × {f}',
+    bmr: 'BMR', rbGoal: 'Target for a sick rabbit', rbGoalSub: '× 1.2–2.0',
+    stage: 'Life stage (for MER)', risk: 'Starting plan',
+    riskStd: 'Standard (anorexic > 3 days)', riskHigh: 'High refeeding risk', rbStd: 'Sick (× 1.2–2.0)', rbHigh: 'Starved / emaciated (× 0.5–0.9)',
+    dens: 'Diet energy density', densHint: 'from the label', unit: 'Unit', can: 'can', meals: 'Meals per day',
+    colItem: 'Step', colKcal: 'kcal/day', colDay: 'Per day', colMeal: 'Per meal', colCri: 'CRI',
+    d1: 'Day 1 ⅓ RER', d2: 'Day 2 ⅔ RER', d3: 'Day 3 on: RER',
+    rf25: 'Start 25% RER', rf50: 'Start 50% RER', rfGoal: 'RER within 4–7 days',
+    s1: 'RER = 70 × BW^0.75', s1rb: 'BMR = 70 × BW^0.75', s2: 'MER = RER × life-stage factor', s3: 'Daily amount (at {k})',
+    noteIllness: 'Feed hospitalised patients to RER without an illness factor; overfeeding causes insulin resistance, hyperglycaemia and hypophosphataemia.',
+    noteRamp: 'Anorexic for more than 3 days: give ⅓ RER on day 1, ⅔ on day 2 and the full amount on day 3.',
+    noteRefeed: '⚠ Prolonged starvation, severe emaciation, older age or critical illness: start at 25–50% RER (about 5–10 kcal/kg/day) and take 4–7 days to reach RER. Monitor electrolytes and glucose every 4–6 hours until stable; a fall of more than 20% in phosphorus, potassium or magnesium should raise suspicion of refeeding syndrome. It has occurred in cats at about 6 kcal/kg/day.',
+    noteMer: 'MER factors are a starting point — adjust to body weight and BCS; for weight loss, calculate from ideal weight.',
+    noteRabbit: 'Rabbit factors: sick 1.2–2.0, growth 1.5–3.0, starved or emaciated 0.5–0.9. The dog and cat inpatient ramp does not apply to rabbits; assisted feeding relies on high-fibre formulas.',
+    noteCri: 'The CRI column appears only with kcal/mL (liquid diet by feeding tube over 24 hours).',
+    st: { neut: 'Neutered', intact: 'Intact', obese: 'Inactive / obesity-prone', loss: 'Weight loss', pup1: 'Puppy < 4 mo', pup2: 'Puppy ≥ 4 mo', kit: 'Kitten' }
+  },
+  ja: {
+    cn: 'エネルギー要求量：RER／MER と給与量', sub: '入院動物は RER を目標にします。MER は健康な動物や退院後の給与計画に使います。食事のエネルギー密度を入力すると 1 日量と 1 回量に換算します。',
+    subRabbit: 'ウサギは哺乳類共通の BMR（70 × BW^0.75）に疾病係数を掛けて推定します。食事のエネルギー密度を入力すると給与量に換算します。',
+    rer: 'RER（入院時の目標）', rerSub: '70 × BW^0.75', mer: 'MER（健康時・退院後）', merSub: '{s}・× {f}',
+    bmr: 'BMR', rbGoal: '病気のウサギの目標', rbGoalSub: '× 1.2–2.0',
+    stage: 'ライフステージ（MER 用）', risk: '開始方法',
+    riskStd: '通常（食欲不振 > 3 日）', riskHigh: 'リフィーディング症候群の高リスク', rbStd: '病気（× 1.2–2.0）', rbHigh: '飢餓・削痩（× 0.5–0.9）',
+    dens: '食事のエネルギー密度', densHint: 'パッケージ表示を参照', unit: '単位', can: '缶', meals: '1 日の給餌回数',
+    colItem: '段階', colKcal: 'kcal/day', colDay: '1 日量', colMeal: '1 回量', colCri: 'CRI',
+    d1: '1 日目 ⅓ RER', d2: '2 日目 ⅔ RER', d3: '3 日目以降 RER',
+    rf25: '開始 25% RER', rf50: '開始 50% RER', rfGoal: '4–7 日で RER へ',
+    s1: 'RER ＝ 70 × BW^0.75', s1rb: 'BMR ＝ 70 × BW^0.75', s2: 'MER ＝ RER × ライフステージ係数', s3: '1 日量への換算（{k}）',
+    noteIllness: '入院動物は疾病係数を掛けず RER を目標にします。過剰給与はインスリン抵抗性、高血糖、低リン血症の原因になります。',
+    noteRamp: '食欲不振が 3 日を超える場合：1 日目は ⅓ RER、2 日目は ⅔、3 日目に全量を与えます。',
+    noteRefeed: '⚠ 長期の飢餓、重度の削痩、高齢または重症例：25–50% RER（約 5–10 kcal/kg/day）から開始し、4–7 日かけて RER に到達させます。電解質と血糖は安定するまで 4–6 時間ごとに測定し、リン・カリウム・マグネシウムが 20% 以上低下したらリフィーディング症候群を疑います。猫では約 6 kcal/kg/day でも発生しています。',
+    noteMer: 'MER 係数は出発点です。体重と BCS をみて調整し、減量は理想体重で計算します。',
+    noteRabbit: 'ウサギの係数：病気 1.2–2.0、成長期 1.5–3.0、飢餓・削痩 0.5–0.9。犬猫の入院時の段階的増量はウサギには当てはまらず、強制給餌は高繊維のフードが基本です。',
+    noteCri: 'CRI 欄は単位が kcal/mL のときだけ表示されます（流動食を栄養チューブで 24 時間持続投与）。',
+    st: { neut: '去勢・避妊済み', intact: '未去勢・未避妊', obese: '低活動・肥満傾向', loss: '減量', pup1: '子犬 4 か月未満', pup2: '子犬 4 か月以上', kit: '子猫' }
+  }
+};
+const facTxt = f => f[0] === f[1] ? nf(f[0], 1) : `${nf(f[0], 1)}–${nf(f[1], 1)}`;
+function EnergyCard({
+  w,
+  species
+}) {
+  const lang = useLang();
+  const S = EN_S[lang] || EN_S.zh;
+  const rabbit = species === 'rabbit';
+  const stages = LIFE_STAGES[species] || [];
+  const [stage, setStage] = useState('neut');
+  const [risk, setRisk] = useState('std');
+  const [dens, setDens] = useState('');
+  const [unit, setUnit] = useState('ml');
+  const [meals, setMeals] = useState('4');
+  const ok = w > 0;
+  // 犬貓為 RER，兔為 BMR；兩者公式相同（70 × BW^0.75）
+  const base = ok ? 70 * Math.pow(w, 0.75) : 0;
+  const st = stages.find(s => s.id === stage) || stages[0];
+  const merLo = st ? base * st.f[0] : 0;
+  const merHi = st ? base * st.f[1] : 0;
+  const high = risk === 'high';
+  const rows = rabbit ? high ? [{ k: '0.5 × BMR', v: base * 0.5 }, { k: '0.9 × BMR', v: base * 0.9 }] : [{ k: '1.2 × BMR', v: base * 1.2 }, { k: '2.0 × BMR', v: base * 2.0 }] : high ? [{ k: S.rf25, v: base * 0.25 }, { k: S.rf50, v: base * 0.5 }, { k: S.rfGoal, v: base }] : [{ k: S.d1, v: base / 3 }, { k: S.d2, v: base * 2 / 3 }, { k: S.d3, v: base }];
+  const d = parseFloat(dens) || 0;
+  const m = parseFloat(meals) || 1;
+  const unitTxt = unit === 'ml' ? 'mL' : unit === 'g' ? 'g' : S.can;
+  const showCri = unit === 'ml' && d > 0;
+  // 份量換算示範：犬貓用全量 RER，兔用表中第一列（較保守的下限）
+  const target = rabbit ? rows[0] : { k: 'RER', v: base };
+  const steps = ok ? [{
+    label: rabbit ? S.s1rb : S.s1,
+    expr: `70 × ${nf(w, 1)}^0.75 = 70 × ${nf(Math.pow(w, 0.75), 2)}`,
+    out: `${fmt(base)} kcal/day`
+  }].concat(!rabbit && st ? [{
+    label: S.s2,
+    expr: `${fmt(base)} × ${facTxt(st.f)}（${S.st[st.id]}）`,
+    out: merLo === merHi ? `${fmt(merLo)} kcal/day` : `${fmt(merLo)}–${fmt(merHi)} kcal/day`
+  }] : [], d > 0 ? [{
+    label: fill(S.s3, { k: target.k }),
+    expr: `${fmt(target.v)} kcal ÷ ${d} kcal/${unit === 'ml' ? 'mL' : unit === 'g' ? 'g' : S.can}`,
+    out: `${fmt(target.v / d)} ${unitTxt}/day`
+  }] : []) : [];
+  const cell = 'px-2 py-1.5 text-right whitespace-nowrap';
+  return /*#__PURE__*/React.createElement(CalcCard, {
+    title: "Energy Requirement",
+    cn: S.cn,
+    color: "amber",
+    sub: rabbit ? S.subRabbit : S.sub
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 sm:grid-cols-2 gap-3"
+  }, /*#__PURE__*/React.createElement(BigStat, {
+    label: rabbit ? S.bmr : S.rer,
+    value: ok ? fmt(base) : '—',
+    unit: "kcal/day",
+    sub: S.rerSub,
+    color: "amber",
+    highlight: true
+  }), rabbit ? /*#__PURE__*/React.createElement(BigStat, {
+    label: S.rbGoal,
+    value: ok ? `${fmt(base * 1.2)}–${fmt(base * 2.0)}` : '—',
+    unit: "kcal/day",
+    sub: S.rbGoalSub,
+    color: "amber"
+  }) : /*#__PURE__*/React.createElement(BigStat, {
+    label: S.mer,
+    value: ok ? merLo === merHi ? fmt(merLo) : `${fmt(merLo)}–${fmt(merHi)}` : '—',
+    unit: "kcal/day",
+    sub: st ? fill(S.merSub, { s: S.st[st.id], f: facTxt(st.f) }) : '—',
+    color: "emerald"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "space-y-3"
+  }, !rabbit && /*#__PURE__*/React.createElement(Seg, {
+    label: S.stage,
+    value: st ? st.id : '',
+    onChange: setStage,
+    color: "amber",
+    options: stages.map(s => ({
+      value: s.id,
+      label: `${S.st[s.id]} ${facTxt(s.f)}`
+    }))
+  }), /*#__PURE__*/React.createElement(Seg, {
+    label: S.risk,
+    value: risk,
+    onChange: setRisk,
+    color: "amber",
+    options: [{ value: 'std', label: rabbit ? S.rbStd : S.riskStd }, { value: 'high', label: rabbit ? S.rbHigh : S.riskHigh }]
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-3 items-end"
+  }, /*#__PURE__*/React.createElement(NumField, {
+    label: S.dens,
+    value: dens,
+    onChange: setDens,
+    unit: `kcal/${unitTxt}`,
+    step: "0.1",
+    hint: S.densHint
+  }), /*#__PURE__*/React.createElement(Seg, {
+    label: S.unit,
+    value: unit,
+    onChange: setUnit,
+    color: "amber",
+    options: [{ value: 'ml', label: 'kcal/mL' }, { value: 'g', label: 'kcal/g' }, { value: 'can', label: `kcal/${S.can}` }]
+  })), /*#__PURE__*/React.createElement(Seg, {
+    label: S.meals,
+    value: meals,
+    onChange: setMeals,
+    color: "amber",
+    options: ['1', '2', '3', '4', '6'].map(v => ({ value: v, label: v }))
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "rounded-lg border border-slate-800 bg-slate-950/70 overflow-x-auto"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "w-full text-[12px] font-mono"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
+    className: "text-[10px] tracking-wider text-slate-500 border-b border-slate-800 align-bottom"
+  }, /*#__PURE__*/React.createElement("th", {
+    className: "px-2 py-1.5 text-left font-semibold whitespace-nowrap"
+  }, S.colItem), /*#__PURE__*/React.createElement("th", {
+    className: `${cell} font-semibold`
+  }, S.colKcal), /*#__PURE__*/React.createElement("th", {
+    className: `${cell} font-semibold`
+  }, S.colDay, /*#__PURE__*/React.createElement("div", {
+    className: "text-[9px] text-slate-600 font-normal"
+  }, unitTxt)), /*#__PURE__*/React.createElement("th", {
+    className: `${cell} font-semibold`
+  }, S.colMeal, /*#__PURE__*/React.createElement("div", {
+    className: "text-[9px] text-slate-600 font-normal"
+  }, unitTxt)), showCri && /*#__PURE__*/React.createElement("th", {
+    className: `${cell} font-semibold`
+  }, S.colCri, /*#__PURE__*/React.createElement("div", {
+    className: "text-[9px] text-slate-600 font-normal"
+  }, "mL/hr")))), /*#__PURE__*/React.createElement("tbody", {
+    className: "divide-y divide-slate-800/60"
+  }, rows.map(r => /*#__PURE__*/React.createElement("tr", {
+    key: r.k,
+    className: "text-slate-300"
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "px-2 py-1.5 text-left text-slate-400 whitespace-nowrap"
+  }, r.k), /*#__PURE__*/React.createElement("td", {
+    className: `${cell} text-amber-300 font-bold`
+  }, ok ? fmt(r.v) : '—'), /*#__PURE__*/React.createElement("td", {
+    className: cell
+  }, ok && d > 0 ? fmt(r.v / d) : '—'), /*#__PURE__*/React.createElement("td", {
+    className: cell
+  }, ok && d > 0 ? fmt(r.v / d / m) : '—'), showCri && /*#__PURE__*/React.createElement("td", {
+    className: cell
+  }, ok ? fmt(r.v / d / 24) : '—')))))), /*#__PURE__*/React.createElement(Formula, {
+    steps: steps,
+    color: "amber"
+  }), rabbit ? /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteRabbit) : high ? /*#__PURE__*/React.createElement(Warn, {
+    tone: "amber"
+  }, S.noteRefeed) : /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteRamp), !rabbit && /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteIllness, ' ', S.noteMer), unit === 'ml' && /*#__PURE__*/React.createElement(Warn, {
+    tone: "slate"
+  }, S.noteCri));
+}
+function FluidPlanSection({
+  w,
+  species
+}) {
+  const lang = useLang();
+  const S = FP_S[lang] || FP_S.zh;
+  const t = useT();
+  return /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-3 mb-3"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "w-1.5 h-6 bg-emerald-500 rounded-full"
+  }), /*#__PURE__*/React.createElement("h2", {
+    className: "font-display text-xl font-semibold"
+  }, S.section, "．", t(species))), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-1 lg:grid-cols-2 gap-4 items-start"
+  }, /*#__PURE__*/React.createElement(FluidPlanCard, {
+    w: w,
+    species: species
+  }), /*#__PURE__*/React.createElement(EnergyCard, {
+    w: w,
+    species: species
+  })));
 }
 // ───────────────────────────────────────────────────────────────
 // 頭部外傷 / 顱內壓 — 高滲治療與改良式格拉斯哥昏迷指數（MGCS, Platt 2001）
@@ -6883,6 +7383,12 @@ const REFERENCES = {
   }, {
     cite: 'Fletcher DJ, Boller M, Brainard BM, et al. RECOVER evidence and knowledge gap analysis on veterinary CPR. Part 7: Clinical guidelines. J Vet Emerg Crit Care. 2012;22(s1):S102–S131.',
     note: { zh: '原始 RECOVER 2012 臨床指引', en: 'The original RECOVER 2012 clinical guidelines', ja: '初版 RECOVER 2012 臨床ガイドライン' }
+  }, {
+    cite: '2024 AAHA Fluid Therapy Guidelines for Dogs and Cats. J Am Anim Hosp Assoc. 2024;60(4):131–163.',
+    note: { zh: '維持輸液三種公式（Table 9）、缺水量 ＝ 體重 × 脫水 %、12–24 小時補完（Box 3）', en: 'The three maintenance formulas (Table 9); deficit = body weight × % dehydration, replaced over 12–24 hours (Box 3)', ja: '3 つの維持量計算式（Table 9）、欠乏量 ＝ 体重 × 脱水 %、12–24 時間で補正（Box 3）' }
+  }, {
+    cite: 'Cline MG, Burns KM, Coe JB, et al. 2021 AAHA Nutrition and Weight Management Guidelines for Dogs and Cats. J Am Anim Hosp Assoc. 2021;57(4):153–178.',
+    note: { zh: 'RER ＝ 70 × BW^0.75 與犬貓生命階段係數（Box 1）', en: 'RER = 70 × BW^0.75 and the canine and feline life-stage factors (Box 1)', ja: 'RER ＝ 70 × BW^0.75 と犬猫のライフステージ係数（Box 1）' }
   }],
   textbooks: [{
     cite: 'Silverstein DC, Hopper K, eds. Small Animal Critical Care Medicine. 2nd ed. Saunders Elsevier; 2015.',
@@ -6944,6 +7450,18 @@ const REFERENCES = {
   }, {
     cite: 'de Morais HA, Biondo AW. Disorders of phosphorus. In: DiBartola SP, ed. FEABD. 4th ed. 2012:212–229.',
     note: { zh: '低血磷輸注速率 0.01–0.03（嚴重者 0.06–0.12）mmol/kg/hr × 6 hr', en: 'Hypophosphataemia infusion rate 0.01–0.03 (severe 0.06–0.12) mmol/kg/hr over 6 hr', ja: '低リン血症の投与速度 0.01–0.03（重度は 0.06–0.12）mmol/kg/hr × 6 時間' }
+  }, {
+    cite: 'Liss D. Nutritional support basics for hospitalized patients. dvm360. 2019.',
+    note: { zh: '住院以 RER 為目標、不乘疾病係數；厭食 > 3 天以 ⅓ → ⅔ → 全量漸進', en: 'Feed inpatients to RER without illness factors; ⅓ → ⅔ → full ramp after more than 3 days of anorexia', ja: '入院動物は疾病係数なしで RER を目標に；3 日を超える食欲不振では ⅓ → ⅔ → 全量で増量' }
+  }, {
+    cite: 'MSPCA-Angell. Refeeding syndrome. Clinical topics. 2026.',
+    note: { zh: '再餵食症候群高風險者 25–50% RER 起始、4–7 天達 RER 與監測重點', en: 'High refeeding risk: start at 25–50% RER, reach RER over 4–7 days, and what to monitor', ja: 'リフィーディング症候群の高リスク例：25–50% RER で開始し 4–7 日で RER へ、モニタリング項目' }
+  }, {
+    cite: 'Mayer J. Nutrition of rabbits. Merck Veterinary Manual. 2021.',
+    note: { zh: '兔飲水量約 120 mL/kg/day；BMR ＝ 70 × BW^0.75 與疾病係數', en: 'Rabbit water intake of about 120 mL/kg/day; BMR = 70 × BW^0.75 with illness factors', ja: 'ウサギの飲水量約 120 mL/kg/day；BMR ＝ 70 × BW^0.75 と疾病係数' }
+  }, {
+    cite: 'UNSW Sydney. Guidelines for the management of gastrointestinal stasis in rabbits (citing Varga 2014; Grint 2013).',
+    note: { zh: '兔維持量 4 mL/kg/hr（約 100 mL/kg/day）與缺水量算法', en: 'Rabbit maintenance of 4 mL/kg/hr (about 100 mL/kg/day) and the deficit calculation', ja: 'ウサギの維持量 4 mL/kg/hr（約 100 mL/kg/day）と欠乏量の計算' }
   }]
 };
 // ───────────────────────────────────────────────────────────────
