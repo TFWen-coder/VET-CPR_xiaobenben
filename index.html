@@ -1007,7 +1007,8 @@ const FLUID_PROTOCOLS = {
     hypertonic: 2,
     hypertonicHigh: 4,
     colloid: 3,
-    maintenancePerHr: 2,
+    // 2024 AAHA Fluid Therapy Guidelines Table 9：貓 40 mL/kg/day（≈ 1.67 mL/kg/hr）；原本為 2
+    maintenancePerHr: 40 / 24,
     bloodWhole: 15,
     pRBC: 10,
     plasma: 10,
@@ -3216,7 +3217,7 @@ function FluidsDefibView({
     value: w > 0 ? fmt(w * f.maintenancePerHr) : '—',
     unit: "mL/hr",
     sub: fill(t('maintSub'), {
-      a: f.maintenancePerHr
+      a: +f.maintenancePerHr.toFixed(2)
     }),
     color: "emerald"
   })), species === 'cat' && /*#__PURE__*/React.createElement("p", {
@@ -5124,6 +5125,7 @@ function PhosphateCard({
   const [hours, setHours] = useState('6');
   const [carrier, setCarrier] = useState('');
   const maint = FLUID_PROTOCOLS[species].maintenancePerHr;
+  const maintTxt = +maint.toFixed(2);
   const d = parseFloat(dose) || 0;
   const h = parseFloat(hours) || 6;
   const ready = w > 0 && d > 0;
@@ -5158,7 +5160,7 @@ function PhosphateCard({
     out: fill(S.s4out, { v: nf(kPerKg, 3), h: nf(h, 0), t: nf(kRate * h, 2) })
   }, {
     label: S.s5,
-    expr: fill(S.s5expr, { c: nf(carrierTotal, 0), m: maint, w: nf(w, 1), h: nf(h, 0), v: nf(totalMl, 2), n: nf(nsVol, 0) }),
+    expr: fill(S.s5expr, { c: nf(carrierTotal, 0), m: maintTxt, w: nf(w, 1), h: nf(h, 0), v: nf(totalMl, 2), n: nf(nsVol, 0) }),
     out: fill(S.s5out, { r: nf(runRate, 1), h: nf(h, 0) })
   }, {
     label: S.s6,
@@ -5186,7 +5188,7 @@ function PhosphateCard({
   }, /*#__PURE__*/React.createElement(NumField, {
     label: S.carrier, value: carrier, onChange: setCarrier, unit: "mL", step: "10",
     placeholder: w > 0 ? nf(carrierDefault, 0) : '—',
-    hint: fill(S.carrierHint, { m: maint, h: nf(h, 0) })
+    hint: fill(S.carrierHint, { m: maintTxt, h: nf(h, 0) })
   }))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-3 gap-3"
   }, /*#__PURE__*/React.createElement(BigStat, {
