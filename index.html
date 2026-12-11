@@ -2412,7 +2412,9 @@ function extractNumber(line, signed) {
   const stripped = line
     // 先移除參考區間（如 24.0 - 26.0）— 否則數值本身沒讀到時，
     // 會把區間下限誤當成檢驗值。負值如 -12.4 破折號前沒有數字，不受影響。
-    .replace(/\d+(?:[.,]\d+)?\s*[-–~]\s*\d+(?:[.,]\d+)?/g, ' ')
+    // 區間的第一個數字前面不能緊貼字母或數字：「HCO3- 34.0」的 3 屬於標籤，
+    // 不加這個條件會把「3- 34.0」當成區間刪掉，數值就讀不到了。
+    .replace(/(^|[^A-Za-z0-9.])\d+(?:[.,]\d+)?\s*[-–~]\s*\d+(?:[.,]\d+)?/g, '$1 ')
     // 再切掉標籤本身，避免把標籤裡的數字（HCO3 的 3、pCO2 的 2）當成值
     .replace(/HCO\s*3|HCO₃|TCO\s*2|pCO\s*2|PCO₂|pO\s*2|PO4|SO\s*2|O\s*2\s*\)/gi, ' ')
     .replace(/\bK\s*\+|\bNa\s*\+|\bCl\s*-/gi, ' ');
@@ -2430,6 +2432,8 @@ function extractNumber(line, signed) {
     let v = parseFloat(s.replace(/[−–]/g, '-'));
     if (!isFinite(v)) { pendingMinus = false; continue; }
     if (signed && pendingMinus && v > 0) v = -v;
+    // 只有 BE 會是負值；其他項目前面的減號是標籤的一部分（HCO3-34.0、Cl-97）
+    if (!signed && v < 0) v = -v;
     return v;
   }
   return null;
@@ -5936,7 +5940,14 @@ function AcidBaseCard({
   // 酸中毒分型只在「確實有代謝性酸中毒成分」時才有意義。
   // 單純呼吸性酸中毒的 HCO₃⁻ 是代償性升高，若只因 pH 偏低就套上
   // 「高氯型／HCO₃⁻ 實質流失」的標籤會完全誤導。
-  const hasMetAcid = hco3 > 0 && (hco3 < RG.hco3[0] || isFinite(be) && be <= -3);
+  // 呼吸性鹼中毒的 HCO₃⁻ 則是代償性下降：兩者都只在 HCO₃⁻ 低於代償預期時才算。
+  // BE 門檻以各物種、採檢部位的正常 BE 為基準：Van Slyke 公式的常數來自人醫
+  // （HCO₃⁻ 24.4），犬貓的正常值代入後 BE 本來就是負的（犬約 −2、貓約 −5），
+  // 沿用人醫的 −3 會把正常的貓標成酸中毒。
+  const beBase = 0.9287 * (RG.hco3N - 24.4 + 14.83 * ((RG.pH[0] + RG.pH[1]) / 2 - 7.4));
+  const hasMetAcid = hco3 > 0 && (primary === 'respAcid' || primary === 'respAlk'
+    ? compVerdict === S.s3loM
+    : hco3 < RG.hco3[0] || isFinite(be) && be <= beBase - 3);
   const acidType = !hasMetAcid ? null : agHigh ? 'high' : agLow ? 'low' : 'normal';
 
   // ── 半定量 BE 拆解（簡化強離子模型）─────────────────────

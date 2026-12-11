@@ -1,0 +1,377 @@
+{
+ "note": "模擬報告照片（3 種版面 × 7 種拍攝狀況）經 Tesseract.js 5.1.1（eng, OEM 1）辨識後的原始文字，搭配報告上印出的數值。用來追蹤 parseLabText 的讀值準確率。",
+ "minAccuracy": 0.56,
+ "fixtures": [
+  {
+   "id": "C01",
+   "layout": "L1",
+   "profile": "掃描（乾淨）",
+   "text": "BLOOD GAS / ELECTROLYTES\n\nPatient ID C01-0000\nSpecies Canine\nSample Arterial\nDate 2026-12-11 02:14\nPt Temp 37.0 C Fi02 21 %\nMeasured @37.0C\npH 7.482 7.35-7.45 H\npCO2 46.0 mmHg 35-45 H\np02 86 mmHg 80-110\nCalculated\nHCO3- 34.0 mmol/L 20-24 H\nBE (ecf) +10.0 mmol/L -2-2 H\nTCO2 35.4 mmol/L\ns02 97 %\nElectrolytes\nNa+ 143 mmol/L 140-154\nK+ 2.9 mmol/L 3.6-5.6 L\nCl- 97 mmol/L 105-115 L\niCa 1.18 mmol/L 1.12-1.40\nAnGap 14.9 mmol/L\nMetabolites\nGlu 112 mg/dL 70-120\nLac 1.4 mmol/L 0.5-2.5\nHct 52 % 37-55\n\nOperator: ---- Ref: species default\n",
+   "truth": {
+    "ph": 7.482,
+    "pco2": 46,
+    "po2": 86,
+    "hco3": 34,
+    "be": 10,
+    "na": 143,
+    "k": 2.9,
+    "cl": 97,
+    "lac": 1.4
+   }
+  },
+  {
+   "id": "C02",
+   "layout": "L2",
+   "profile": "掃描（乾淨）",
+   "text": "MERITS\nthe. BAczm ME. RK RR: Co2\nBERR] © 2026/12/11 03:40 BFE 37.0°C\nFERRE 7.150 l\n(pH)\n—F Eiko RE (AR) 29.0 mmHg l\n(pCO2(art))\nA97E (FAK) 102 mmHg\n(p02(art))\nBHREEE (BA) 10.0 mmol/L l\n(HCO3(art))\nEAR (BREINER) -16.8 mmol/L l\n(BE (ecf))\nRBH F 140 mmol/L\n(Na+)\nTHEE 4.1 mmol/L\n(K+)\nSBE F 104 mmol/L l\n(Cl-)\nBE 155 1.21 mmol/L\n(1Ca)\nBEE 27.0 mmol/L 1\n(Glu)\nFLEE 1.6 mmol/L\n(Lac)\nMmIxXAEEE 49 %\n(Het)\n",
+   "truth": {
+    "ph": 7.15,
+    "pco2": 29,
+    "po2": 102,
+    "hco3": 10,
+    "be": -16.8,
+    "na": 140,
+    "k": 4.1,
+    "cl": 104,
+    "lac": 1.6
+   }
+  },
+  {
+   "id": "C03",
+   "layout": "L3",
+   "profile": "掃描（乾淨）",
+   "text": "PRAutREEiRE (Rad)\n\nFREESE: CO3 FE: 9 BEE :52kg RAR: FAR\n\nERIEENR © 2026/12/11 03:52 RE © MR BEE EL\n\"HE ER Bu 2L HE aac\npH 7.192 7.27-1.37 L\npCO2 29.0 mmHg 33-43 L\np02 38 mmHg\nHCO3- 11.0 mmol/L 18-23 L\nBE -15.3 mmol/L -4-2 L\nNa 148 mmol/L 147-157\nK 8.4 mmol/L 3.55.1 H\ncl 115 mmol/L 115-125\niCa 1.02 mmol/L 1.10-1.40 L\nGLU 245 mg/dL 70-150 H\nLAC 2.2 mmol/L 0.5-2.5\nALB 34 g/dL 23-39\nPHOS 14.5 mg/dL 3.1-75 H\nBUN 180 mg/dL 16-36 H\nCREA 9.8 mg/dL 0.8-2.4 H\nHCT 41 % 30-45\n\nFEEAHTHAREEN  TEREMERRE\n",
+   "truth": {
+    "ph": 7.192,
+    "pco2": 29,
+    "po2": 38,
+    "hco3": 11,
+    "be": -15.3,
+    "na": 148,
+    "k": 8.4,
+    "cl": 115,
+    "lac": 2.2,
+    "alb": 3.4,
+    "phos": 14.5
+   }
+  },
+  {
+   "id": "C04",
+   "layout": "L1",
+   "profile": "手機斜拍＋光線不均",
+   "text": "BLoop GAS / ELECTROLYTE\nPatient ID C04-9pgg\nSpecies Canine\nSample Arterial\nDate 2026-12.1; 02:14\nPt Temp 37.0 ¢ Fi02 21\nMeasureq @37.0c\nPH 7.268 7.35.7 45 L\npPCO02 31.0 MmHg 35-45 L\np02 98 mmHg 80-110\nCalculateq\nHCO3. 14 ¢ mmol/L 20-24 L\nBE (ect) -11.5 mmol/L -2-2 L\nTCo2 15.0 mmol/L\ns02 98 5\nElectrolytes\nNa+ 146 mmol/L 140-154\nK+ 3.6 mmol/L 3.6-5.¢\nCl- 110 mmol/L 105-115\niCa 1.12 mmol/L 1.12.1 49\nAnGap 25.6 mmol/L\nMetabolites\nGlu 168 mg/dL 70-120 H\nLac 9.2 mmol/L 0.5.2.5 H\nHct 58 37-55 H\nOperator. se. Ref: Species default\n",
+   "truth": {
+    "ph": 7.268,
+    "pco2": 31,
+    "po2": 98,
+    "hco3": 14,
+    "be": -11.5,
+    "na": 146,
+    "k": 3.6,
+    "cl": 110,
+    "lac": 9.2
+   }
+  },
+  {
+   "id": "C05",
+   "layout": "L2",
+   "profile": "手機斜拍＋光線不均",
+   "text": "MARRIES 135\n1s AAR 2m \"iE: x 85%: cos\nAEBS : 2026/12/11 03:40 BE 37.0°C\nBary 7.123 J\n(pH)\n— SER mR (F%AR) 34.0 mmHg J\n(PCO2(ven))\nEb) 4 (FFA) 42 mmHg\n(PO2(ven))\nBRET (FFA) 11.0 mmol/L l\n(HCO3(ven))\n[S3E (“ERs ) -16.3 mmol/L d\n(BE (ecf))\nti 142 mmol/L\na+)\ntd 3.2 mmol/L J\nrd 122 mmol/L 1\npi 1.15 mmol\nheld 5.3 mmol/L\nwd 1.2 mmol/L\nmigz tt \"\n(Hee tN 35 %\n",
+   "truth": {
+    "ph": 7.123,
+    "pco2": 34,
+    "po2": 42,
+    "hco3": 11,
+    "be": -16.3,
+    "na": 142,
+    "k": 3.2,
+    "cl": 122,
+    "lac": 1.2
+   }
+  },
+  {
+   "id": "C06",
+   "layout": "L3",
+   "profile": "手機斜拍＋光線不均",
+   "text": "BRABRERE (RE)\nBEES CO6 i - 35 BE: 41kg 1318: was\nHEBER © 2026/12/11 03:5 HE me BRE tq\ni. - \" PERE =e\n7211 7.30-7.40 L\np i\npCo2 62.0 mmHg 28-38 H\np02 63 mmHg 80-110 L\nHCO3- 246 mmol/L 17-22 H\nBE -2.4 mmol/L -4-2\nNa 155 mmol/L 147-157\nK 4.0 mmol/L. 3.5.51\nCl 120 mmol/L 115-125\niCa 1.24 mmol/L 1.10-1.49\nGLU 138 mg/dL 70-150\nLAC Lo mmol/L 05.25\nALB 3.1 g/dL 2339\nPH\n0s 46 mg/dL 31.75\nBUN\n24 mg/dL 16-36\nCREA 14 mg/dL\n0.824\nHer 38 ”\n30-45\nop Sg y\ni ET ’ TR ER °\n",
+   "truth": {
+    "ph": 7.211,
+    "pco2": 62,
+    "po2": 63,
+    "hco3": 24.6,
+    "be": -2.4,
+    "na": 155,
+    "k": 4,
+    "cl": 120,
+    "lac": 1,
+    "alb": 3.1,
+    "phos": 4.6
+   }
+  },
+  {
+   "id": "C07",
+   "layout": "L1",
+   "profile": "熱感應紙褪色",
+   "text": "BLOOD GAS / ELECTROLYTES\n\nPatient ID CO07-0000\nSpecies Canine\nSample Arterial\nDate 2026-12-11 02:14\nPt Temp 37.0 C F102 21\nMeasured @37.0C\npH 7.538 7.35-7.45 H\npCO2 22.0 mmHg 35-45 L\np02 112 mmHg 80-110 H\nCalculated\nHCO3- 18.5 mmol/L 20-24 L\nBE (ect) -3.6 mmol/L -2-2 LL\nTCO2 19.2 mmol/L\ns02 98 %\nElectrolytes\nNa+ 152 mmol/L 140-154\nK+ 3.4 mmol/L 3.6-5.6 L\nCl- 114 mmol/L 105-115\niCa 1.16 mmol/L 1.12-1.40\nAnGap 22.9 mmol/L\nMetabolites\nGlu 74 mg/dL 70-120\nLac 2.6 mmol/L 0.5-2.5 H\nHct 61 % 37-55 H\n\nOperator: ---- Ref: species default\n",
+   "truth": {
+    "ph": 7.538,
+    "pco2": 22,
+    "po2": 112,
+    "hco3": 18.5,
+    "be": -3.6,
+    "na": 152,
+    "k": 3.4,
+    "cl": 114,
+    "lac": 2.6
+   }
+  },
+  {
+   "id": "C08",
+   "layout": "L2",
+   "profile": "熱感應紙褪色",
+   "text": "3 £4 A=\nMmRRIED HIRE\n258 BAR2Mm YE RX EH: Cos\nEF © 2026/12/11 03:40 3 E 37.0°C\nYe -\nLALIE] [.264 }\n“AEE (530K) 38.0 mmHg J\n} ( pd ( ver J\nHS ANEE (EG AM) P\nFIT 22 (BPH) 44 mmHg\nESA FH 14m Re Al N73 Oo\naR (Hrsg) -8.7 mmol/L\nHE 128 mmol/L\nEast: rd -\nFR [.6 mmol/L 1\nS587\nRul q7\nJ 97 mmol/|\nBF 45 136\ni 1.50 mmol/|\nGlu) 3.8 mmol/l J\n75\nLac) 15 mmol/l\nMIRAE ;\nHer) 54\n",
+   "truth": {
+    "ph": 7.264,
+    "pco2": 38,
+    "po2": 44,
+    "hco3": 17,
+    "be": -8.7,
+    "na": 128,
+    "k": 7.6,
+    "cl": 97,
+    "lac": 1.5
+   }
+  },
+  {
+   "id": "C09",
+   "layout": "L3",
+   "profile": "熱感應紙褪色",
+   "text": "= _—\nBRARESERE (Ran)\n*EEHR © 2026/12 11 03:5 Cn p Pa oo\n2 WE ms Res Hq)\nHE 4 8\n=n Eff sam sa\npH 6.993 —\n39-1.45 L\npCO2 25.0 mmH 5.4\nI 35-45 L\np02 104 mmH 0-11\nHCO3 5.0 ; )\nBE -22.7 n | ) 1\n4-2 L\nNa 151 mmol/L 140-154\nK 4.8 mmol/L 3.6-5.6\nCl 113 mmol 105-115\niCa 0.92 mmol/L 12-1.4( L\nGLU 132 mg/dL 70-12( H\nLAC 2.6 nmol/l ).5-2.5 H\nALB 3.4 g/dl 3-4\nPHOS 6.2 mg/dl\nBUN 28 mg/dL 7-27 H\nCREA 17 mg/d Uo-18\nHCT 50 37-55\n",
+   "truth": {
+    "ph": 6.993,
+    "pco2": 25,
+    "po2": 104,
+    "hco3": 6,
+    "be": -22.7,
+    "na": 151,
+    "k": 4.8,
+    "cl": 113,
+    "lac": 2.6,
+    "alb": 3.4,
+    "phos": 6.2
+   }
+  },
+  {
+   "id": "C10",
+   "layout": "L1",
+   "profile": "局部反光",
+   "text": "BLOOD GAS / ELECTROLYTES\nPatient ID Cl0-0000\nSpecies Feline\nSample Arterial\nDate 2026-12-11 02:14\nPt Temp 37.0 C Fio2 21\nMeasured @37.0cC\npH 7.187 7.30-7.40 L\npC02 24.0 mmHg 28-38 L\np02 108 mmHg 80-110\nCalculated\nHCO03- 17-22 L\nBE (ect) -1 -4-2 L\nTC02 ¢\ns02 Jo\nElectrolytes\nNa+ 151 mmol/L 147-157\nK+ 2.9 mmol/L 3.5-5.1 L\nCl- 117 mmol/L 115-125\niCa 1.05 mmol/L 1.10-1.40 L\nAnGap 27.9 mmol/L\nMetabolites\nGlu 142 mg/dL 70-150\nLac 1.0 mmol/L 0.5-2.5\nHct 22 % 30-45 |\nOperator: -... Ref: Species default\n",
+   "truth": {
+    "ph": 7.187,
+    "pco2": 24,
+    "po2": 108,
+    "hco3": 9,
+    "be": -17.2,
+    "na": 151,
+    "k": 2.9,
+    "cl": 117,
+    "lac": 1
+   }
+  },
+  {
+   "id": "C11",
+   "layout": "L2",
+   "profile": "局部反光",
+   "text": "mRRAED HIRE\n12H8 : BAIRRMmM WIE: RX E95: C1\nRIFERSR © 2026/12/11 03:40 BEF 37.0°C\n-_\nARERR (A 7.445 1\n(pH)\n“FUER EE (BEAR) 50.0 mmHg\n(pCO2(ven))\nEbay (FFA) 46 mmHg\n(p02(ven))\nBHRELIR (AFA)\n(HCO3 (ven)) mmol/L T\nEBT (“BR %\n(BE (ecf)) ) mmol/L T\n8\netl 141 mmol/L\nsme\nel 2.8 mmol/L d\nSRF\n(cl-) 93 mmol/L 1\nBEF 5\n(ica) 1.20 mmol/L\nWEE\n(Glu) 35.6 mmol/L\nFLEE\n(Lac) 11 mmol/L\nMIRE\n(Het) Rit 47 %\n",
+   "truth": {
+    "ph": 7.445,
+    "pco2": 50,
+    "po2": 46,
+    "hco3": 34,
+    "be": 9.5,
+    "na": 141,
+    "k": 2.8,
+    "cl": 93,
+    "lac": 1.1
+   }
+  },
+  {
+   "id": "C12",
+   "layout": "L3",
+   "profile": "局部反光",
+   "text": "BRAREREE (Tap)\nRES PT — -\nhom a 2 8:0\n: SIE BERE tq\na aR By SEE sa\nPH 7.469 7.35-7.45 H\npco2 28.0 mmHg 35-45 L\nPO2 38 mmHg 80-110 L\nHCO3- 20.1 mmol/L 20-24\nBE 3.0 mmol/L 22 L\nNa mol/L 140-154\nK : 3.6-5.6\nCl 105-115\niCa 1.14 1.12-1.40\nGLU 121 mg/dL 70-120 H\nLAC 2.4 mmol/L 0.5-2.5\nALB 2.8 g/dL 2.3-4.0\nPHOS 4.4 mg/dL 2.5-6.8\nBUN 19 mg/dL 7-27\nCREA 1.1 mg/dL 0.5-1.8\nHCT 44 % 37-55\nAREATRABEEN  FRMEAARRE\n",
+   "truth": {
+    "ph": 7.469,
+    "pco2": 28,
+    "po2": 58,
+    "hco3": 20.1,
+    "be": -3,
+    "na": 147,
+    "k": 3.8,
+    "cl": 112,
+    "lac": 2.4,
+    "alb": 2.8,
+    "phos": 4.4
+   }
+  },
+  {
+   "id": "C13",
+   "layout": "L1",
+   "profile": "失焦模糊",
+   "text": "BLOOD GAS / ELECTROLYTES\n\nPatient ID C13-0000\n\nSpecies Canine\n\nSample Venous\n\nDate 2026-12-11 02:14\n\nPt Temp 37.0 C F102 21\n\nMeasured @37.0C\n\npH 7.011 7.32-7.42 L\npC02 68.0 mmHg 40-50 H\np02 18 mmHg\n\nCalculated\n\nHCO3- 17.0 mmol/L 21-25 L\nBE(ecf) 12.2 mmol/L -2-2 L\nTC02 19.1 mmol/L\n\ns02 27 5\n\nElectrolytes\n\nNa+ 144 mmol/L 140-154\nK+ 5.9 mmol/L 36-56 H\nCl. 108 mmol/L 105-1158\n1Ca 1.08 mmol/L 1.12-1.40 L\nAnGap 24.9 mmol/L\nMetabolites\nGlu 220 mg/dL 70-120 H\nLac 10.5 mmol/L 0.5-2.5 KH\nHct 46 5 37-58\n\nOperator Ref: species default\n",
+   "truth": {
+    "ph": 7.011,
+    "pco2": 68,
+    "po2": 18,
+    "hco3": 17,
+    "be": -12.2,
+    "na": 144,
+    "k": 5.9,
+    "cl": 108,
+    "lac": 10.5
+   }
+  },
+  {
+   "id": "C14",
+   "layout": "L2",
+   "profile": "失焦模糊",
+   "text": "ANNA HNE\nwl BETS WM x aE C4\nBTSAEE © 2026/12/11 03 & RE 370\nMEN 7.380\n—— (12 8 410 mmHg\nra (hE 43 mmHg\nSENN (BFE 24.0 mmol/l\nBAN (EER 06 mmol/l\nBE (ect\nlB 147 mmol/l\n4 Bi 31 nmol/l |\n| Bs 92 - |\n| Ba 1.06 mmol/l |\nHum 5 8 mmol/l\nEN, 18 mmol\n— 53\n",
+   "truth": {
+    "ph": 7.38,
+    "pco2": 41,
+    "po2": 43,
+    "hco3": 24,
+    "be": -0.6,
+    "na": 147,
+    "k": 3.1,
+    "cl": 92,
+    "lac": 1.8
+   }
+  },
+  {
+   "id": "C15",
+   "layout": "L3",
+   "profile": "失焦模糊",
+   "text": "RARWNS (T0)\n\nWEY C15 DH x BE 28s uw vy\n\n\"MEM 2026/12/11 I BE Aan TNE 3\n\nRA ue ua Lal] BR\npH 7.329 . L\npCO2 25.0 \"VM Hg 15 4 L\np02 32 nm Hg 1\n\nHCO3 13.0 ner 20.24 L\nBE 11.6 ney 2-2 L\nNa 143 ne 140-154\n\nK 15 \"e , L\ncl 108 ne 105-11\n\niCa 103 nr 112-1 4 l\nGLU 64 ng/d 12 L\nLAC 90 nn ; H\nALB 28 g/d 234\n\nPHOS 50 ng/d 2.5-¢\n\nBUN 48 ng/d 3 H\nCREA 18 ng/d 18\n\nHCT 16\nENEATRERNAL  FTEVYCGEARAS\n",
+   "truth": {
+    "ph": 7.329,
+    "pco2": 25,
+    "po2": 92,
+    "hco3": 13,
+    "be": -11.6,
+    "na": 143,
+    "k": 3.5,
+    "cl": 108,
+    "lac": 9,
+    "alb": 2.8,
+    "phos": 5
+   }
+  },
+  {
+   "id": "C16",
+   "layout": "L1",
+   "profile": "紙張皺摺",
+   "text": "BLOOD Gas , ELECTROLYTES\nPatient 1p (qT\nSpecies Canine\nSample Arterial\nDats 2026-12-11 93.14\nEe 37.0 c Fi02 21 %\nMeasured @7.0c EE\nBo 7.319 7.35-7.45 L\npeo 58.0 mmHg 35-45 H\npo2 66 mmHg 80-110 L\nCalculateq Fc\nHCO3- 29.5 mmo1/| 20-24 H\nBE (ecf) +3.6 mmol/L 2-2 H\nTCO2 31.3 mmol/L\nElectrolytes\nNa+ 146 mmol/L 140-154\nK+ 4.2 mmol/L 3.6-5.6 d\nCt- 104 mmol/L 105-115\niCa 1.25 mmol/L 1.12-1.46\nAnGap 16.7 mmol/L yr\nMetabolites\nGlu 98 mg/dL 0\nLac 1.0 mmol/L 0.5-2.\nHct 57 37-55 H\nOperator: -... Ref: species default\n",
+   "truth": {
+    "ph": 7.319,
+    "pco2": 58,
+    "po2": 66,
+    "hco3": 29.5,
+    "be": 3.6,
+    "na": 146,
+    "k": 4.2,
+    "cl": 104,
+    "lac": 1
+   }
+  },
+  {
+   "id": "C17",
+   "layout": "L2",
+   "profile": "紙張皺摺",
+   "text": "MBER TRE\n1288: Bik WE: KX BE: C17\nBIEBER : 2026/12/11 03:40 BEE 37.0°C\nHE imE 277\n(pH) d\n—S1to EE (5¥AR) 39.0\n(pCO2(ven)) mmHg l\nEE (550K) 45\n(p02 (ven) ) i\nBEER (FPAR) 18.0\n(HCO3(ven)) roi \\\nEAT) (MBFASMNE) -7.6\n(BE (ecf)) mmol/L i)\nped 149 mmol/L\nbs 8.7 mmol/L\nof 2a 12\n(ct-) ’ mma 1\nBE 755 1.10\nfica) mmol/L l\nREE 6.5\n(Glu) mmol/L\nFLEE 1.3\n(Lac) mmol/L\nMIXBFREE 33 %\n(Het)\n",
+   "truth": {
+    "ph": 7.277,
+    "pco2": 39,
+    "po2": 45,
+    "hco3": 18,
+    "be": -7.6,
+    "na": 149,
+    "k": 3.7,
+    "cl": 123,
+    "lac": 1.3
+   }
+  },
+  {
+   "id": "C18",
+   "layout": "L3",
+   "profile": "紙張皺摺",
+   "text": "RARREE (FREE)\nae: cls PE # wm casks R08: BR\n\\zi EI © 2026/12/11 03:52 we MR RRRER\n<i pe Bl SEE eH\n\"” 7.345 | 7.27-71.37\n= ah mmHg 3343\n02 a mig\nHCO3- 205 mg 182 |\n44 | mmol/L -A-2 -\n* 53 | mmol/L 147-157\n) 41 mmol/L 355.1\n© 1d mmol/L 115-125\nica 121 mmol/L gL |\nGLU 128 mg/dL To1s0\nI\" 11 mmol/L 05-25\nALB 31 g/dL 23-39\nPHOS 44 ae 212\n10 2 | mg/dL 16-36\nCREA 15 mg/dL 08-24 |\n= > o 30-45\ngape FRRERREEES\n",
+   "truth": {
+    "ph": 7.345,
+    "pco2": 38,
+    "po2": 41,
+    "hco3": 20.5,
+    "be": -4.4,
+    "na": 153,
+    "k": 4.1,
+    "cl": 121,
+    "lac": 1.1,
+    "alb": 3.1,
+    "phos": 4.4
+   }
+  },
+  {
+   "id": "C19",
+   "layout": "L1",
+   "profile": "遠拍低解析",
+   "text": "BLOOD GAS / ELECTROLYTES\n\nPatient ID C19-0000\n\nSpecies Canine\n\nSample Arterial\n\nDate 2026-12-11 02:14\n\nPt Temp 37.0 C Fi02 21 %\nMeasured @37.0C\n\npH 7.337 7.35-7.45 L\npCo2 34.0 mmHg 35-45 L\np02 94 mmHg 80-110\nCalculated\n\nHCO3- 18.0 mmol/L 20-24 L\nBE (ecf) -6.8 mmol/L -2-2 L\nTCO2 19.0 mmol/L\n\ns02 97 %\n\nElectrolytes\n\nNa+ 141 mmol/L 140-154\nK+ 3.6 mmol/L 3.6-5.6\nCl- 106 mmol/L 105-115\niCa 0.98 mmol/L 1.12-1.40 L\nAnGap 20.6 mmol/L\nMetabolites\nGlu 88 mg/dL 70-120\nLac 5.2 mmol/L 0.5-2.5 H\nHct 31 % 37-55 L\n\nOperator: ---- Ref: species default\n",
+   "truth": {
+    "ph": 7.337,
+    "pco2": 34,
+    "po2": 94,
+    "hco3": 18,
+    "be": -6.8,
+    "na": 141,
+    "k": 3.6,
+    "cl": 106,
+    "lac": 5.2
+   }
+  },
+  {
+   "id": "C20",
+   "layout": "L2",
+   "profile": "遠拍低解析",
+   "text": "mBERES RES\nmi BR WEE ss C20\nFIERY © 2026/12/11 03:40 AEE 37.0°C\nfies (a 7.251 i)\n(pH)\n“HEED RE (8hAR) 23.0 mmHg l\n(pC02(art))\n| E (Bik) 110 mmHg\n(p02(art))\nERAN (0B) 10.0 mmol/L l\n(HCO3(art))\nBAT (SmARINR) -15.4 mmol/L J\n(BE (ecf))\nmes F 176 mmol/L 1\n(Na+)\nfi 3.8 mmol/L\n(K+)\nfe 138 mmol/L )\n(CL-)\nBEF 45 1.30 mmol/L\n(1Ca)\nAER 9.3 mmol/L T\n(Glu)\nFLEE 9.0 mmol/L T\n(Lac)\nMIRE 54 \" )\n(Hct)\n",
+   "truth": {
+    "ph": 7.251,
+    "pco2": 23,
+    "po2": 110,
+    "hco3": 10,
+    "be": -15.4,
+    "na": 176,
+    "k": 3.8,
+    "cl": 138,
+    "lac": 9
+   }
+  },
+  {
+   "id": "C21",
+   "layout": "L3",
+   "profile": "遠拍低解析",
+   "text": "mABRES (RE)\n\nGEER C21 MEER ERE 20kg FE BAR\n\nREGEN © 2026/12/11 03:52 HE © mi WARE EL\nWE BR Bl SEEm ie\npH 7.613 7.35-7.45 H\npCO2 30.0 mmHg 35-45 L\np02 100 mmHg 80-110\nHCO3- 30.0 mmol/L 20-24 H\nBE +8.1 mmol/l 2-2 H\nNa 146 mmol/l 140-154\nK 3.0 mmol/L 3.6-5.6 L\ncl 99 mmol/l 105-115 L\niCa 1.08 mmol/L 1.12-1.40 L\nGLU 130 mg/dL 70-120 H\nLAC 2.0 mmol/L 0.5-2.5\nALB 3.2 g/dL 2.34.0\nPHOS 2.9 mg/dL 2.5-6.8\nBUN 21 mg/dL 7-27\nCREA 1.0 mg/dl 05-18\nHCT 49 % 37-55\n\nAREA THAMEEH FRPEFAARFHE\n",
+   "truth": {
+    "ph": 7.613,
+    "pco2": 30,
+    "po2": 100,
+    "hco3": 30,
+    "be": 8.1,
+    "na": 146,
+    "k": 3,
+    "cl": 99,
+    "lac": 2,
+    "alb": 3.2,
+    "phos": 2.9
+   }
+  }
+ ]
+}
