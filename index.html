@@ -2908,9 +2908,7 @@ function EmergencyDrugsView({
     key: 'emerald',
     ui: 'grpEmerald'
   }];
-  return /*#__PURE__*/React.createElement("div", {
-    className: "space-y-6"
-  }, groups.map(g => {
+  const cards = groups.map(g => {
     // 只顯示對該物種有適用劑量的藥物
     const drugs = EMERGENCY_DRUGS.filter(d => d.color === g.key && d.doses.some(x => !x.species || x.species === species));
     if (drugs.length === 0) return null;
@@ -2931,7 +2929,15 @@ function EmergencyDrugsView({
       w: w,
       species: species
     }))));
-  }));
+  });
+  // 輸液速率與熱量需求排在第一頁的第二個項目（輸液 / 電擊頁也保留一份）
+  return /*#__PURE__*/React.createElement("div", {
+    className: "space-y-6"
+  }, cards[0], /*#__PURE__*/React.createElement(FluidPlanSection, {
+    key: "fluidplan",
+    w: w,
+    species: species
+  }), cards.slice(1));
 }
 // 急救藥物單一劑量列 → { 體積, 藥量, 每公斤劑量 }，急救藥物卡與劑量表共用
 function emergencyDose(dose, w, cappedTxt = '') {
@@ -3579,6 +3585,15 @@ const LIFE_STAGES = {
 };
 const EN_S = {
   zh: {
+    bcs: 'BCS（9 分制）', bcsHint: '每偏離 1 分 ≈ 體重偏離理想 10%',
+    bcsD: { 1: '極度消瘦．肋骨脊椎骨盆明顯突出，無可觸脂肪', 2: '消瘦．骨骼輪廓清楚可見，腹部極度上收', 3: '偏瘦．肋骨易觸、脊椎突起，無可觸脂肪', 4: '略瘦．肋骨易觸、腰線明顯', 5: '理想．肋骨可觸不可見、腰線與腹線清楚', 6: '略超重．肋骨需稍加壓才觸到、腰線略寬', 7: '超重．肋骨難觸、脂肪沉積可見、腰線消失', 8: '肥胖．肋骨需重壓才觸到、腹部明顯膨大', 9: '嚴重肥胖．大量脂肪沉積於胸腹腰，腹部下垂' },
+    ibw: '理想體重（可覆寫）', ibwHint: '有健康時體重請直接填入，優先於 BCS 推算',
+    basis: '計算基礎', bAuto: '自動', bCur: '目前體重', bIdeal: '理想體重',
+    basisHint: '自動：BCS ≥ 7 用理想體重，其餘用目前體重',
+    sBcs: 'BCS → 理想體重', sBcsOut: '理想體重 {v} kg（目前{dir}理想 {p}%）', sBcsOver: '超出', sBcsUnder: '低於',
+    sBcsIdeal: 'BCS 5 即理想體重，無須調整 → {v} kg', sBcsManual: '已手動指定理想體重 → {v} kg',
+    usingIdeal: '以理想體重 {v} kg 計算。 肥胖動物若照目前體重餵，等於照著脂肪組織餵 —— 脂肪的代謝活性低，會持續過度餵食。減重計畫同理以理想體重為基準。',
+    usingCur: '以目前體重 {v} kg 計算。 住院的消瘦動物用目前體重起算較安全，不要一開始就衝到理想體重的熱量。',
     cn: '熱量需求：RER／MER 與餵食量', sub: '住院動物以 RER 為目標；MER 用於健康動物或出院後的餵食計畫。輸入飲食的熱量密度，就能換算每日與每餐份量。',
     subRabbit: '兔以哺乳類通用的 BMR（70 × BW^0.75）乘上疾病係數估算。輸入飲食的熱量密度，就能換算份量。',
     rer: 'RER（住院目標）', rerSub: '70 × BW^0.75', mer: 'MER（健康／出院）', merSub: '{s}．× {f}',
@@ -3599,6 +3614,15 @@ const EN_S = {
     st: { neut: '已結紮', intact: '未結紮', obese: '不太活動／易胖', loss: '減重', pup1: '幼犬 < 4 月', pup2: '幼犬 ≥ 4 月', kit: '幼貓' }
   },
   en: {
+    bcs: 'BCS (9-point)', bcsHint: 'each point off ideal ≈ 10% off ideal weight',
+    bcsD: { 1: 'Emaciated · ribs, spine and pelvis obvious, no palpable fat', 2: 'Very thin · bones easily visible, severe abdominal tuck', 3: 'Thin · ribs easily felt, spine prominent, no palpable fat', 4: 'Underweight · ribs easily felt, obvious waist', 5: 'Ideal · ribs palpable but not visible, clear waist and abdominal tuck', 6: 'Slightly overweight · ribs need slight pressure, waist widening', 7: 'Overweight · ribs hard to feel, fat deposits visible, waist lost', 8: 'Obese · ribs need firm pressure, abdomen clearly distended', 9: 'Severely obese · heavy fat over thorax, spine and abdomen, abdomen pendulous' },
+    ibw: 'Ideal weight (override)', ibwHint: 'enter a known healthy weight — it beats any BCS estimate',
+    basis: 'Calculate from', bAuto: 'Auto', bCur: 'Current weight', bIdeal: 'Ideal weight',
+    basisHint: 'Auto: ideal weight when BCS ≥ 7, otherwise current weight',
+    sBcs: 'BCS → ideal weight', sBcsOut: 'ideal weight {v} kg (currently {p}% {dir} ideal)', sBcsOver: 'over', sBcsUnder: 'under',
+    sBcsIdeal: 'BCS 5 is ideal, no adjustment → {v} kg', sBcsManual: 'ideal weight entered manually → {v} kg',
+    usingIdeal: 'Calculated from the ideal weight of {v} kg. Feeding an obese animal to its current weight means feeding its fat mass, which is metabolically inactive, so the overfeeding continues. Weight-loss plans use ideal weight for the same reason.',
+    usingCur: 'Calculated from the current weight of {v} kg. For a thin hospitalised patient, starting from current weight is safer than jumping straight to the energy target for its ideal weight.',
     cn: 'Energy needs: RER / MER and amount to feed', sub: 'Feed hospitalised patients to RER; MER is for healthy animals or the plan after discharge. Enter the diet\'s energy density to convert to daily and per-meal amounts.',
     subRabbit: 'For rabbits the general mammalian BMR (70 × BW^0.75) is multiplied by an illness factor. Enter the diet\'s energy density to convert to amounts.',
     rer: 'RER (inpatient target)', rerSub: '70 × BW^0.75', mer: 'MER (healthy / discharge)', merSub: '{s} · × {f}',
@@ -3619,6 +3643,15 @@ const EN_S = {
     st: { neut: 'Neutered', intact: 'Intact', obese: 'Inactive / obesity-prone', loss: 'Weight loss', pup1: 'Puppy < 4 mo', pup2: 'Puppy ≥ 4 mo', kit: 'Kitten' }
   },
   ja: {
+    bcs: 'BCS（9 段階）', bcsHint: '理想から 1 段階ずれるごとに体重が約 10% ずれる',
+    bcsD: { 1: '極度の痩せ・肋骨、脊椎、骨盤が明瞭、触知可能な脂肪なし', 2: '著しい痩せ・骨格が容易に見え、腹部の吊り上がりが著明', 3: '痩せ・肋骨を容易に触知、脊椎が突出、触知可能な脂肪なし', 4: 'やや痩せ・肋骨を容易に触知、ウエストが明瞭', 5: '理想・肋骨は触知できるが見えない、ウエストと腹部の吊り上がりが明瞭', 6: 'やや過体重・肋骨は軽い圧で触知、ウエストが広がる', 7: '過体重・肋骨の触知が困難、脂肪沈着が明瞭、ウエスト消失', 8: '肥満・肋骨は強い圧で触知、腹部が明らかに膨満', 9: '重度肥満・胸部、脊椎、腹部に著明な脂肪沈着、腹部が垂れる' },
+    ibw: '理想体重（上書き可）', ibwHint: '健康時の体重が分かれば直接入力。BCS 推定より優先',
+    basis: '計算の基準', bAuto: '自動', bCur: '現在の体重', bIdeal: '理想体重',
+    basisHint: '自動：BCS 7 以上は理想体重、それ以外は現在の体重',
+    sBcs: 'BCS → 理想体重', sBcsOut: '理想体重 {v} kg（現在は理想より {p}% {dir}）', sBcsOver: '多い', sBcsUnder: '少ない',
+    sBcsIdeal: 'BCS 5 は理想体重のため調整不要 → {v} kg', sBcsManual: '理想体重を手動指定 → {v} kg',
+    usingIdeal: '理想体重 {v} kg で計算しています。 肥満動物を現在の体重に合わせて給餌すると脂肪組織に合わせて与えることになり、脂肪は代謝活性が低いため過剰給餌が続きます。減量計画も同じ理由で理想体重を基準にします。',
+    usingCur: '現在の体重 {v} kg で計算しています。 痩せた入院患者では、いきなり理想体重のエネルギー量に合わせるより、現在の体重から始めるほうが安全です。',
     cn: 'エネルギー要求量：RER／MER と給与量', sub: '入院動物は RER を目標にします。MER は健康な動物や退院後の給与計画に使います。食事のエネルギー密度を入力すると 1 日量と 1 回量に換算します。',
     subRabbit: 'ウサギは哺乳類共通の BMR（70 × BW^0.75）に疾病係数を掛けて推定します。食事のエネルギー密度を入力すると給与量に換算します。',
     rer: 'RER（入院時の目標）', rerSub: '70 × BW^0.75', mer: 'MER（健康時・退院後）', merSub: '{s}・× {f}',
@@ -3653,9 +3686,22 @@ function EnergyCard({
   const [dens, setDens] = useState('');
   const [unit, setUnit] = useState('ml');
   const [meals, setMeals] = useState('4');
+  // BCS 9 分制：偏離理想每 1 分 ≈ 體重偏離理想約 10%（WSAVA / AAHA 的臨床估算，
+  // 不是精確測量）。有健康時體重就直接填 ibwIn，優先於 BCS 回推。
+  const [bcs, setBcs] = useState('5');
+  const [ibwIn, setIbwIn] = useState('');
+  const [basis, setBasis] = useState('auto');
+  const bcsN = Math.min(9, Math.max(1, parseInt(bcs, 10) || 5));
+  const ibwManual = ibwIn !== '' ? Math.max(0, parseFloat(ibwIn) || 0) : 0;
+  const ibwAuto = w > 0 ? w / (1 + (bcsN - 5) * 0.1) : 0;
+  const ibw = ibwManual > 0 ? ibwManual : ibwAuto;
+  // 肥胖動物照目前體重餵等於照著脂肪餵，所以 BCS ≥ 7 自動改用理想體重
+  const useIdeal = basis === 'ideal' || basis === 'auto' && bcsN >= 7;
+  const wUse = useIdeal && ibw > 0 ? ibw : w;
+  const offPct = ibw > 0 && w > 0 ? (w - ibw) / ibw * 100 : 0;
   const ok = w > 0;
   // 犬貓為 RER，兔為 BMR；兩者公式相同（70 × BW^0.75）
-  const base = ok ? 70 * Math.pow(w, 0.75) : 0;
+  const base = ok ? 70 * Math.pow(wUse, 0.75) : 0;
   const st = stages.find(s => s.id === stage) || stages[0];
   const merLo = st ? base * st.f[0] : 0;
   const merHi = st ? base * st.f[1] : 0;
@@ -3669,9 +3715,21 @@ function EnergyCard({
   const target = rabbit ? rows[0] : { k: 'RER', v: base };
   const steps = ok ? [{
     label: rabbit ? S.s1rb : S.s1,
-    expr: `70 × ${nf(w, 1)}^0.75 = 70 × ${nf(Math.pow(w, 0.75), 2)}`,
+    expr: `70 × ${nf(wUse, 2)}^0.75 = 70 × ${nf(Math.pow(wUse, 0.75), 2)}`,
     out: `${fmt(base)} kcal/day`
-  }].concat(!rabbit && st ? [{
+  }].concat(ibwManual > 0 ? [{
+    label: S.sBcs,
+    expr: S.ibw,
+    out: fill(S.sBcsManual, { v: nf(ibw, 2) })
+  }] : bcsN === 5 ? [{
+    label: S.sBcs,
+    expr: `BCS 5 → ${nf(w, 1)} ÷ 1.0`,
+    out: fill(S.sBcsIdeal, { v: nf(ibw, 2) })
+  }] : [{
+    label: S.sBcs,
+    expr: `${nf(w, 1)} kg ÷ (1 + 0.1 × (${bcsN} − 5)) = ${nf(w, 1)} ÷ ${nf(1 + (bcsN - 5) * 0.1, 2)}`,
+    out: fill(S.sBcsOut, { v: nf(ibw, 2), p: nf(Math.abs(offPct), 0), dir: offPct >= 0 ? S.sBcsOver : S.sBcsUnder })
+  }], !rabbit && st ? [{
     label: S.s2,
     expr: `${fmt(base)} × ${facTxt(st.f)}（${S.st[st.id]}）`,
     out: merLo === merHi ? `${fmt(merLo)} kcal/day` : `${fmt(merLo)}–${fmt(merHi)} kcal/day`
@@ -3709,7 +3767,35 @@ function EnergyCard({
     color: "emerald"
   })), /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
-  }, !rabbit && /*#__PURE__*/React.createElement(Seg, {
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(Seg, {
+    label: S.bcs,
+    value: String(bcsN),
+    onChange: setBcs,
+    color: "amber",
+    options: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ value: String(n), label: String(n) }))
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "text-[10px] text-slate-500 mt-1.5 leading-snug"
+  }, S.bcsD[bcsN])), /*#__PURE__*/React.createElement("div", {
+    className: "grid grid-cols-2 gap-3 items-start"
+  }, /*#__PURE__*/React.createElement(NumField, {
+    label: S.ibw,
+    value: ibwIn,
+    onChange: setIbwIn,
+    unit: "kg",
+    step: "0.1",
+    placeholder: ibwAuto > 0 ? nf(ibwAuto, 2) : '—',
+    hint: S.ibwHint
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement(Seg, {
+    label: S.basis,
+    value: basis,
+    onChange: setBasis,
+    color: "amber",
+    options: [{ value: 'auto', label: S.bAuto }, { value: 'cur', label: S.bCur }, { value: 'ideal', label: S.bIdeal }]
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "text-[10px] text-slate-600 mt-1 font-mono leading-tight"
+  }, S.basisHint))), ok && /*#__PURE__*/React.createElement(Warn, {
+    tone: useIdeal ? 'amber' : 'slate'
+  }, fill(useIdeal ? S.usingIdeal : S.usingCur, { v: nf(wUse, 2) })), !rabbit && /*#__PURE__*/React.createElement(Seg, {
     label: S.stage,
     value: st ? st.id : '',
     onChange: setStage,
