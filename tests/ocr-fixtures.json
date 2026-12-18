@@ -1,6 +1,6 @@
 {
  "note": "模擬報告照片（3 種版面 × 7 種拍攝狀況）經 Tesseract.js 5.1.1（eng, OEM 1）辨識後的原始文字，搭配報告上印出的數值。用來追蹤 parseLabText 的讀值準確率。",
- "minAccuracy": 0.56,
+ "minAccuracy": 0.65,
  "fixtures": [
   {
    "id": "C01",

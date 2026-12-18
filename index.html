@@ -374,7 +374,7 @@ const UI = {
   defibCap: { zh: '⚠ 超過多數機型上限 {c} J — 直接用最大輸出，並確認貴院機型的上限', en: '⚠ Above the {c} J maximum of most devices — use the maximum output and check your own unit’s limit', ja: '⚠ 多くの機種の上限 {c} J を超える — 最大出力を使用し、自院の機種の上限を確認' },
   defibNote: { zh: '適應症：VF / pulseless VT。Asystole 與 PEA 不電擊。電擊後立即恢復按壓，2 分鐘後再評估。', en: 'Indicated for VF / pulseless VT only. Do not shock asystole or PEA. Resume compressions immediately after the shock and reassess in 2 minutes.', ja: '適応は VF / 無脈性 VT のみ。心静止と PEA には除細動しない。通電後は直ちに圧迫を再開し、2 分後に再評価する。' },
   ocrCn: { zh: '拍照自動帶入檢驗值', en: 'Fill lab values from a photo', ja: '写真から検査値を自動入力' },
-  ocrSub: { zh: '可連續加入多張報告單 — 血氣與生化的項目會自動合併（例如白蛋白、血磷通常只在生化上）。辨識 pH、PaCO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、白蛋白、血磷、PCV。辨識在本機完成，照片不會上傳。', en: 'Add as many report photos as you need — values from the blood gas and the chemistry panel are merged automatically (albumin and phosphate usually appear only on the chemistry). Reads pH, PaCO₂, HCO₃⁻, BE, Na, K, Cl, lactate, albumin, phosphate and PCV. Recognition runs on this device; photos are never uploaded.', ja: '報告書は何枚でも追加できます — 血液ガスと生化学の項目は自動的に統合されます（アルブミンやリンは通常생化学のみに記載）。pH、PaCO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、アルブミン、リン、PCV を読み取ります。認識は端末内で完結し、写真は送信されません。' },
+  ocrSub: { zh: '可連續加入多張報告單 — 血氣與生化的項目會自動合併（例如白蛋白、血磷通常只在生化上）。辨識 pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、白蛋白、血磷、PCV，紙本報告與分析儀螢幕都可以。辨識在本機完成，照片不會上傳。', en: 'Add as many report photos as you need — values from the blood gas and the chemistry panel are merged automatically (albumin and phosphate usually appear only on the chemistry). Reads pH, PaCO₂, PaO₂, HCO₃⁻, BE, Na, K, Cl, lactate, albumin, phosphate and PCV from printouts or the analyser screen. Recognition runs on this device; photos are never uploaded.', ja: '報告書は何枚でも追加できます — 血液ガスと生化学の項目は自動的に統合されます（アルブミンやリンは通常生化学のみに記載）。pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、アルブミン、リン、PCV を、印刷された報告書からも分析装置の画面からも読み取ります。認識は端末内で完結し、写真は送信されません。' },
   ocrPick: { zh: '拍照', en: 'Take a photo', ja: '撮影' },
   ocrPickFiles: { zh: '選擇圖片（可多選）', en: 'Choose images (multiple)', ja: '画像を選択（複数可）' },
   ocrClear: { zh: '清除全部', en: 'Clear all', ja: 'すべて削除' },
@@ -407,6 +407,23 @@ const UI = {
   ocrf_alb: { zh: '白蛋白', en: 'Albumin', ja: 'Alb' },
   ocrf_phos: { zh: '血磷', en: 'Phosphate', ja: 'リン' },
   ocrf_pcv: { zh: 'PCV', en: 'PCV', ja: 'PCV' },
+  ocrf_po2: { zh: 'PaO₂', en: 'PaO₂', ja: 'PaO₂' },
+  ocrf_so2: { zh: 'SO₂', en: 'SO₂', ja: 'SO₂' },
+  ocrIss_decimal: { zh: '疑似小數點位置錯誤', en: 'decimal point looks misplaced', ja: '小数点の位置が誤っている可能性' },
+  ocrIss_hh: { zh: 'pH、PaCO₂、HCO₃⁻ 三者算不起來（Henderson–Hasselbalch），至少有一個讀錯', en: 'pH, PaCO₂ and HCO₃⁻ do not fit together (Henderson–Hasselbalch) — at least one is misread', ja: 'pH・PaCO₂・HCO₃⁻ が Henderson–Hasselbalch 式で整合しません — 少なくとも 1 つが誤読' },
+  ocrIss_sign: { zh: '疑似漏讀負號', en: 'the minus sign may have been missed', ja: 'マイナス記号を読み落とした可能性' },
+  ocrIss_be: { zh: '與 pH、HCO₃⁻ 推算的 BE（約 {v}）差太多', en: 'far from the BE calculated from pH and HCO₃⁻ (about {v})', ja: 'pH・HCO₃⁻ から計算した BE（約 {v}）と大きく異なる' },
+  ocrIss_tco2: { zh: '讀到的是 tCO₂（總二氧化碳），通常比 HCO₃⁻ 高 1–2', en: 'this is tCO₂ (total CO₂), usually 1–2 higher than HCO₃⁻', ja: 'これは tCO₂（総二酸化炭素）で、通常 HCO₃⁻ より 1–2 高い' },
+  ocrIss_lowconf: { zh: '這個數字辨識信心低，請對照報告', en: 'low recognition confidence — check against the report', ja: 'この数字は認識の信頼度が低い — 原本と照合してください' },
+  ocrChecked: { zh: '✓ 互相吻合', en: '✓ consistent', ja: '✓ 整合' },
+  ocrCheckedTip: { zh: 'pH、PaCO₂、HCO₃⁻（以及 BE）彼此符合酸鹼公式，讀錯的機會很低', en: 'pH, PaCO₂, HCO₃⁻ (and BE) fit the acid–base equations together, so a misread is unlikely', ja: 'pH・PaCO₂・HCO₃⁻（および BE）が酸塩基の式で互いに整合しており、誤読の可能性は低い' },
+  ocrFix: { zh: '改成 {v}', en: 'Use {v}', ja: '{v} に修正' },
+  ocrDerived_ph_pco2: { zh: '報告上沒讀到，由 pH、PaCO₂ 推算', en: 'not read — calculated from pH and PaCO₂', ja: '読み取れず、pH と PaCO₂ から計算' },
+  ocrDerived_ph_hco3: { zh: '報告上沒讀到，由 pH、HCO₃⁻ 推算', en: 'not read — calculated from pH and HCO₃⁻', ja: '読み取れず、pH と HCO₃⁻ から計算' },
+  ocrDerived_pco2_hco3: { zh: '報告上沒讀到，由 PaCO₂、HCO₃⁻ 推算', en: 'not read — calculated from PaCO₂ and HCO₃⁻', ja: '読み取れず、PaCO₂ と HCO₃⁻ から計算' },
+  ocrConverted: { zh: '由 {v} {u} 換算', en: 'converted from {v} {u}', ja: '{v} {u} から換算' },
+  ocrFlagNote: { zh: '只有沒有疑點的項目會預設勾選。黃字項目請對照報告：數值正確就直接勾選，讀錯就在欄位裡修改，或按「改成…」套用建議值。', en: 'Only values with no doubts are ticked by default. For anything in amber, check the report: tick it if it is right, correct the field if not, or press "Use …" to take the suggested value.', ja: '疑問のない項目だけが既定で選択されます。黄色の項目は原本と照合し、正しければ選択、誤っていれば欄を修正するか「…に修正」で提案値を適用してください。' },
+  ocrPoor: { zh: '「{name}」整張的辨識信心偏低，可能是失焦、太遠或反光 — 對焦後拿近一點重拍，準確度會好很多。這張讀到的值都預設不勾選。', en: '"{name}" was read with low confidence overall — it is probably out of focus, too far away or has glare. Retaking it closer and in focus will be far more accurate. Values from this image are left unticked.', ja: '「{name}」は全体の認識信頼度が低く、ピンぼけ・距離が遠い・反射などが考えられます。近づいてピントを合わせて撮り直すと精度が大きく上がります。この画像の値は既定で未選択です。' },
   lytesIntro: { zh: '每張卡片下方的「詳細算式」會將實際數值逐步代入，可直接抄錄於病歷。需先於上方輸入體重，再填入各卡片的檢驗數值。', en: 'The "Step-by-step" panel under each card substitutes your actual numbers into every step, ready to copy into the record. Enter the body weight above first, then the lab values on each card.', ja: '各カード下部の「詳細計算式」に実際の数値が段階的に代入され、そのままカルテに転記できます。まず上部に体重を入力し、各カードに検査値を入れてください。' },
   formulaTitle: { zh: '詳細算式', en: 'Step-by-step', ja: '詳細計算式' },
   formulaEmpty: { zh: '輸入體重與上方數值後，此處展開逐步代入的算式。', en: 'Enter the body weight and the values above to expand the step-by-step working here.', ja: '体重と上記の数値を入力すると、ここに段階的な計算式が表示されます。' },
@@ -2389,26 +2406,50 @@ const SZ_DOSING = {
 // ───────────────────────────────────────────────────────────────
 
 // 每個項目：辨識用的標籤樣式、合理範圍、要填進哪些欄位
-// 順序即比對優先序 — 較長／較specific 的標籤必須排在前面
-// （例如 HCO3 要先於 CO2，pCO2 要先於 pO2，iCa 要先於 Ca）
-// 標籤同時涵蓋英文、繁體中文與日文 —— 不少機型印的是中文欄位名
+// 標籤同時涵蓋英文、繁體中文與日文 —— 不少機型印的是中文欄位名。
+// OCR 常把字母 O 讀成數字 0（pO2 → p02、HCO3 → HC03），標籤一律兩者都收。
 const LAB_ANALYTES = [
   // tCO₂ 與 HCO₃⁻ 在同一張報告上常是分開的兩列（數值也不同），
   // 因此只在找不到真正的 HCO₃⁻ 時才用 tCO₂ 當替代
-  { key: 'hco3', re: /(?:^|[^A-Za-z])(?:c?HCO\s*3|HCO₃|BICARB(?:ONATE)?)|重碳酸(?:根|鹽)?|碳酸氫(?:根|鹽)|碳酸氫離子|重炭酸/i, alt: /(?:^|[^A-Za-z])t?CO\s*2|總二氧化碳/i, min: 1, max: 60, unit: 'mmol/L' },
-  { key: 'be', re: /(?:^|[^A-Za-z])(?:ABE|SBE|BE\s*\(?(?:ecf|b)?\)?|BASE\s*EXCESS)(?![A-Za-z])|鹼(?:基)?(?:過剩|超量|過量)|剩餘鹼|鹼餘|塩基過剰/i, min: -45, max: 45, unit: 'mmol/L', signed: true },
-  { key: 'pco2', re: /(?:^|[^A-Za-z])p\s*CO\s*2|PCO₂|PACO2|PVCO2|二氧化碳分壓|炭酸ガス分圧/i, min: 5, max: 150, unit: 'mmHg' },
-  { key: 'po2', re: /(?:^|[^A-Za-z])p\s*O\s*2|PO₂|PAO2|氧分壓|酸素分圧/i, min: 10, max: 600, unit: 'mmHg' },
-  { key: 'so2', re: /(?:^|[^A-Za-z])s\s*O\s*2|SO₂|SAO2|氧飽和度|酸素飽和度/i, min: 30, max: 100, unit: '%' },
+  { key: 'hco3', re: /(?:^|[^A-Za-z])(?:c?HC[O0]\s*3|HCO₃|BICARB(?:ONATE)?)|重碳酸(?:根|鹽)?|碳酸氫(?:根|鹽)|碳酸氫離子|重炭酸/i, alt: /(?:^|[^A-Za-z])c?t?C[O0]\s*2(?![A-Za-z0-9])|總二氧化碳/i, min: 1, max: 60, unit: 'mmol/L' },
+  // 同一張報告常同時印 BE(ecf) 與 BE(b)；酸鹼卡的半定量分析用的是細胞外液 BE
+  // BE 標籤區分大小寫：模糊照片的亂碼裡常出現英文單字 be
+  { key: 'be', re: /(?:^|[^A-Za-z])(?:ABE|SBE|cBase|BE\s*\(?\s*(?:[eE][cC][fFtT]|[bB])?\s*\)?|BASE\s*EXCESS|Base\s*[eE]xcess)(?![A-Za-z])|鹼(?:基)?(?:過剩|超量|過量)|剩餘鹼|鹼餘|塩基過剰/, prefer: /ecf|ect|SBE|細胞外/i, min: -45, max: 45, unit: 'mmol/L', signed: true },
+  { key: 'pco2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*C\s*[O0]\s*2|PCO₂|二氧化碳分壓|炭酸ガス分圧/i, min: 5, max: 150, unit: 'mmHg' },
+  { key: 'po2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*[O0]\s*2|PO₂|氧分壓|酸素分圧/i, min: 10, max: 600, unit: 'mmHg' },
+  { key: 'so2', re: /(?:^|[^A-Za-z])c?s\s*a?\s*[O0]\s*2|SO₂|氧飽和度|酸素飽和度/i, min: 30, max: 100, unit: '%' },
   { key: 'ph', re: /(?:^|[^A-Za-z])pH(?![A-Za-z])|酸鹼值|酸鹼度|血液酸鹼|水素イオン/i, min: 6.5, max: 8.0, unit: '' },
   { key: 'na', re: /(?:^|[^A-Za-z])Na\s*\+?(?![A-Za-z])|鈉離子|鈉|ナトリウム/i, min: 90, max: 200, unit: 'mEq/L' },
-  { key: 'k', re: /(?:^|[^A-Za-z])K\s*\+?(?![A-Za-z])|鉀離子|鉀|カリウム/i, min: 1, max: 12, unit: 'mEq/L' },
-  { key: 'cl', re: /(?:^|[^A-Za-z])Cl\s*-?(?![A-Za-z])|氯離子|氯(?!化)|クロール|塩素/i, min: 60, max: 160, unit: 'mEq/L' },
+  // K/uL、K/μL 是血球計數的單位，不是鉀
+  { key: 'k', re: /(?:^|[^A-Za-z])K\s*\+?(?![A-Za-z]|\s*\/)|鉀離子|鉀|カリウム/i, min: 1, max: 12, unit: 'mEq/L' },
+  { key: 'cl', re: /(?:^|[^A-Za-z])C[lI]\s*-?(?![A-Za-z0-9])|氯離子|氯(?!化)|クロール|塩素/i, min: 60, max: 160, unit: 'mEq/L' },
   { key: 'lac', re: /(?:^|[^A-Za-z])(?:LAC(?:TATE)?)(?![A-Za-z])|乳酸(?!林格)|乳酸鹽/i, min: 0, max: 30, unit: 'mmol/L' },
   { key: 'alb', re: /(?:^|[^A-Za-z])(?:ALB(?:UMIN)?)(?![A-Za-z])|白蛋白|アルブミン/i, min: 0.3, max: 7, unit: 'g/dL' },
   { key: 'phos', re: /(?:^|[^A-Za-z])(?:PHOS(?:PHATE|PHORUS)?|iP|PO4)(?![A-Za-z])|無機磷|血磷|磷酸鹽|磷(?!酸鉀)|リン/i, min: 0.3, max: 25, unit: 'mg/dL' },
-  { key: 'pcv', re: /(?:^|[^A-Za-z])(?:PCV|H[CG]T|HAEMATOCRIT|HEMATOCRIT)(?![A-Za-z])|血比容|血球容積|血容比|紅血球容積|ヘマトクリット/i, min: 5, max: 80, unit: '%' }
+  { key: 'pcv', re: /(?:^|[^A-Za-z])(?:PCV|H[CGE]T|HAEMATOCRIT|HEMATOCRIT)(?![A-Za-z])|血比容|血球容積|血容比|紅血球容積|ヘマトクリット/i, min: 5, max: 80, unit: '%' }
 ];
+
+// 比值列（Na/K、A/G、ALB/GLOB、BUN/CRE）不是任何一項的數值 —
+// 先標出來當作分界，裡面的 Na、K、ALB 也不算標籤
+const LAB_RATIO_RE = /(?:^|[^A-Za-z])(?:Na\s*[\/:]\s*K|A\s*[\/:]\s*G|ALB(?:UMIN)?\s*[\/:]\s*GLOB(?:ULIN)?|BUN\s*[\/:]\s*CRE(?:A|AT|ATININE)?)(?![A-Za-z])|白球比|白蛋白\s*[\/／]\s*球蛋白|A\s*[\/／]\s*G\s*比/gi;
+
+// 表頭行（日期、時間、體重、病歷號）裡的字常被誤認成標籤，例如「體溫 37.0°C」旁的 BE
+const LAB_HEADER_RE = /\d{4}\s*[\/.\-]\s*\d{1,2}\s*[\/.\-]\s*\d{1,2}|(?:^|\D)\d{1,2}\s*:\s*\d{2}(?!\d)|\d{1,2}[A-Z]{3}\d{2}|\d\s*kg\b|Patient|Pt\s*ID|Operator|病歷號|採檢時間/i;
+
+// 報告使用 SI 單位時換算成計算卡用的單位。只依同一段文字裡印出的單位判斷；
+// 換算過的值一律預設不勾選，交給人確認。
+const LAB_UNIT_CONV = {
+  phos: { re: /mmol/i, f: 3.097, unit: 'mmol/L' },
+  pco2: { re: /kPa/i, f: 7.5006, unit: 'kPa' },
+  po2: { re: /kPa/i, f: 7.5006, unit: 'kPa' },
+  alb: { re: /g\s*\/\s*L(?![A-Za-z])/i, f: 0.1, unit: 'g/L' },
+  lac: { re: /mg\s*\/\s*dL/i, f: 1 / 9.008, unit: 'mg/dL' },
+  pcv: { re: /L\s*\/\s*L(?![A-Za-z])/i, f: 100, unit: 'L/L' }
+};
+
+// 數值後面緊接的單位：同一段有好幾個數字時，優先取帶單位的那個
+// （雙語報告的中文標籤被英文語言包讀成亂碼時常夾帶數字，如「Eb) 4 (FFA) 42 mmHg」）
+const LAB_UNIT_TOKEN = /^(?:mm\s*Hg|mmHg|mmol|mEq|m?g\/d?L|%|kPa|μ|u?mol)/i;
 
 // OCR 常見混淆：O/o→0、l/I/|→1、S/s→5，逗號→小數點。
 // 只對「已經含有數字的 token」做校正，否則會把標籤與單位一起改壞
@@ -2417,117 +2458,382 @@ const normaliseNumericTokens = s => s.split(/(\s+)/).map(tok => /\d/.test(tok)
   ? tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.')
   : tok).join('');
 
-// 從一行文字中抽出第一個合理的數值
-function extractNumber(line, signed) {
+// 一段文字裡所有看起來像檢驗值的數字：[{ v, raw, unit }]
+function numberTokens(line, signed) {
   const stripped = line
     // 先移除參考區間（如 24.0 - 26.0）— 否則數值本身沒讀到時，
     // 會把區間下限誤當成檢驗值。負值如 -12.4 破折號前沒有數字，不受影響。
     // 區間的第一個數字前面不能緊貼字母或數字：「HCO3- 34.0」的 3 屬於標籤，
     // 不加這個條件會把「3- 34.0」當成區間刪掉，數值就讀不到了。
     .replace(/(^|[^A-Za-z0-9.])\d+(?:[.,]\d+)?\s*[-–~]\s*\d+(?:[.,]\d+)?/g, '$1 ')
+    // 體溫（37.0°C）不是檢驗值
+    .replace(/\d+(?:[.,]\d+)?\s*[°º]\s*[CF]?/g, ' ')
     // 再切掉標籤本身，避免把標籤裡的數字（HCO3 的 3、pCO2 的 2）當成值
-    .replace(/HCO\s*3|HCO₃|TCO\s*2|pCO\s*2|PCO₂|pO\s*2|PO4|SO\s*2|O\s*2\s*\)/gi, ' ')
+    .replace(/HC[O0]\s*3|HCO₃|TC[O0]\s*2|p\s*[av]?\s*C[O0]\s*2|PCO₂|p\s*[av]?\s*[O0]\s*2|PO4|S\s*[O0]\s*2|[O0]\s*2\s*\)/gi, ' ')
     .replace(/\bK\s*\+|\bNa\s*\+|\bCl\s*-/gi, ' ');
   // 逐 token 判斷：整個 token 必須是純數字才算數值。
   // 中文標籤被英文語言包誤讀時常產生像 ig8= 這種夾帶數字的雜訊，
   // 若只用正則掃描會把裡面的 8 當成檢驗值。
-  const toks = stripped.split(/\s+/);
+  const toks = stripped.split(/\s+/).filter(Boolean);
+  const out = [];
   let pendingMinus = false;
-  for (const tok of toks) {
-    if (/^[-−–]$/.test(tok)) { pendingMinus = true; continue; }
-    if (!/\d/.test(tok)) { pendingMinus = false; continue; }
-    let s = tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.');
-    s = s.replace(/^[([{"']+/, '').replace(/[)\]}"':;%]+$/, '');
-    if (!/^[-−–+]?\d{1,4}(?:\.\d{1,3})?$/.test(s)) { pendingMinus = false; continue; }
-    let v = parseFloat(s.replace(/[−–]/g, '-'));
-    if (!isFinite(v)) { pendingMinus = false; continue; }
+  toks.forEach((tok, i) => {
+    if (/^[-−–—]$/.test(tok)) { pendingMinus = true; return; }
+    if (!/\d/.test(tok)) { pendingMinus = false; return; }
+    let s = tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.').replace(/^—/, '-');
+    s = s.replace(/^[([{"'“]+/, '').replace(/[)\]}"':;%”]+$/, '');
+    // 數值後面常黏著高低旗標或單位（2.8L、7.21H、4.6mg/dL），只留數字部分
+    const m = s.match(/^([-−–+]?\d{1,4}(?:\.\d{1,3})?)(?:[HL]{1,2}|[*↑↓]+|[mgkμu\/][A-Za-z0-9\/%.]*)?$/);
+    if (!m) { pendingMinus = false; return; }
+    let v = parseFloat(m[1].replace(/[−–]/g, '-'));
+    if (!isFinite(v)) { pendingMinus = false; return; }
     if (signed && pendingMinus && v > 0) v = -v;
     // 只有 BE 會是負值；其他項目前面的減號是標籤的一部分（HCO3-34.0、Cl-97）
     if (!signed && v < 0) v = -v;
-    return v;
+    const glued = s.slice(m[1].length);
+    out.push({ v, raw: m[1].replace(/^[-−–+]/, ''), unit: LAB_UNIT_TOKEN.test(glued) || LAB_UNIT_TOKEN.test(toks[i + 1] || '') });
+    pendingMinus = false;
+  });
+  return out;
+}
+
+// 取一段文字的檢驗值：有緊接單位的數字優先，否則取第一個
+function pickNumber(line, signed) {
+  const c = numberTokens(line, signed);
+  return c.find(x => x.unit) || c[0] || null;
+}
+
+// 相容舊介面：回傳數值或 null
+function extractNumber(line, signed) {
+  const c = pickNumber(line, signed);
+  return c ? c.v : null;
+}
+
+const withGlobal = re => new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+const LAB_RE_G = LAB_ANALYTES.map(a => ({ a, re: withGlobal(a.re), alt: a.alt ? withGlobal(a.alt) : null }));
+
+// 找出一行裡所有標籤的位置（依出現順序）。比值列本身也列入，當作分界。
+function labelHits(line) {
+  const hits = [];
+  for (const m of line.matchAll(LAB_RATIO_RE)) hits.push({ ratio: true, start: m.index, end: m.index + m[0].length });
+  const ratios = hits.slice();
+  const inRatio = (st, en) => ratios.some(r => st < r.end && en > r.start);
+  for (const { a, re, alt } of LAB_RE_G) {
+    for (const [rx, isAlt] of [[re, false], [alt, true]]) {
+      if (!rx) continue;
+      for (const m of line.matchAll(rx)) {
+        const st = m.index, en = m.index + m[0].length;
+        if (inRatio(st, en)) continue;
+        // 同一段文字已被其他項目認走（例如 pCO2 裡的 CO2 不能再當 tCO2）
+        if (hits.some(h => !h.ratio && st < h.end && en > h.start)) continue;
+        hits.push({ a, alt: isAlt, start: st, end: en, label: m[0] });
+        break;
+      }
+    }
+  }
+  return hits.sort((x, y) => x.start - y.start);
+}
+
+// 取某個標籤的數值：先看標籤之後到下一個標籤之前；
+// 若它是這行第一個標籤且後面沒有數字，再看它前面（「數值 (標籤)」的版面）
+function valueForHit(line, hits, h) {
+  const next = hits.find(x => x !== h && x.start >= h.end);
+  const after = line.slice(h.end, next ? next.start : line.length);
+  let c = pickNumber(after, h.a.signed);
+  if (c) return { ...c, seg: after };
+  if (!hits.some(x => x.start < h.start)) {
+    const before = line.slice(0, h.start);
+    c = pickNumber(before, h.a.signed);
+    if (c) return { ...c, seg: before };
   }
   return null;
 }
 
-// 解析整段 OCR 文字 → [{ key, value, line, inRange }]
-// 三輪比對，處理雙語報告「中文標籤帶數值、下一行才是英文縮寫」的版面
-function parseLabText(text) {
-  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 1);
+// 辨識信心低於此值的數字一律請人確認（認錯的數字多半落在 85 以下，讀對的多在 90 以上）
+const LAB_LOW_CONF = 85;
+// 整張照片的數字平均信心低於此值：多半是失焦、太遠或反光，所有讀值都請人確認並建議重拍
+const LAB_POOR_CONF = 75;
+function labMeanConf(conf) {
+  const cs = (conf || []).flat().map(w => w.c);
+  return cs.length ? cs.reduce((a, b) => a + b, 0) / cs.length : null;
+}
+
+// 解析整段 OCR 文字 → [{ key, value, raw, line, inRange, from, lowConf }]
+// conf（選填）：與 text 逐行對應，每行為 [{ raw, c }]，c 為 Tesseract 的字詞信心
+function parseLabText(text, conf) {
+  const lines = [], lowAt = [];
+  const mean = labMeanConf(conf);
+  const poor = mean !== null && mean < LAB_POOR_CONF;
+  String(text || '').split(/\r?\n/).forEach((l, i) => {
+    const t = l.trim();
+    if (t.length <= 1) return;
+    lines.push(t);
+    lowAt.push(new Set(((conf && conf[i]) || []).filter(w => w.c < LAB_LOW_CONF).map(w => w.raw)));
+  });
+  const header = lines.map(l => LAB_HEADER_RE.test(l));
+  const hitsOf = lines.map((l, i) => header[i] ? [] : labelHits(l));
+  const labels = i => hitsOf[i].filter(h => !h.ratio && !h.alt);
+  const hasNumber = i => numberTokens(lines[i], true).length > 0;
   const found = {};
   const usedLine = new Set();   // 已被當成數值來源的行，避免一個數字被兩個項目搶走
-  const take = (a, v, line, idx) => {
-    found[a.key] = { key: a.key, value: v, line, inRange: v >= a.min && v <= a.max, min: a.min, max: a.max, unit: a.unit };
+  const take = (a, c, line, idx, label) => {
+    const prev = found[a.key];
+    // 已讀到的項目只在新標籤更符合偏好時才取代（BE(ecf) 優先於 BE(b)）
+    if (prev && !(a.prefer && a.prefer.test(label || '') && !a.prefer.test(prev.label || ''))) return false;
+    const conv = LAB_UNIT_CONV[a.key];
+    const isConv = !!(conv && conv.re.test(c.seg || line));
+    const v = isConv ? Math.round(c.v * conv.f * 100) / 100 : c.v;
+    found[a.key] = {
+      key: a.key, value: v, raw: c.raw, line, label, inRange: v >= a.min && v <= a.max, min: a.min, max: a.max, unit: a.unit,
+      from: isConv ? { value: c.v, unit: conv.unit } : null, alt: !!c.alt, lowConf: poor || lowAt[idx].has(c.raw)
+    };
     usedLine.add(idx);
+    return true;
   };
 
-  // ① 標籤與數值在同一行
+  // ⓪-a 磚塊式版面（分析儀螢幕）：一行只有幾個標籤、下一行是同樣數量的數值
+  //      「pH  pCO2」換行「7.094  64.9」
   lines.forEach((line, idx) => {
-    for (const a of LAB_ANALYTES) {
-      if (found[a.key] || !a.re.test(line)) continue;
-      const v = extractNumber(line, a.signed);
-      if (v === null) continue;
-      take(a, v, line, idx);
-      break;
+    const L = labels(idx);
+    if (L.length < 2 || hasNumber(idx) || idx + 1 >= lines.length || labels(idx + 1).length) return;
+    const nums = numberTokens(lines[idx + 1], true);
+    if (nums.length !== L.length) return;
+    L.forEach((h, j) => {
+      const c = nums[j];
+      if (!h.a.signed && c.v < 0) c.v = -c.v;
+      take(h.a, { ...c, seg: lines[idx + 1] }, line + '  ⟶  ' + lines[idx + 1], idx + 1, h.label);
+    });
+  });
+
+  // ⓪-b 雙語報告（VetStat 等）：「重碳酸根 (動脈) 38.4 mmol/L」換行後才是「(HCO3(art))」。
+  //      英文語言包讀不出中文標籤時，數值行常夾著亂碼甚至假標籤（氯離子 → SBE），
+  //      因此括號英文標籤優先認領上一行的數值
+  lines.forEach((line, idx) => {
+    const L = labels(idx);
+    if (!L.length || idx === 0 || usedLine.has(idx - 1) || header[idx - 1]) return;
+    if (!/^[^A-Za-z0-9]{0,3}\(/.test(line) || valueForHit(line, hitsOf[idx], L[0])) return;
+    const c = pickNumber(lines[idx - 1], L[0].a.signed);
+    if (c && take(L[0].a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, L[0].label)) usedLine.add(idx);
+  });
+
+  // ① 標籤與數值在同一行（一行可以有好幾個項目，例如兩欄式報告）
+  lines.forEach((line, idx) => {
+    if (usedLine.has(idx)) return;
+    for (const h of labels(idx)) {
+      const c = valueForHit(line, hitsOf[idx], h);
+      if (c) take(h.a, c, line, idx, h.label);
     }
   });
 
-  // ② 標籤在這行、數值在上一行
-  //    VetStat 等機型：「重碳酸根 (動脈) 38.4 mmol/L」換行後才是「(HCO3(art))」，
-  //    英文 OCR 讀不出中文標籤時，只能靠下一行的英文縮寫回頭認上一行的數值
+  // ② 標籤在這行、數值在上一行（沒有括號的雙語版面）
   lines.forEach((line, idx) => {
-    for (const a of LAB_ANALYTES) {
-      if (found[a.key] || !a.re.test(line)) continue;
-      if (extractNumber(line, a.signed) !== null) continue;  // 這行自己就有數字，不屬於此情形
-      if (idx === 0 || usedLine.has(idx - 1)) continue;
-      const v = extractNumber(lines[idx - 1], a.signed);
-      if (v === null) continue;
-      take(a, v, lines[idx - 1] + '  ⟵  ' + line, idx - 1);
-      break;
+    if (idx === 0 || usedLine.has(idx - 1) || header[idx - 1] || usedLine.has(idx)) return;
+    for (const h of labels(idx)) {
+      if (found[h.a.key] || valueForHit(line, hitsOf[idx], h)) continue;
+      const c = pickNumber(lines[idx - 1], h.a.signed);
+      if (!c) continue;
+      take(h.a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, h.label);
+      break;   // 上一行只有一個數值可借
     }
   });
 
   // ③ 替代標籤（例如只有 tCO₂ 沒有 HCO₃⁻ 時才拿來頂替）
   lines.forEach((line, idx) => {
-    for (const a of LAB_ANALYTES) {
-      if (found[a.key] || !a.alt || !a.alt.test(line) || usedLine.has(idx)) continue;
-      const v = extractNumber(line, a.signed);
-      if (v === null) continue;
-      take(a, v, line, idx);
-      break;
+    for (const h of hitsOf[idx]) {
+      if (!h.alt || found[h.a.key]) continue;
+      const c = valueForHit(line, hitsOf[idx], h);
+      if (c) take(h.a, { ...c, alt: true }, line, idx, h.label);
     }
   });
 
   return LAB_ANALYTES.map(a => found[a.key]).filter(Boolean);
 }
 
-// 影像前處理：灰階 + 對比拉伸 + 放大，明顯提升熱感應紙的辨識率
+// ── 生理交叉檢查 ─────────────────────────────────────────
+// 血氣機印出的 HCO₃⁻ 是由 pH 與 PCO₂ 依 Henderson–Hasselbalch 算出，
+// BE 再由 pH 與 HCO₃⁻ 算出（Van Slyke），三者必然互相吻合。
+// 拿這個關係驗證辨識結果：OCR 最常犯的漏負號、漏小數點都會被抓出來，
+// 並在只差一個小數點或負號時提出修正值。缺一項時可由另兩項推算（預設不勾選）。
+const hhHco3 = (ph, pco2) => 0.0307 * pco2 * Math.pow(10, ph - 6.1);
+const vsBE = (ph, hco3) => 0.9287 * (hco3 - 24.4 + 14.83 * (ph - 7.4));
+const LAB_DECIMAL_KEYS = { k: 10, lac: 10, alb: 10, phos: 10 };   // 這些項目一定印到小數點後一位
+
+// rows: [{ key, value, raw? }] → { [key]: { issue, suggest } }，以及推算出的缺項
+function crossCheckLab(rows) {
+  // tCO₂ 頂替的 HCO₃⁻ 本來就比真正的 HCO₃⁻ 高 1–2，不拿來驗證，一律請人確認
+  const get = k => { const r = rows.find(x => x.key === k); return r && !r.alt && isFinite(r.value) ? r.value : null; };
+  const A = k => LAB_ANALYTES.find(a => a.key === k);
+  const inR = (k, v) => v >= A(k).min && v <= A(k).max;
+  const flags = {};
+  const derived = [];
+  const ph = get('ph'), pco2 = get('pco2'), hco3 = get('hco3'), be = get('be');
+  const hhOk = (p, c, h) => Math.abs(h - hhHco3(p, c)) <= Math.max(1.5, 0.08 * h);
+  let gasOk = false;
+  if (ph !== null && pco2 !== null && hco3 !== null) {
+    if (inR('ph', ph) && inR('pco2', pco2) && inR('hco3', hco3) && hhOk(ph, pco2, hco3)) {
+      gasOk = true;
+      flags.ph = flags.pco2 = flags.hco3 = { issue: 'ok' };
+    } else {
+      // 找出只差一個小數點就能吻合的那一項
+      const tries = [['hco3', [10, 0.1]], ['pco2', [10, 0.1]], ['ph', [1000, 100, 10]]];
+      let fixed = null;
+      for (const [k, fs] of tries) {
+        for (const f of fs) {
+          const v = { ph, pco2, hco3 };
+          v[k] = Math.round(v[k] / f * 1000) / 1000;
+          if (inR(k, v[k]) && inR('ph', v.ph) && inR('pco2', v.pco2) && inR('hco3', v.hco3) && hhOk(v.ph, v.pco2, v.hco3)) { fixed = { k, v: v[k] }; break; }
+        }
+        if (fixed) break;
+      }
+      if (fixed) {
+        flags[fixed.k] = { issue: 'decimal', suggest: fixed.v };
+        gasOk = true;
+      } else {
+        flags.ph = flags.pco2 = flags.hco3 = { issue: 'hh' };
+      }
+    }
+  } else if (ph !== null && pco2 !== null && hco3 === null && inR('ph', ph) && inR('pco2', pco2)) {
+    derived.push({ key: 'hco3', value: Math.round(hhHco3(ph, pco2) * 10) / 10, via: 'ph_pco2' });
+    gasOk = true;   // 沒有第三個值可驗證，但仍可拿推算的 HCO₃⁻ 檢查 BE
+  } else if (ph !== null && hco3 !== null && pco2 === null && inR('ph', ph) && inR('hco3', hco3)) {
+    derived.push({ key: 'pco2', value: Math.round(hco3 / (0.0307 * Math.pow(10, ph - 6.1)) * 10) / 10, via: 'ph_hco3' });
+  } else if (pco2 !== null && hco3 !== null && ph === null && inR('pco2', pco2) && inR('hco3', hco3)) {
+    derived.push({ key: 'ph', value: Math.round((6.1 + Math.log10(hco3 / (0.0307 * pco2))) * 100) / 100, via: 'pco2_hco3' });
+  }
+  // BE：只在 pH 與 HCO₃⁻ 可信時檢查；印整數的機型（i-STAT）與 BE(b) 會差 1–2
+  if (be !== null && gasOk) {
+    const p = flags.ph && flags.ph.suggest !== undefined ? flags.ph.suggest : ph;
+    const h = flags.hco3 && flags.hco3.suggest !== undefined ? flags.hco3.suggest : hco3 !== null ? hco3 : derived[0].value;
+    const calc = vsBE(p, h);
+    if (Math.abs(be - calc) <= 2.5) flags.be = { issue: 'ok' };
+    else if (Math.abs(-be - calc) <= 2.5) flags.be = { issue: 'sign', suggest: -be };
+    else if (Math.abs(be / 10 - calc) <= 2.5) flags.be = { issue: 'decimal', suggest: Math.round(be) / 10 };
+    else flags.be = { issue: 'be', suggest: Math.round(calc * 10) / 10 };
+  }
+  for (const r of rows) if (r.alt && !flags[r.key]) flags[r.key] = { issue: 'tco2' };
+  // 小數點：鉀、乳酸、白蛋白、血磷都印到小數點後一位，讀成整數多半是漏了小數點
+  for (const r of rows) {
+    const f = LAB_DECIMAL_KEYS[r.key];
+    if (!f || flags[r.key] || r.raw === undefined || /\./.test(String(r.raw)) || !isFinite(r.value) || r.value < 10) continue;
+    const s = Math.round(r.value / f * 10) / 10;
+    flags[r.key] = { issue: 'decimal', suggest: inR(r.key, s) ? s : undefined };
+  }
+  // 交叉檢查沒驗證到、辨識信心又低的數字（通過 Henderson–Hasselbalch 驗證的不算）
+  for (const r of rows) if (r.lowConf && !flags[r.key]) flags[r.key] = { issue: 'lowconf' };
+  return { flags, derived };
+}
+
+// 影像前處理：縮放到適合辨識的大小 → 灰階 → 扣除背景光（陰影、反光、斜拍的明暗不均）
+// → 對比拉伸。深色底的螢幕照片先反相成淺底深字。
 function preprocessImage(img, maxW) {
-  const scale = Math.min(3, Math.max(1, (maxW || 1600) / img.naturalWidth));
+  const target = maxW || 2000;
+  const scale = Math.min(3, Math.max(0.4, target / img.naturalWidth));
+  const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
   const c = document.createElement('canvas');
-  c.width = Math.round(img.naturalWidth * scale);
-  c.height = Math.round(img.naturalHeight * scale);
+  c.width = W;
+  c.height = H;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  const d = ctx.getImageData(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0, W, H);
+  const d = ctx.getImageData(0, 0, W, H);
   const px = d.data;
-  // 先轉灰階並統計最小／最大亮度
-  let lo = 255, hi = 0;
-  const gray = new Uint8ClampedArray(px.length / 4);
-  for (let i = 0, j = 0; i < px.length; i += 4, j++) {
-    const g = (px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114) | 0;
+  const N = W * H;
+  const gray = new Float32Array(N);
+  let sum = 0;
+  for (let i = 0, j = 0; j < N; i += 4, j++) {
+    const g = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
     gray[j] = g;
-    if (g < lo) lo = g;
-    if (g > hi) hi = g;
+    sum += g;
   }
+  if (sum / N < 100) for (let j = 0; j < N; j++) gray[j] = 255 - gray[j];
+  // 背景亮度：先取局部最大值（把字抹掉），再做大範圍平均
+  const r = Math.max(8, Math.round(Math.min(W, H) / 60));
+  const bg = boxBlur(maxFilter(gray, W, H, r), W, H, r * 2);
+  // 每個像素除以背景亮度 → 紙張變成均勻的白，字維持深色
+  const ratio = new Float32Array(N);
+  const hist = new Uint32Array(256);
+  for (let j = 0; j < N; j++) {
+    const q = Math.min(1, gray[j] / Math.max(bg[j], 1));
+    ratio[j] = q;
+    hist[Math.round(q * 255)]++;
+  }
+  // 對比拉伸：最暗的 1% 對到黑，最亮的 2% 對到白
+  let acc = 0, lo = 0, hi = 255;
+  for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= N * 0.01) { lo = v; break; } }
+  acc = 0;
+  for (let v = 255; v >= 0; v--) { acc += hist[v]; if (acc >= N * 0.02) { hi = v; break; } }
   const span = Math.max(1, hi - lo);
-  for (let i = 0, j = 0; i < px.length; i += 4, j++) {
-    const v = ((gray[j] - lo) / span) * 255;
-    const out = v < 128 ? Math.max(0, v * 0.6) : Math.min(255, 128 + (v - 128) * 1.6);
-    px[i] = px[i + 1] = px[i + 2] = out;
+  for (let i = 0, j = 0; j < N; i += 4, j++) {
+    const v = Math.max(0, Math.min(255, (ratio[j] * 255 - lo) / span * 255));
+    px[i] = px[i + 1] = px[i + 2] = v;
   }
   ctx.putImageData(d, 0, 0);
   return c;
+}
+
+// 可分離的滑動視窗最大值（單調佇列，O(N)）
+function maxFilter(src, W, H, r) {
+  const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
+  const pass = (get, set, len, count) => {
+    const q = new Int32Array(len);
+    for (let k = 0; k < count; k++) {
+      let head = 0, tail = 0;
+      for (let i = 0; i < len + r; i++) {
+        if (i < len) {
+          const v = get(k, i);
+          while (tail > head && get(k, q[tail - 1]) <= v) tail--;
+          q[tail++] = i;
+        }
+        const c = i - r;
+        if (c >= 0) {
+          while (q[head] < c - r) head++;
+          set(k, c, get(k, q[head]));
+        }
+      }
+    }
+  };
+  pass((y, x) => src[y * W + x], (y, x, v) => { tmp[y * W + x] = v; }, W, H);
+  pass((x, y) => tmp[y * W + x], (x, y, v) => { out[y * W + x] = v; }, H, W);
+  return out;
+}
+
+// 可分離的方框模糊（積分和，O(N)）
+function boxBlur(src, W, H, r) {
+  const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
+  const pass = (get, set, len, count) => {
+    for (let k = 0; k < count; k++) {
+      let s = 0;
+      const pre = new Float64Array(len + 1);
+      for (let i = 0; i < len; i++) { s += get(k, i); pre[i + 1] = s; }
+      for (let i = 0; i < len; i++) {
+        const a = Math.max(0, i - r), b = Math.min(len, i + r + 1);
+        set(k, i, (pre[b] - pre[a]) / (b - a));
+      }
+    }
+  };
+  pass((y, x) => src[y * W + x], (y, x, v) => { tmp[y * W + x] = v; }, W, H);
+  pass((x, y) => tmp[y * W + x], (x, y, v) => { out[y * W + x] = v; }, H, W);
+  return out;
+}
+
+// 整個辨識流程：前處理 → Tesseract → { text, conf }
+// text 由辨識出的各行組成，conf 與之逐行對應，記下每個數字的辨識信心
+async function recognizeReport(Tesseract, img, lang, onProgress) {
+  const canvas = preprocessImage(img);
+  const worker = await Tesseract.createWorker(lang, 1, {
+    logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); }
+  });
+  try {
+    const out = await worker.recognize(canvas);
+    const data = (out && out.data) || {};
+    if (!data.lines || !data.lines.length) return { text: data.text || '', conf: [] };
+    const text = data.lines.map(l => l.text.replace(/\s+$/, '')).join('\n');
+    const conf = data.lines.map(l => (l.words || []).flatMap(w =>
+      numberTokens(w.text, true).map(t => ({ raw: t.raw, c: w.confidence }))));
+    return { text, conf };
+  } finally {
+    await worker.terminate();
+  }
 }
 
 let __tessPromise = null;
@@ -4244,21 +4550,42 @@ function LabImportCard({
   docs.forEach(d => d.found.forEach(r => {
     (groups[r.key] = groups[r.key] || []).push({ ...r, src: d.name });
   }));
-  const rows = LAB_ANALYTES.map(a => a.key).filter(k => groups[k]).map(k => {
+  const read = LAB_ANALYTES.map(a => a.key).filter(k => groups[k]).map(k => {
     const list = groups[k];
     const distinct = [...new Set(list.map(x => x.value))];
     return { ...list[list.length - 1], all: list, conflict: distinct.length > 1 };
   });
+  // 生理交叉檢查用畫面上目前的值（含使用者的修改）：改完立刻重新驗證
+  const { flags, derived } = crossCheckLab(read.map(r => editedOf(r)
+    ? { ...r, value: numOf(r), raw: valOf(r), lowConf: false, alt: false }
+    : r));
+  const order = k => LAB_ANALYTES.findIndex(a => a.key === k);
+  const rows = [
+    ...read.map(r => ({ ...r, flag: flags[r.key] })),
+    // 報告上沒讀到、但能由另外兩項算出來的值（預設不勾選）
+    ...derived.map(d => {
+      const a = LAB_ANALYTES.find(x => x.key === d.key);
+      return { key: d.key, value: d.value, via: d.via, min: a.min, max: a.max, unit: a.unit, inRange: d.value >= a.min && d.value <= a.max, all: [], line: '' };
+    })
+  ].sort((x, y) => order(x.key) - order(y.key));
+  const issueOf = r => r.flag && r.flag.issue !== 'ok' ? r.flag.issue : null;
+  // 有任何疑點（推算、換算、超出範圍、報告間不一致、交叉檢查不過、辨識信心低）就不預設勾選
+  const suspectOf = r => !!(r.via || r.from || issueOf(r) || !r.inRange || r.conflict);
 
-  // 檔案有增減時重算預設勾選：合理範圍內且無衝突才預設勾選。
+  // 檔案有增減時重算預設勾選：沒有疑點才預設勾選。
   // 使用者已手動更正過的項目維持勾選，不因為加了新報告而被推翻。
   useEffect(() => {
     const init = {};
     rows.forEach(r => {
-      init[r.key] = edits[r.key] !== undefined ? isFinite(parseFloat(edits[r.key])) : r.inRange && !r.conflict;
+      init[r.key] = edits[r.key] !== undefined ? isFinite(parseFloat(edits[r.key])) : !suspectOf(r);
     });
     setPicked(init);
   }, [docs]);
+
+  // 預覽縮圖用的 object URL：移除報告或離開頁面時釋放
+  const docsRef = useRef(docs);
+  docsRef.current = docs;
+  useEffect(() => () => docsRef.current.forEach(d => URL.revokeObjectURL(d.url)), []);
 
   const runFiles = async fileList => {
     const files = Array.from(fileList || []);
@@ -4273,26 +4600,25 @@ function LabImportCard({
         setStage(files.length > 1 ? fill(t('ocrProgress'), { i: n + 1, n: files.length }) : '');
         setProgress(0);
         const url = URL.createObjectURL(file);
-        const img = await new Promise((res, rej) => {
-          const im = new Image();
-          im.onload = () => res(im);
-          im.onerror = () => rej(new Error('image decode failed'));
-          im.src = url;
-        });
-        const canvas = preprocessImage(img, 1800);
-        const worker = await Tesseract.createWorker(ocrLang, 1, {
-          logger: m => {
-            if (m.status === 'recognizing text') setProgress(Math.round(m.progress * 100));
-          }
-        });
-        const out = await worker.recognize(canvas);
-        await worker.terminate();
-        const text = out && out.data ? out.data.text || '' : '';
-        added.push({
-          id: Date.now() + '-' + n,
-          name: file.name || fill(t('ocrDocN'), { n: docs.length + n + 1 }),
-          url, text, found: parseLabText(text)
-        });
+        try {
+          const img = await new Promise((res, rej) => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = () => rej(new Error('image decode failed'));
+            im.src = url;
+          });
+          const { text, conf } = await recognizeReport(Tesseract, img, ocrLang, p => setProgress(Math.round(p * 100)));
+          const mean = labMeanConf(conf);
+          added.push({
+            id: Date.now() + '-' + n,
+            name: file.name || fill(t('ocrDocN'), { n: docs.length + n + 1 }),
+            url, text, found: parseLabText(text, conf),
+            poor: mean !== null && mean < LAB_POOR_CONF
+          });
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          throw e;
+        }
       }
       setDocs(d => [...d, ...added]);
       if (added.every(a => a.found.length === 0)) setErr(t('ocrNone'));
@@ -4304,7 +4630,24 @@ function LabImportCard({
     }
   };
 
-  const removeDoc = id => setDocs(d => d.filter(x => x.id !== id));
+  // 移除報告時一併清掉只屬於它的修改，免得舊的手動值套到之後新讀到的同一項
+  const removeDoc = id => {
+    const doc = docs.find(x => x.id === id);
+    if (doc) URL.revokeObjectURL(doc.url);
+    const rest = docs.filter(x => x.id !== id);
+    const keep = new Set(rest.flatMap(d => d.found.map(r => r.key)));
+    setEdits(e => Object.fromEntries(Object.entries(e).filter(([k]) => keep.has(k))));
+    if (showRaw === id) setShowRaw('');
+    setDocs(rest);
+  };
+  const clearAll = () => {
+    docs.forEach(d => URL.revokeObjectURL(d.url));
+    setDocs([]);
+    setEdits({});
+    setPicked({});
+    setShowRaw('');
+    setErr('');
+  };
   const apply = () => {
     const out = {};
     rows.forEach(r => {
@@ -4339,7 +4682,7 @@ function LabImportCard({
     langSel,
     busy ? E('span', { className: 'text-[12px] font-mono text-indigo-300' }, t('ocrBusy'), ' ', stage, ' ', progress, '%') : null,
     docs.length && !busy ? E('button', {
-      onClick: () => { setDocs([]); setErr(''); },
+      onClick: clearAll,
       className: 'px-3 py-2 rounded-lg border border-slate-700 text-xs font-mono text-slate-400 hover:text-red-300 hover:border-red-500/50'
     }, t('ocrClear')) : null);
 
@@ -4367,35 +4710,53 @@ function LabImportCard({
 
   // 用 div 而非 label：數值欄是可編輯的 input，
   // 若整列包在 label 裡，點輸入框會連帶切換勾選
+  const note = (cls, ...kids) => E('span', { className: `text-[10px] font-mono ${cls}` }, ...kids);
   const rowEl = r => {
     const ok = okOf(r);
     const edited = editedOf(r);
+    const issue = issueOf(r);
+    const suspect = suspectOf(r) && !edited;
     const toggle = () => setPicked(p => ({ ...p, [r.key]: !p[r.key] }));
+    const fix = r.flag && r.flag.suggest !== undefined && isFinite(r.flag.suggest) && parseFloat(valOf(r)) !== r.flag.suggest
+      ? E('button', {
+          onClick: () => setEdit(r.key, String(r.flag.suggest)),
+          className: 'px-2 py-0.5 rounded border border-amber-500/50 bg-amber-500/10 text-[10px] font-mono text-amber-200 hover:bg-amber-500/20'
+        }, fill(t('ocrFix'), { v: r.flag.suggest }))
+      : null;
+    const notes = [
+      edited ? note('text-emerald-400', t('ocrEdited'), ' ', r.value) : null,
+      r.via && !edited ? note('text-amber-300', '⚠ ', t('ocrDerived_' + r.via)) : null,
+      r.from && !edited ? note('text-amber-300', '⚠ ', fill(t('ocrConverted'), { v: r.from.value, u: r.from.unit })) : null,
+      ok ? null : note('text-amber-400', '⚠ ', fill(t('ocrOutOfRange'), { a: r.min, b: r.max })),
+      r.conflict && !edited ? note('text-red-300', '⚠ ', t('ocrConflict'), ' ', r.all.map(x => x.value).join(' / ')) : null,
+      issue ? note('text-amber-300', '⚠ ', fill(t('ocrIss_' + issue), { v: r.flag.suggest })) : null,
+      fix
+    ].filter(Boolean);
     return E('div', {
       key: r.key,
-      className: `flex items-center gap-2 px-3 py-2 border-b border-slate-800 last:border-b-0 transition-colors ${picked[r.key] ? 'bg-indigo-500/10' : 'bg-slate-950/40'}`
+      className: `px-3 py-2 border-b border-slate-800 last:border-b-0 transition-colors ${picked[r.key] ? 'bg-indigo-500/10' : 'bg-slate-950/40'}`
     },
-      E('input', {
-        type: 'checkbox', checked: !!picked[r.key], onChange: toggle,
-        className: 'w-4 h-4 accent-indigo-500 shrink-0 cursor-pointer'
-      }),
-      E('span', {
-        onClick: toggle,
-        className: 'text-[11px] font-mono text-slate-400 w-14 shrink-0 cursor-pointer select-none'
-      }, t('ocrf_' + r.key)),
-      E('input', {
-        type: 'number', inputMode: 'decimal', step: 'any', value: valOf(r),
-        onChange: e => setEdit(r.key, e.target.value),
-        className: `w-20 shrink-0 bg-slate-950/70 border rounded px-1.5 py-1 font-mono text-sm font-bold outline-none transition-colors ${edited ? 'border-emerald-500/60 text-emerald-200' : r.conflict ? 'border-red-500/50 text-red-300' : ok ? 'border-slate-700 text-indigo-200 focus:border-indigo-500/60' : 'border-amber-500/50 text-amber-300'}`
-      }),
-      E('span', { className: 'text-[10px] font-mono text-slate-500 shrink-0' }, r.unit),
-      edited ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0' }, t('ocrEdited'), ' ', r.value) : null,
-      ok ? null : E('span', { className: 'text-[10px] font-mono text-amber-400 shrink-0' }, '⚠ ', fill(t('ocrOutOfRange'), { a: r.min, b: r.max })),
-      r.conflict && !edited ? E('span', { className: 'text-[10px] font-mono text-red-300 shrink-0' }, '⚠ ', t('ocrConflict'), ' ', r.all.map(x => x.value).join(' / ')) : null,
-      E('span', {
-        className: 'ml-auto text-[10px] font-mono text-slate-600 truncate max-w-[32%] text-right',
-        title: r.all.map(x => x.src + '：' + x.line).join('\n')
-      }, r.all.length > 1 ? r.all.map(x => x.src).join(', ') : r.line)
+      E('div', { className: 'flex items-center gap-2' },
+        E('input', {
+          type: 'checkbox', checked: !!picked[r.key], onChange: toggle,
+          className: 'w-4 h-4 accent-indigo-500 shrink-0 cursor-pointer'
+        }),
+        E('span', {
+          onClick: toggle,
+          className: 'text-[11px] font-mono text-slate-400 w-14 shrink-0 cursor-pointer select-none'
+        }, t('ocrf_' + r.key)),
+        E('input', {
+          type: 'number', inputMode: 'decimal', step: 'any', value: valOf(r),
+          onChange: e => setEdit(r.key, e.target.value),
+          className: `w-20 shrink-0 bg-slate-950/70 border rounded px-1.5 py-1 font-mono text-sm font-bold outline-none transition-colors ${edited ? 'border-emerald-500/60 text-emerald-200' : r.conflict ? 'border-red-500/50 text-red-300' : ok && !suspect ? 'border-slate-700 text-indigo-200 focus:border-indigo-500/60' : 'border-amber-500/50 text-amber-300'}`
+        }),
+        E('span', { className: 'text-[10px] font-mono text-slate-500 shrink-0' }, r.unit),
+        r.flag && r.flag.issue === 'ok' ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrCheckedTip') }, t('ocrChecked')) : null,
+        E('span', {
+          className: 'ml-auto text-[10px] font-mono text-slate-600 truncate max-w-[40%] text-right',
+          title: r.all.map(x => x.src + '：' + x.line).join('\n')
+        }, r.all.length > 1 ? r.all.map(x => x.src).join(', ') : r.line)),
+      notes.length ? E('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 pl-6' }, ...notes) : null
     );
   };
 
@@ -4407,7 +4768,9 @@ function LabImportCard({
   const review = rows.length
     ? E('div', { className: 'space-y-2' },
         E(Warn, { tone: 'red' }, '⚠ ', t('ocrVerify')),
+        docs.filter(d => d.poor).map(d => E(Warn, { key: 'poor' + d.id, tone: 'amber' }, '⚠ ', fill(t('ocrPoor'), { name: d.name }))),
         rows.some(r => r.conflict) ? E(Warn, { tone: 'amber' }, '⚠ ', t('ocrConflictNote')) : null,
+        rows.some(r => suspectOf(r) && !editedOf(r)) ? E(Warn, { tone: 'amber' }, t('ocrFlagNote')) : null,
         E('div', { className: 'rounded-lg border border-slate-700 overflow-hidden' }, rows.map(rowEl)),
         E('div', { className: 'flex flex-wrap items-center gap-2' }, applyBtn))
     : null;
@@ -5526,6 +5889,7 @@ const AB_S = {
     lowAGnote: '多為低白蛋白血症（白蛋白是主要未測定陰離子），也可能是實驗室誤差。低白蛋白會遮蔽高 AG，務必看校正後的 AG。',
     giveYes: '建議給予', giveNo: '不建議給予', giveCaution: '謹慎考慮',
     whyNoHighAG: '高 AG 型酸中毒（乳酸、酮酸）應治療病因 — 有機酸代謝後會還原成 HCO₃⁻，補鹼反而可能造成反彈性鹼中毒、細胞內酸化與離子鈣下降。僅在 pH < 7.1 且對病因治療無反應時才考慮。',
+    whyNoLytes: '尚未輸入 Na⁺、K⁺、Cl⁻，無法計算 AG — 分不出是高 AG（乳酸、酮酸、尿毒、中毒）還是高氯型。有機酸堆積時補鹼無益甚至有害，請先補上電解質再判斷。',
     whyNoResp: '呼吸性酸中毒禁用碳酸氫鈉 — 它會產生更多 CO₂，通氣不足時只會加重酸中毒。必須先建立有效通氣。',
     whyNoPh: 'pH ≥ 7.2 一般不需補鹼，處理原發病因並維持灌流即可。',
     whyYes: '正常 AG（高氯）型酸中毒代表 HCO₃⁻ 確實流失，補鹼是合理的。仍須先確保通氣與灌流。',
@@ -5562,6 +5926,7 @@ const AB_S = {
     rec_metAlk: '代謝性鹼中毒多為嘔吐失氯或利尿劑：補充 0.9% NaCl 與氯離子，並矯正低血鉀；對利尿劑相關者考慮 acetazolamide。',
     rec_bicarbYes: '可考慮 NaHCO₃ 首劑 {v} mL（依 BE 法），20–30 分鐘輸完後回測血氣再決定是否續給。',
     rec_bicarbCaution: '本型不宜以補鹼為主要處置 — 先處理病因，僅在 pH < 7.1 且病因治療已啟動仍持續惡化時才考慮。',
+    rec_needLytes: '補上 Na⁺、K⁺、Cl⁻（與白蛋白）以計算 AG，確認酸中毒型態後再決定是否補鹼；在此之前先處理灌流與通氣。',
     rec_severeHypox: 'PaO₂ < 60 mmHg 已在氧解離曲線陡降段，飽和度會急速下滑：立即給氧並準備氣道介入。',
     rec_hypox: '低血氧：給氧並持續監測 SpO₂，找出原因後針對處理。',
     rec_aaNormal: 'A-a 正常代表肺本身交換功能沒問題，缺氧來自換氣不足 — 單給氧只能治標，必須改善通氣（解除氣道阻塞、拮抗鎮靜劑、必要時正壓通氣）。',
@@ -5658,6 +6023,7 @@ const AB_S = {
     lowAGnote: 'Usually hypoalbuminaemia (albumin is the main unmeasured anion), sometimes laboratory error. Low albumin masks a high AG — always read the corrected value.',
     giveYes: 'Indicated', giveNo: 'Not indicated', giveCaution: 'Consider with caution',
     whyNoHighAG: 'High-AG acidosis (lactate, ketoacids) calls for treating the cause — the organic anions regenerate bicarbonate once metabolised, so giving bicarbonate risks rebound alkalosis, intracellular acidification and a fall in ionised calcium. Consider it only if pH < 7.1 and the patient is unresponsive to treatment of the cause.',
+    whyNoLytes: 'Na⁺, K⁺ and Cl⁻ have not been entered, so the anion gap cannot be calculated — high-AG (lactate, ketoacids, uraemia, toxins) cannot be told apart from hyperchloraemic acidosis. Bicarbonate is unhelpful or harmful when organic acids are accumulating, so enter the electrolytes before deciding.',
     whyNoResp: 'Bicarbonate is contraindicated in respiratory acidosis — it generates more CO₂ and will worsen the acidosis unless ventilation is adequate. Establish effective ventilation first.',
     whyNoPh: 'At pH ≥ 7.2 bicarbonate is generally unnecessary; treat the underlying cause and maintain perfusion.',
     whyYes: 'Normal-AG (hyperchloraemic) acidosis reflects genuine bicarbonate loss, so replacement is rational. Ventilation and perfusion still come first.',
@@ -5694,6 +6060,7 @@ const AB_S = {
     rec_metAlk: 'Metabolic alkalosis is usually chloride loss from vomiting or diuretics: give 0.9% NaCl to replace chloride, correct hypokalaemia, and consider acetazolamide when diuretic-related.',
     rec_bicarbYes: 'A first NaHCO₃ dose of {v} mL (BE method) is reasonable — give over 20–30 min, then recheck the gas before deciding on more.',
     rec_bicarbCaution: 'Bicarbonate should not be the main intervention in this pattern — treat the cause, and consider it only if pH < 7.1 and the patient keeps deteriorating despite cause-directed therapy.',
+    rec_needLytes: 'Enter Na⁺, K⁺ and Cl⁻ (and albumin) to calculate the anion gap and classify the acidosis before deciding on bicarbonate; meanwhile address perfusion and ventilation.',
     rec_severeHypox: 'PaO₂ below 60 mmHg is on the steep part of the dissociation curve, where saturation falls fast: give oxygen now and prepare for airway intervention.',
     rec_hypox: 'Hypoxaemia: give oxygen, monitor SpO₂ continuously, and treat the underlying cause once identified.',
     rec_aaNormal: 'A normal A-a gradient means the lung is exchanging properly and the hypoxaemia comes from hypoventilation — oxygen alone only masks it; ventilation must be improved (relieve airway obstruction, reverse sedatives, ventilate if needed).',
@@ -5790,6 +6157,7 @@ const AB_S = {
     lowAGnote: '多くは低アルブミン血症（アルブミンが主要な未測定陰イオン）、検査誤差のこともある。低アルブミンは高 AG を覆い隠すため、必ず補正値で判断すること。',
     giveYes: '適応あり', giveNo: '適応なし', giveCaution: '慎重に検討',
     whyNoHighAG: '高 AG 型アシドーシス（乳酸、ケト酸）は原因治療が原則 — 有機酸は代謝されると HCO₃⁻ に戻るため、補正するとリバウンドのアルカローシス、細胞内酸性化、イオン化カルシウムの低下を招きうる。pH < 7.1 かつ原因治療に反応しない場合にのみ検討する。',
+    whyNoLytes: 'Na⁺、K⁺、Cl⁻ が未入力のため AG を計算できず、高 AG 型（乳酸、ケト酸、尿毒症、中毒）か高クロール型かを区別できない。有機酸の蓄積時は補正が無益または有害なため、まず電解質を入力して判断する。',
     whyNoResp: '呼吸性アシドーシスでは炭酸水素ナトリウムは禁忌 — CO₂ をさらに産生し、換気が不十分ならアシドーシスを悪化させる。まず有効な換気を確立すること。',
     whyNoPh: 'pH ≥ 7.2 では通常補正は不要。原疾患の治療と灌流の維持を優先する。',
     whyYes: '正常 AG（高クロール）型アシドーシスは HCO₃⁻ が実際に失われている状態であり、補充は理にかなう。ただし換気と灌流の確保が先。',
@@ -5826,6 +6194,7 @@ const AB_S = {
     rec_metAlk: '代謝性アルカローシスの多くは嘔吐や利尿薬によるクロール喪失：0.9% NaCl でクロールを補い低カリウム血症を是正、利尿薬関連ならアセタゾラミドも検討。',
     rec_bicarbYes: 'NaHCO₃ 初回量 {v} mL（BE 法）を検討可。20–30 分かけて投与し、血液ガスを再検してから追加の可否を判断する。',
     rec_bicarbCaution: 'この病型では補正を主体にしない — 原因治療を優先し、pH < 7.1 かつ原因治療下でも悪化が続く場合にのみ検討する。',
+    rec_needLytes: 'Na⁺、K⁺、Cl⁻（とアルブミン）を入力して AG を計算し、アシドーシスの病型を確認してから補正を判断する。それまでは灌流と換気の改善を優先する。',
     rec_severeHypox: 'PaO₂ 60 mmHg 未満は解離曲線の急峻部で飽和度が急落する：直ちに酸素投与し気道確保の準備を。',
     rec_hypox: '低酸素血症：酸素投与と SpO₂ の持続監視を行い、原因を特定して対処する。',
     rec_aaNormal: 'A-a が正常なら肺のガス交換自体は保たれており、低酸素は換気不足による — 酸素投与だけでは対症的で、換気の改善（気道閉塞の解除、鎮静薬の拮抗、必要なら陽圧換気）が必須。',
@@ -6026,11 +6395,13 @@ function AcidBaseCard({
   }
 
   // AG 與分型
-  const ag = hasLytes && hco3 ? nNa + nK - (nCl + hco3) : 0;
+  // 沒有電解質就算不出 AG：不可把 0 當成「低 AG」
+  const hasAG = hasLytes && hco3 > 0;
+  const ag = hasAG ? nNa + nK - (nCl + hco3) : 0;
   const agCorr = ag && nAlb > 0 ? ag + 2.5 * (R.albN - nAlb) : ag;
   const agUse = agCorr;
-  const agHigh = agUse > R.ag[1];
-  const agLow = agUse < R.ag[0];
+  const agHigh = hasAG && agUse > R.ag[1];
+  const agLow = hasAG && agUse < R.ag[0];
   const clCorr = hasLytes ? nCl * (R.na / nNa) : 0;
   const sid = hasLytes ? nNa + nK - (nCl + nLac) : 0;
   // 酸中毒分型只在「確實有代謝性酸中毒成分」時才有意義。
@@ -6044,7 +6415,7 @@ function AcidBaseCard({
   const hasMetAcid = hco3 > 0 && (primary === 'respAcid' || primary === 'respAlk'
     ? compVerdict === S.s3loM
     : hco3 < RG.hco3[0] || isFinite(be) && be <= beBase - 3);
-  const acidType = !hasMetAcid ? null : agHigh ? 'high' : agLow ? 'low' : 'normal';
+  const acidType = !hasMetAcid || !hasAG ? null : agHigh ? 'high' : agLow ? 'low' : 'normal';
 
   // ── 半定量 BE 拆解（簡化強離子模型）─────────────────────
   const nPhos = parseFloat(phos) || 0;
@@ -6109,7 +6480,7 @@ function AcidBaseCard({
   const pfModerate = hasOxy && pfRatio >= 200 && pfRatio < 300;
 
   // 是否給碳酸氫鈉
-  let verdict = null, why = '';
+  let verdict = null, why = '', needLytes = false;
   if (hasGas) {
     if (primary === 'respAcid' || primary === 'mixedAcid') { verdict = 'no'; why = S.whyNoResp; }
     else if (!acidemia || nPH >= 7.2) { verdict = 'no'; why = S.whyNoPh; }
@@ -6120,6 +6491,8 @@ function AcidBaseCard({
     }
     // 高氯型但屬 SID 下降（非 HCO₃⁻ 流失）：主要處置是換輸液
     else if (iatroCl) { verdict = 'caution'; why = S.whyIatroCl; }
+    // 沒有電解質就分不出高 AG 與高氯型，不能直接建議補鹼
+    else if (primary === 'metAcid' && !hasAG) { verdict = 'caution'; why = S.whyNoLytes; needLytes = true; }
     else if (primary === 'metAcid') { verdict = 'yes'; why = S.whyYes; }
     else { verdict = 'no'; why = S.whyNoPh; }
   }
@@ -6173,7 +6546,7 @@ function AcidBaseCard({
     if (primary === 'metAcid' && acidType === 'normal') recs.push(iatroCl ? S.rec_iatroCl : S.rec_normalAG);
     if (primary === 'metAlk') recs.push(S.rec_metAlk);
     if (verdict === 'yes') recs.push(fill(S.rec_bicarbYes, { v: nf(firstMlBE, 1) }));
-    if (verdict === 'caution') recs.push(S.rec_bicarbCaution);
+    if (verdict === 'caution') recs.push(needLytes ? S.rec_needLytes : S.rec_bicarbCaution);
   }
   if (isVen) {
     recs.push(S.rec_venLimits);

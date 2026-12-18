@@ -39,7 +39,7 @@ globalThis.abEngine = function (inp) {
   const po2 = str(inp.po2), so2 = '', fio2 = '0.21', patm = '760', course = 'auto', sample = inp.sample || 'art', target = '15', prod = '0.83';
   const S = AB_S.zh, X = AB_X.zh, R = AB_REF[species];
   const t = key => ({ dog: '犬', cat: '貓', rabbit: '兔' })[key] || key;
-${blockA.text}${blockB.text}  return { primary, compVerdict, effCourse, acidType, hasDelta, deltaRatio, verdict, needStewart, S };
+${blockA.text}${blockB.text}  return { primary, compVerdict, effCourse, acidType, hasDelta, deltaRatio, verdict, why, needStewart, S };
 };`;
 const E = {};
 vm.createContext(E);
@@ -48,7 +48,7 @@ vm.runInContext(engineCode, E);
 const a = src.indexOf('const LAB_ANALYTES = ['), b = src.indexOf('let __tessPromise = null;');
 const O = {};
 vm.createContext(O);
-vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber;', O);
+vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab;', O);
 
 // ── 1. 酸鹼判讀 vs 手算答案 ───────────────────────────────
 const C = JSON.parse(fs.readFileSync(new URL('acidbase-cases.json', here), 'utf8'));
@@ -110,6 +110,68 @@ for (const fx of F.fixtures) {
 const tot = fOk + fWrong + fMiss, acc = fOk / tot;
 console.log(`  讀對 ${fOk}/${tot}（${(100 * acc).toFixed(1)}%），讀錯 ${fWrong}，漏讀 ${fMiss}`);
 if (acc < F.minAccuracy) fail(`讀值準確率 ${(100 * acc).toFixed(1)}% 低於下限 ${(100 * F.minAccuracy).toFixed(0)}%`);
+
+// ── 4. 沒有電解質時不可判成低 AG、不可直接建議補鹼 ──────────
+console.log('4. 酸鹼判讀：缺電解質');
+{
+  const r = E.abEngine({ species: 'dog', ph: 7.15, pco2: 30, hco3: 10.3, be: -17 });
+  let bad = 0;
+  if (r.primary !== 'metAcid') { bad++; fail(`缺電解質：primary 預期 metAcid，實際 ${r.primary}`); }
+  if (r.acidType !== null) { bad++; fail(`缺電解質：acidType 預期 null（算不出 AG），實際 ${r.acidType}`); }
+  if (r.verdict !== 'caution' || r.why !== r.S.whyNoLytes) { bad++; fail(`缺電解質：補鹼建議預期 caution（請補電解質），實際 ${r.verdict}`); }
+  const full = E.abEngine({ species: 'dog', ph: 7.15, pco2: 30, hco3: 10.3, be: -17, na: 145, k: 4, cl: 118, alb: 3 });
+  if (full.acidType !== 'normal' || full.why === full.S.whyNoLytes) { bad++; fail(`補上電解質後預期分型 normal、不再要求電解質，實際 ${full.acidType} / ${full.why}`); }
+  console.log(`  ${4 - bad}/4 項一致`);
+}
+
+// ── 5. OCR 讀值的生理交叉檢查 ──────────────────────────────
+console.log('5. 拍照讀值：交叉檢查與 OCR 常見混淆');
+{
+  const before = failed;
+  const keyed = text => Object.fromEntries(O.parse(text).map(r => [r.key, r]));
+  const chk = text => { const rows = O.parse(text); return { rows: keyed(text), ...O.cross(rows) }; };
+  const T = [];
+  const expect = (name, cond) => { T.push(name); if (!cond) fail(name); };
+  // O 與 0 混淆
+  const z = keyed('pC02 46.0 mmHg\nHC03- 34.0 mmol/L\np02 88 mmHg');
+  expect('pC02 → PaCO₂ 46', z.pco2 && z.pco2.value === 46);
+  expect('HC03- → HCO₃⁻ 34', z.hco3 && z.hco3.value === 34);
+  expect('p02 → PaO₂ 88', z.po2 && z.po2.value === 88);
+  // 三者吻合
+  let c = chk('pH 7.482\npCO2 46.0 mmHg\nHCO3- 34.0 mmol/L\nBE(ecf) 10.0 mmol/L');
+  expect('pH／PaCO₂／HCO₃⁻ 吻合 → ok', c.flags.ph && c.flags.ph.issue === 'ok' && c.flags.hco3.issue === 'ok');
+  expect('BE 吻合 → ok', c.flags.be && c.flags.be.issue === 'ok');
+  // pH 漏小數點
+  c = chk('pH 7482\npCO2 46.0 mmHg\nHCO3- 34.0 mmol/L');
+  expect('pH 7482 → 建議 7.482', c.flags.ph && c.flags.ph.issue === 'decimal' && c.flags.ph.suggest === 7.482);
+  // HCO₃⁻ 漏小數點
+  c = chk('pH 7.15\npCO2 30.0 mmHg\nHCO3- 103 mmol/L');
+  expect('HCO₃⁻ 103 → 建議 10.3', c.flags.hco3 && c.flags.hco3.issue === 'decimal' && c.flags.hco3.suggest === 10.3);
+  // BE 漏負號
+  c = chk('pH 7.15\npCO2 30.0 mmHg\nHCO3- 10.3 mmol/L\nBE 17.0 mmol/L');
+  expect('BE 17 → 疑似漏負號，建議 −17', c.flags.be && c.flags.be.issue === 'sign' && c.flags.be.suggest === -17);
+  // 三者對不起來
+  c = chk('pH 7.15\npCO2 30.0 mmHg\nHCO3- 22.0 mmol/L');
+  expect('pH／PaCO₂／HCO₃⁻ 不吻合 → hh', c.flags.ph && c.flags.ph.issue === 'hh');
+  // 缺 HCO₃⁻ → 由 pH、PaCO₂ 推算（不勾選由介面負責）
+  c = chk('pH 7.482\npCO2 46.0 mmHg');
+  expect('缺 HCO₃⁻ → 推算約 34', c.derived.length === 1 && c.derived[0].key === 'hco3' && Math.abs(c.derived[0].value - 34) <= 0.5);
+  // 只有 tCO₂ → 拿來頂替但要人確認
+  c = chk('pH 7.482\npCO2 46.0 mmHg\nTCO2 35 mmol/L');
+  expect('只有 tCO₂ → 標記 tco2', c.rows.hco3 && c.flags.hco3 && c.flags.hco3.issue === 'tco2');
+  // 鉀讀成整數
+  c = chk('K+ 71 mmol/L');
+  expect('K 71 → 疑似小數點，建議 7.1', c.flags.k && c.flags.k.issue === 'decimal' && c.flags.k.suggest === 7.1);
+  // 辨識信心低的數字
+  const rows = O.parse('Na+ 143 mmol/L\nK+ 4.4 mmol/L\nCl- 110 mmol/L\nLac 1.2 mmol/L', [[{ raw: '143', c: 95 }], [{ raw: '4.4', c: 40 }], [{ raw: '110', c: 96 }], [{ raw: '1.2', c: 94 }]]);
+  const f = O.cross(rows).flags;
+  expect('信心低的 K → lowconf', f.k && f.k.issue === 'lowconf');
+  expect('信心高的 Na → 不標記', !f.na);
+  // 整張照片信心低 → 全部要人確認
+  const poor = O.parse('Na+ 143 mmol/L\nK+ 4.4 mmol/L', [[{ raw: '143', c: 50 }], [{ raw: '4.4', c: 60 }]]);
+  expect('整張信心低 → 全部 lowConf', poor.every(r => r.lowConf));
+  console.log(`  ${T.length - (failed - before)}/${T.length} 項正確`);
+}
 
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');
 process.exit(failed ? 1 : 0);
