@@ -48,7 +48,7 @@ vm.runInContext(engineCode, E);
 const a = src.indexOf('const LAB_ANALYTES = ['), b = src.indexOf('let __tessPromise = null;');
 const O = {};
 vm.createContext(O);
-vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab;', O);
+vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads;', O);
 
 // ── 1. 酸鹼判讀 vs 手算答案 ───────────────────────────────
 const C = JSON.parse(fs.readFileSync(new URL('acidbase-cases.json', here), 'utf8'));
@@ -170,7 +170,60 @@ console.log('5. 拍照讀值：交叉檢查與 OCR 常見混淆');
   // 整張照片信心低 → 全部要人確認
   const poor = O.parse('Na+ 143 mmol/L\nK+ 4.4 mmol/L', [[{ raw: '143', c: 50 }], [{ raw: '4.4', c: 60 }]]);
   expect('整張信心低 → 全部 lowConf', poor.every(r => r.lowConf));
+  // EPOC 系統複製貼上的表格：數值後面直接接區間（-9.3 -5.0~0）、有體溫校正列 pH(T)
+  const epoc = [' pH\t 7.319\t 7.350~7.450\t ', ' pCO2\t 30.1\t 35~38\t mmHg', ' pO2\t 27.6\t 85~100\t mmHg', ' pH(T)\t 7.299\t 7.31~7.42\t ',
+    ' pCO2(T)\t 32\t 32~49\t mmHg', ' pO2(T)\t 30.5\t 24~48\t mmHg', ' cHCO3-\t 15.5\t 15~23\t mmol /L', ' BE(ecf)\t -10.6\t -5.0~0\t mmol /L',
+    ' cSO2\t 47.9\t 90~100\t %', ' Na+\t 142\t 139~150\t mmol /L', ' K+\t 3.9\t 3.4~4.9\t mmol /L', ' Ca++\t 1.33\t 1.12~1.4\t mmol /L',
+    ' Cl-\t 113\t 106~127\t mmol /L', ' cTCO2\t 14.9\t 17~25\t mmol /L', ' AGap\t 15\t -15~96\t mmol /L', ' Hct\t 41\t 35~50\t %',
+    ' cHgb\t 13.9\t 12~17\t g/dL', ' BE(b)\t -9.3\t -5.0~0\t mmol /L', ' Glu\t 472\t 60~116\t mg / dl', ' Lac\t 1.91\t 0.6~2.90\t mmol /L'].join('\n');
+  const ep = keyed(epoc);
+  const want = { ph: 7.319, pco2: 30.1, po2: 27.6, hco3: 15.5, be: -10.6, so2: 47.9, na: 142, k: 3.9, cl: 113, lac: 1.91, pcv: 41 };
+  for (const [k, v] of Object.entries(want)) expect(`EPOC 貼上 ${k} = ${v}`, ep[k] && ep[k].value === v);
+  const epf = O.cross(O.parse(epoc)).flags;
+  expect('EPOC 貼上：pH／PaCO₂／HCO₃⁻／BE 全部吻合', ['ph', 'pco2', 'hco3', 'be'].every(k => epf[k] && epf[k].issue === 'ok'));
+  expect('EPOC 貼上：PaO₂ 與 SO₂ 合乎氧解離曲線（不標記）', !epf.po2 && !epf.so2);
+  // 只有體溫校正列時不可拿來當 pH
+  expect('只有 pH(T) → 不讀 pH', !keyed('pH(T) 7.299 7.31~7.42\npHm 7.30')['ph']);
+  // PaO₂ 漏小數點：用 SO₂ 驗證並提出建議值
+  c = chk('pH 7.329\npO2 426 mmHg\ncSO2 75.2 %');
+  expect('PaO₂ 426 → 建議 42.6', c.flags.po2 && c.flags.po2.issue === 'decimal' && c.flags.po2.suggest === 42.6);
+  // BE 同時漏負號與小數點（-7.9 → 79）
+  c = chk('pH 7.329\npCO2 34.2 mmHg\nHCO3- 18.0 mmol/L\nBE(ecf) 79 mmol/L');
+  expect('BE 79 → 建議 −7.9', c.flags.be && c.flags.be.suggest === -7.9);
+  // 乳酸 256：25.6 與 2.56 都合理 → 只標記不猜
+  c = chk('Lac 256 mmol/L');
+  expect('乳酸 256 → 標記但不給建議值', c.flags.lac && c.flags.lac.issue === 'decimal' && c.flags.lac.suggest === undefined);
+  // 兩次辨識合併：取三者吻合的組合
+  const A = O.parse('pH 7.329\npCO2 342 mmHg\nHCO3- 18.0 mmol/L\nK+ 48 mmol/L'), B = O.parse('pH 7.329\npCO2 34.2 mmHg\nHCO3- 18.0 mmol/L\nK+ 4.8 mmol/L');
+  const mg = Object.fromEntries(O.merge([A, B]).map(r => [r.key, r]));
+  expect('合併：PaCO₂ 取 34.2（與 pH、HCO₃⁻ 吻合）', mg.pco2.value === 34.2 && !mg.pco2.lowConf);
+  expect('合併：K 取有小數點的 4.8，但兩次不一致 → 標低信心', mg.k.value === 4.8 && mg.k.lowConf);
   console.log(`  ${T.length - (failed - before)}/${T.length} 項正確`);
+}
+
+// ── 6. 實拍照片：兩次掃描合併 ─────────────────────────────
+console.log('6. 拍照讀值：實拍 EPOC 報告（兩次掃描合併）');
+{
+  const RP = JSON.parse(fs.readFileSync(new URL('ocr-real.json', here), 'utf8'));
+  let ok = 0, okq = 0, wrong = 0, miss = 0, tot = 0;
+  for (const ph of RP.photos) {
+    const found = O.merge(ph.passes.map(p => O.parse(p.text, p.conf)));
+    const { flags } = O.cross(found);
+    const got = Object.fromEntries(found.map(r => [r.key, r]));
+    for (const [k, v] of Object.entries(ph.truth)) {
+      tot++;
+      const r = got[k], f = flags[k];
+      if (!r) { miss++; continue; }
+      const suspect = r.from || !r.inRange || (f && f.issue !== 'ok');
+      const right = Math.abs(r.value - v) < 1e-6 || (f && f.suggest !== undefined && Math.abs(f.suggest - v) < 1e-6);
+      if (Math.abs(r.value - v) < 1e-6 && !suspect) ok++;
+      else if (right) okq++;
+      else if (suspect) wrong++;
+      else fail(`${ph.id} ${k}：讀成 ${r.value}（實際 ${v}）卻沒有標示`);
+    }
+  }
+  console.log(`  直接可用 ${ok}/${tot}，讀對但需確認 ${okq}，讀錯已標示 ${wrong}，漏讀 ${miss}`);
+  if (ok + okq < tot * 0.85) fail(`實拍照片讀對的比例 ${(100 * (ok + okq) / tot).toFixed(0)}% 低於 85%`);
 }
 
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');

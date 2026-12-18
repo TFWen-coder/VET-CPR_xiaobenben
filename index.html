@@ -374,7 +374,7 @@ const UI = {
   defibCap: { zh: '⚠ 超過多數機型上限 {c} J — 直接用最大輸出，並確認貴院機型的上限', en: '⚠ Above the {c} J maximum of most devices — use the maximum output and check your own unit’s limit', ja: '⚠ 多くの機種の上限 {c} J を超える — 最大出力を使用し、自院の機種の上限を確認' },
   defibNote: { zh: '適應症：VF / pulseless VT。Asystole 與 PEA 不電擊。電擊後立即恢復按壓，2 分鐘後再評估。', en: 'Indicated for VF / pulseless VT only. Do not shock asystole or PEA. Resume compressions immediately after the shock and reassess in 2 minutes.', ja: '適応は VF / 無脈性 VT のみ。心静止と PEA には除細動しない。通電後は直ちに圧迫を再開し、2 分後に再評価する。' },
   ocrCn: { zh: '拍照自動帶入檢驗值', en: 'Fill lab values from a photo', ja: '写真から検査値を自動入力' },
-  ocrSub: { zh: '可連續加入多張報告單 — 血氣與生化的項目會自動合併（例如白蛋白、血磷通常只在生化上）。辨識 pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、白蛋白、血磷、PCV，紙本報告與分析儀螢幕都可以。辨識在本機完成，照片不會上傳。', en: 'Add as many report photos as you need — values from the blood gas and the chemistry panel are merged automatically (albumin and phosphate usually appear only on the chemistry). Reads pH, PaCO₂, PaO₂, HCO₃⁻, BE, Na, K, Cl, lactate, albumin, phosphate and PCV from printouts or the analyser screen. Recognition runs on this device; photos are never uploaded.', ja: '報告書は何枚でも追加できます — 血液ガスと生化学の項目は自動的に統合されます（アルブミンやリンは通常生化学のみに記載）。pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、アルブミン、リン、PCV を、印刷された報告書からも分析装置の画面からも読み取ります。認識は端末内で完結し、写真は送信されません。' },
+  ocrSub: { zh: '可連續加入多張報告單 — 血氣與生化的項目會自動合併（例如白蛋白、血磷通常只在生化上）。辨識 pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、白蛋白、血磷、PCV，紙本報告與分析儀螢幕都可以；能從檢驗系統複製結果時，用「貼上文字」最準確。辨識在本機完成，照片不會上傳。', en: 'Add as many report photos as you need — values from the blood gas and the chemistry panel are merged automatically (albumin and phosphate usually appear only on the chemistry). Reads pH, PaCO₂, PaO₂, HCO₃⁻, BE, Na, K, Cl, lactate, albumin, phosphate and PCV from printouts or the analyser screen; if you can copy the results from the lab system, "Paste text" is the most accurate. Recognition runs on this device; photos are never uploaded.', ja: '報告書は何枚でも追加できます — 血液ガスと生化学の項目は自動的に統合されます（アルブミンやリンは通常生化学のみに記載）。pH、PaCO₂、PaO₂、HCO₃⁻、BE、Na、K、Cl、乳酸、アルブミン、リン、PCV を、印刷された報告書からも分析装置の画面からも読み取ります。検査システムから結果をコピーできる場合は「テキストを貼り付け」が最も正確です。認識は端末内で完結し、写真は送信されません。' },
   ocrPick: { zh: '拍照', en: 'Take a photo', ja: '撮影' },
   ocrPickFiles: { zh: '選擇圖片（可多選）', en: 'Choose images (multiple)', ja: '画像を選択（複数可）' },
   ocrClear: { zh: '清除全部', en: 'Clear all', ja: 'すべて削除' },
@@ -409,11 +409,17 @@ const UI = {
   ocrf_pcv: { zh: 'PCV', en: 'PCV', ja: 'PCV' },
   ocrf_po2: { zh: 'PaO₂', en: 'PaO₂', ja: 'PaO₂' },
   ocrf_so2: { zh: 'SO₂', en: 'SO₂', ja: 'SO₂' },
+  ocrPaste: { zh: '貼上文字', en: 'Paste text', ja: 'テキストを貼り付け' },
+  ocrPasteHint: { zh: '從檢驗系統或分析儀軟體複製結果表格，貼在下面。不經過辨識，比拍照準確，也最快。', en: 'Copy the results table from the lab system or analyser software and paste it below. Nothing has to be recognised, so it is faster and more accurate than a photo.', ja: '検査システムや分析装置のソフトから結果の表をコピーして下に貼り付けてください。認識の必要がないため、写真より速く正確です。' },
+  ocrPasteGo: { zh: '讀取', en: 'Read', ja: '読み取る' },
+  ocrPasted: { zh: '貼上的文字', en: 'Pasted text', ja: '貼り付けたテキスト' },
+  ocrPasteNone: { zh: '貼上的文字裡沒有找到可用的檢驗項目。請確認有連同項目名稱（pH、pCO2、Na+…）一起複製。', en: 'No usable values were found in the pasted text. Make sure the item names (pH, pCO2, Na+ …) were copied along with the numbers.', ja: '貼り付けたテキストに利用できる検査項目が見つかりませんでした。項目名（pH、pCO2、Na+ など）も一緒にコピーしてください。' },
   ocrIss_decimal: { zh: '疑似小數點位置錯誤', en: 'decimal point looks misplaced', ja: '小数点の位置が誤っている可能性' },
   ocrIss_hh: { zh: 'pH、PaCO₂、HCO₃⁻ 三者算不起來（Henderson–Hasselbalch），至少有一個讀錯', en: 'pH, PaCO₂ and HCO₃⁻ do not fit together (Henderson–Hasselbalch) — at least one is misread', ja: 'pH・PaCO₂・HCO₃⁻ が Henderson–Hasselbalch 式で整合しません — 少なくとも 1 つが誤読' },
   ocrIss_sign: { zh: '疑似漏讀負號', en: 'the minus sign may have been missed', ja: 'マイナス記号を読み落とした可能性' },
   ocrIss_be: { zh: '與 pH、HCO₃⁻ 推算的 BE（約 {v}）差太多', en: 'far from the BE calculated from pH and HCO₃⁻ (about {v})', ja: 'pH・HCO₃⁻ から計算した BE（約 {v}）と大きく異なる' },
-  ocrIss_tco2: { zh: '讀到的是 tCO₂（總二氧化碳），通常比 HCO₃⁻ 高 1–2', en: 'this is tCO₂ (total CO₂), usually 1–2 higher than HCO₃⁻', ja: 'これは tCO₂（総二酸化炭素）で、通常 HCO₃⁻ より 1–2 高い' },
+  ocrIss_tco2: { zh: '讀到的是 tCO₂（總二氧化碳），與 HCO₃⁻ 常差 1–2', en: 'this is tCO₂ (total CO₂), which often differs from HCO₃⁻ by 1–2', ja: 'これは tCO₂（総二酸化炭素）で、HCO₃⁻ と 1–2 異なることが多い' },
+  ocrIss_o2: { zh: 'PaO₂ 與 SO₂ 對不起來（氧解離曲線），至少一個讀錯', en: 'PaO₂ and SO₂ do not fit the oxygen dissociation curve — at least one is misread', ja: 'PaO₂ と SO₂ が酸素解離曲線に合いません — 少なくとも 1 つが誤読' },
   ocrIss_lowconf: { zh: '這個數字辨識信心低，請對照報告', en: 'low recognition confidence — check against the report', ja: 'この数字は認識の信頼度が低い — 原本と照合してください' },
   ocrChecked: { zh: '✓ 互相吻合', en: '✓ consistent', ja: '✓ 整合' },
   ocrCheckedTip: { zh: 'pH、PaCO₂、HCO₃⁻（以及 BE）彼此符合酸鹼公式，讀錯的機會很低', en: 'pH, PaCO₂, HCO₃⁻ (and BE) fit the acid–base equations together, so a misread is unlikely', ja: 'pH・PaCO₂・HCO₃⁻（および BE）が酸塩基の式で互いに整合しており、誤読の可能性は低い' },
@@ -2411,7 +2417,7 @@ const SZ_DOSING = {
 const LAB_ANALYTES = [
   // tCO₂ 與 HCO₃⁻ 在同一張報告上常是分開的兩列（數值也不同），
   // 因此只在找不到真正的 HCO₃⁻ 時才用 tCO₂ 當替代
-  { key: 'hco3', re: /(?:^|[^A-Za-z])(?:c?HC[O0]\s*3|HCO₃|BICARB(?:ONATE)?)|重碳酸(?:根|鹽)?|碳酸氫(?:根|鹽)|碳酸氫離子|重炭酸/i, alt: /(?:^|[^A-Za-z])c?t?C[O0]\s*2(?![A-Za-z0-9])|總二氧化碳/i, min: 1, max: 60, unit: 'mmol/L' },
+  { key: 'hco3', re: /(?:^|[^A-Za-z])(?:[ce]?HC[O0]\s*[3sS]|HCO₃|BICARB(?:ONATE)?)|重碳酸(?:根|鹽)?|碳酸氫(?:根|鹽)|碳酸氫離子|重炭酸/i, alt: /(?:^|[^A-Za-z])[ce]?[tr]?C[O0]\s*[2z](?![A-Za-z0-9])|總二氧化碳/i, min: 1, max: 60, unit: 'mmol/L' },
   // 同一張報告常同時印 BE(ecf) 與 BE(b)；酸鹼卡的半定量分析用的是細胞外液 BE
   // BE 標籤區分大小寫：模糊照片的亂碼裡常出現英文單字 be
   { key: 'be', re: /(?:^|[^A-Za-z])(?:ABE|SBE|cBase|BE\s*\(?\s*(?:[eE][cC][fFtT]|[bB])?\s*\)?|BASE\s*EXCESS|Base\s*[eE]xcess)(?![A-Za-z])|鹼(?:基)?(?:過剩|超量|過量)|剩餘鹼|鹼餘|塩基過剰/, prefer: /ecf|ect|SBE|細胞外/i, min: -45, max: 45, unit: 'mmol/L', signed: true },
@@ -2465,7 +2471,9 @@ function numberTokens(line, signed) {
     // 會把區間下限誤當成檢驗值。負值如 -12.4 破折號前沒有數字，不受影響。
     // 區間的第一個數字前面不能緊貼字母或數字：「HCO3- 34.0」的 3 屬於標籤，
     // 不加這個條件會把「3- 34.0」當成區間刪掉，數值就讀不到了。
-    .replace(/(^|[^A-Za-z0-9.])\d+(?:[.,]\d+)?\s*[-–~]\s*\d+(?:[.,]\d+)?/g, '$1 ')
+    // 「-9.3 -5.0~0」（數值後面直接接區間）裡，前面有空白、後面緊貼數字的減號是負號，
+    // 不是區間的連接號，否則會把 9.3 到 5.0 當成區間連同數值一起刪掉。
+    .replace(/(^|[^A-Za-z0-9.])\d+(?:[.,]\d+)?(?:\s*[~～–]\s*|-\s*|\s+-\s+)\d+(?:[.,]\d+)?/g, '$1 ')
     // 體溫（37.0°C）不是檢驗值
     .replace(/\d+(?:[.,]\d+)?\s*[°º]\s*[CF]?/g, ' ')
     // 再切掉標籤本身，避免把標籤裡的數字（HCO3 的 3、pCO2 的 2）當成值
@@ -2480,7 +2488,8 @@ function numberTokens(line, signed) {
   toks.forEach((tok, i) => {
     if (/^[-−–—]$/.test(tok)) { pendingMinus = true; return; }
     if (!/\d/.test(tok)) { pendingMinus = false; return; }
-    let s = tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.').replace(/^—/, '-');
+    // 負號偶爾被讀成 ~ 或長破折號（-7.9 → ~7.9）；區間的 ~ 前面已經處理掉了
+    let s = tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.').replace(/^[—~～]/, '-');
     s = s.replace(/^[([{"'“]+/, '').replace(/[)\]}"':;%”]+$/, '');
     // 數值後面常黏著高低旗標或單位（2.8L、7.21H、4.6mg/dL），只留數字部分
     const m = s.match(/^([-−–+]?\d{1,4}(?:\.\d{1,3})?)(?:[HL]{1,2}|[*↑↓]+|[mgkμu\/][A-Za-z0-9\/%.]*)?$/);
@@ -2513,11 +2522,15 @@ const withGlobal = re => new RegExp(re.source, re.flags.includes('g') ? re.flags
 const LAB_RE_G = LAB_ANALYTES.map(a => ({ a, re: withGlobal(a.re), alt: a.alt ? withGlobal(a.alt) : null }));
 
 // 找出一行裡所有標籤的位置（依出現順序）。比值列本身也列入，當作分界。
+// 標籤後面接 (T)：pH(T)、pCO2(T) 是依體溫校正的值，計算一律用未校正的 37 °C 值。
+// 實際照片上的 (T) 常被讀成 (M、m、mm、T)，只要緊貼在標籤後面就視為體溫校正列
+const LAB_TEMP_CORR = /^(?:\s*[(\[]\s*[TtMm7]\s*[)\]]?|[TtMm]{1,2}[)\]]?)(?![A-Za-z])/;
+
 function labelHits(line) {
   const hits = [];
+  // ratio：不取值、只當分界的區段（比值列、體溫校正列）
   for (const m of line.matchAll(LAB_RATIO_RE)) hits.push({ ratio: true, start: m.index, end: m.index + m[0].length });
-  const ratios = hits.slice();
-  const inRatio = (st, en) => ratios.some(r => st < r.end && en > r.start);
+  const inRatio = (st, en) => hits.some(r => r.ratio && st < r.end && en > r.start);
   for (const { a, re, alt } of LAB_RE_G) {
     for (const [rx, isAlt] of [[re, false], [alt, true]]) {
       if (!rx) continue;
@@ -2526,6 +2539,8 @@ function labelHits(line) {
         if (inRatio(st, en)) continue;
         // 同一段文字已被其他項目認走（例如 pCO2 裡的 CO2 不能再當 tCO2）
         if (hits.some(h => !h.ratio && st < h.end && en > h.start)) continue;
+        const tc = line.slice(en).match(LAB_TEMP_CORR);
+        if (tc) { hits.push({ ratio: true, start: st, end: en + tc[0].length }); continue; }
         hits.push({ a, alt: isAlt, start: st, end: en, label: m[0] });
         break;
       }
@@ -2577,6 +2592,9 @@ function parseLabText(text, conf) {
   const found = {};
   const usedLine = new Set();   // 已被當成數值來源的行，避免一個數字被兩個項目搶走
   const take = (a, c, line, idx, label) => {
+    // 小數位數不合理的不是這一項的值：只有 pH 會印到小數點後三位（7.094 不可能是 PaCO₂）
+    const dp = (String(c.raw).split('.')[1] || '').length;
+    if (dp > (a.key === 'ph' ? 3 : 2)) return false;
     const prev = found[a.key];
     // 已讀到的項目只在新標籤更符合偏好時才取代（BE(ecf) 優先於 BE(b)）
     if (prev && !(a.prefer && a.prefer.test(label || '') && !a.prefer.test(prev.label || ''))) return false;
@@ -2656,11 +2674,16 @@ function parseLabText(text, conf) {
 // 並在只差一個小數點或負號時提出修正值。缺一項時可由另兩項推算（預設不勾選）。
 const hhHco3 = (ph, pco2) => 0.0307 * pco2 * Math.pow(10, ph - 6.1);
 const vsBE = (ph, hco3) => 0.9287 * (hco3 - 24.4 + 14.83 * (ph - 7.4));
-const LAB_DECIMAL_KEYS = { k: 10, lac: 10, alb: 10, phos: 10 };   // 這些項目一定印到小數點後一位
+// 氧飽和度（Severinghaus 1979，含 pH 的 Bohr 校正）：分析儀計算 cSO₂ 用的就是這條人醫曲線
+const sevSat = (po2, ph) => {
+  const p = po2 * Math.pow(10, 0.48 * ((isFinite(ph) && ph ? ph : 7.4) - 7.4));
+  return 100 / (1 + 23400 / (p * p * p + 150 * p));
+};
+const LAB_DECIMAL_KEYS = { k: 1, lac: 1, alb: 1, phos: 1 };   // 這些項目一定印到小數點後一位以上
 
 // rows: [{ key, value, raw? }] → { [key]: { issue, suggest } }，以及推算出的缺項
 function crossCheckLab(rows) {
-  // tCO₂ 頂替的 HCO₃⁻ 本來就比真正的 HCO₃⁻ 高 1–2，不拿來驗證，一律請人確認
+  // tCO₂ 頂替的 HCO₃⁻ 與真正的 HCO₃⁻ 常差 1–2，不拿來驗證，一律請人確認
   const get = k => { const r = rows.find(x => x.key === k); return r && !r.alt && isFinite(r.value) ? r.value : null; };
   const A = k => LAB_ANALYTES.find(a => a.key === k);
   const inR = (k, v) => v >= A(k).min && v <= A(k).max;
@@ -2708,24 +2731,93 @@ function crossCheckLab(rows) {
     if (Math.abs(be - calc) <= 2.5) flags.be = { issue: 'ok' };
     else if (Math.abs(-be - calc) <= 2.5) flags.be = { issue: 'sign', suggest: -be };
     else if (Math.abs(be / 10 - calc) <= 2.5) flags.be = { issue: 'decimal', suggest: Math.round(be) / 10 };
+    else if (Math.abs(-be / 10 - calc) <= 2.5) flags.be = { issue: 'sign', suggest: -Math.round(be) / 10 };
     else flags.be = { issue: 'be', suggest: Math.round(calc * 10) / 10 };
   }
   for (const r of rows) if (r.alt && !flags[r.key]) flags[r.key] = { issue: 'tco2' };
-  // 小數點：鉀、乳酸、白蛋白、血磷都印到小數點後一位，讀成整數多半是漏了小數點
+  // PaO₂ 與 SO₂：分析儀的 cSO₂ 是由 PO₂ 與 pH 依氧解離曲線算出（Severinghaus），兩者應吻合
+  const po2 = get('po2'), so2 = get('so2');
+  if (po2 !== null && so2 !== null && so2 >= 20 && so2 <= 97) {
+    const p = flags.ph && flags.ph.suggest !== undefined ? flags.ph.suggest : ph;
+    const sat = o2 => sevSat(o2, p);
+    if (Math.abs(sat(po2) - so2) > 7) {
+      const okP = inR('po2', po2 / 10) && Math.abs(sat(po2 / 10) - so2) <= 7;
+      const okS = inR('so2', so2 / 10) && Math.abs(sat(po2) - so2 / 10) <= 7;
+      if (okP && !okS) flags.po2 = { issue: 'decimal', suggest: Math.round(po2) / 10 };
+      else if (okS && !okP) flags.so2 = { issue: 'decimal', suggest: Math.round(so2) / 10 };
+      else flags.po2 = flags.so2 = { issue: 'o2' };
+    }
+  }
+  // 小數點：鉀、乳酸、白蛋白、血磷都印到小數點後一位以上，讀成整數多半是漏了小數點。
+  // 只有兩位數（K 48 → 4.8）才提出建議值；三位數可能是漏了小數點（乳酸 256 → 2.56 或 25.6），
+  // 也可能是小數點被讀成數字（K 4.8 → 438），猜錯反而誤導，只標記不建議
   for (const r of rows) {
-    const f = LAB_DECIMAL_KEYS[r.key];
-    if (!f || flags[r.key] || r.raw === undefined || /\./.test(String(r.raw)) || !isFinite(r.value) || r.value < 10) continue;
-    const s = Math.round(r.value / f * 10) / 10;
-    flags[r.key] = { issue: 'decimal', suggest: inR(r.key, s) ? s : undefined };
+    if (!LAB_DECIMAL_KEYS[r.key] || flags[r.key] || r.raw === undefined || /\./.test(String(r.raw)) || !isFinite(r.value) || r.value < 10) continue;
+    const s = Math.round(r.value) / 10;
+    flags[r.key] = { issue: 'decimal', suggest: r.value < 100 && inR(r.key, s) ? s : undefined };
   }
   // 交叉檢查沒驗證到、辨識信心又低的數字（通過 Henderson–Hasselbalch 驗證的不算）
   for (const r of rows) if (r.lowConf && !flags[r.key]) flags[r.key] = { issue: 'lowconf' };
   return { flags, derived };
 }
 
+// 合併兩次辨識（不同版面模式）的讀值。兩次一致最可靠；不一致時：
+//   pH／PaCO₂／HCO₃⁻ 取能互相吻合（Henderson–Hasselbalch）的組合，PaO₂／SO₂ 取合乎氧解離曲線的組合，
+//   其餘優先取有小數點（該印小數的項目）、在合理範圍內、辨識信心高的那個。
+// 兩次不一致又沒有生理關係可以佐證的項目一律標成低信心，請人確認。
+function mergeLabReads(reads) {
+  const byKey = {};
+  reads.forEach((rows, pass) => rows.forEach(r => (byKey[r.key] = byKey[r.key] || []).push({ ...r, pass })));
+  // 有一次讀到真正的 HCO₃⁻，另一次只讀到 tCO₂ 頂替時，不算兩次不一致
+  for (const k in byKey) if (byKey[k].some(r => !r.alt)) byKey[k] = byKey[k].filter(r => !r.alt);
+  const pick = {}, settled = new Set();
+  const distinct = k => [...new Map((byKey[k] || []).map(r => [r.value, r])).values()];
+  // 先處理有生理關係可驗證的組合
+  const trio = ['ph', 'pco2', 'hco3'].map(distinct);
+  if (trio.every(c => c.length) && trio.some(c => c.length > 1)) {
+    for (const a of trio[0]) for (const b of trio[1]) for (const c of trio[2]) {
+      if (settled.has('ph') || a.alt || c.alt) continue;
+      if (Math.abs(c.value - hhHco3(a.value, b.value)) <= Math.max(1.5, 0.08 * c.value) && a.inRange && b.inRange && c.inRange) {
+        pick.ph = a; pick.pco2 = b; pick.hco3 = c;
+        ['ph', 'pco2', 'hco3'].forEach(k => settled.add(k));
+      }
+    }
+  }
+  const be = distinct('be');
+  if (be.length > 1 && settled.has('ph')) {
+    const calc = vsBE(pick.ph.value, pick.hco3.value);
+    const best = be.slice().sort((x, y) => Math.abs(x.value - calc) - Math.abs(y.value - calc))[0];
+    if (Math.abs(best.value - calc) <= 2.5) { pick.be = best; settled.add('be'); }
+  }
+  const po2 = distinct('po2'), so2 = distinct('so2');
+  if (po2.length && so2.length && (po2.length > 1 || so2.length > 1)) {
+    const ph = pick.ph ? pick.ph.value : (distinct('ph')[0] || {}).value;
+    for (const a of po2) for (const b of so2) {
+      if (settled.has('po2')) continue;
+      if (a.inRange && b.inRange && b.value >= 20 && b.value <= 97 && Math.abs(sevSat(a.value, ph) - b.value) <= 7) {
+        pick.po2 = a; pick.so2 = b; settled.add('po2'); settled.add('so2');
+      }
+    }
+  }
+  const out = [];
+  for (const a of LAB_ANALYTES) {
+    const all = byKey[a.key];
+    if (!all) continue;
+    const cands = distinct(a.key);
+    let r = pick[a.key];
+    if (!r) {
+      const score = x => (x.inRange ? 4 : 0) + (LAB_DECIMAL_KEYS[a.key] && /\./.test(String(x.raw)) ? 2 : 0) + (x.lowConf ? 0 : 1) + (x.alt ? -3 : 0);
+      r = cands.slice().sort((x, y) => score(y) - score(x) || x.pass - y.pass)[0];
+    }
+    const agree = all.filter(x => x.value === r.value);
+    out.push({ ...r, lowConf: cands.length > 1 && !settled.has(a.key) ? true : agree.every(x => x.lowConf), passes: agree.length });
+  }
+  return out;
+}
+
 // 影像前處理：縮放到適合辨識的大小 → 灰階 → 扣除背景光（陰影、反光、斜拍的明暗不均）
 // → 對比拉伸。深色底的螢幕照片先反相成淺底深字。
-function preprocessImage(img, maxW) {
+function preprocessImage(img, maxW, smooth) {
   const target = maxW || 2000;
   const scale = Math.min(3, Math.max(0.4, target / img.naturalWidth));
   const W = Math.round(img.naturalWidth * scale), H = Math.round(img.naturalHeight * scale);
@@ -2746,14 +2838,17 @@ function preprocessImage(img, maxW) {
     sum += g;
   }
   if (sum / N < 100) for (let j = 0; j < N; j++) gray[j] = 255 - gray[j];
+  // 翻拍螢幕時，螢幕本身的像素格線會變成細密紋路，取背景時會被當成「亮點」而讓整格偏灰、
+  // 辨識成一堆 i、l、|。先輕微模糊（約原圖 1 px）抹掉紋路，字的筆畫夠粗不受影響
+  const sm = smooth ? boxBlur(gray, W, H, Math.max(1, Math.round(scale))) : gray;
   // 背景亮度：先取局部最大值（把字抹掉），再做大範圍平均
   const r = Math.max(8, Math.round(Math.min(W, H) / 60));
-  const bg = boxBlur(maxFilter(gray, W, H, r), W, H, r * 2);
+  const bg = boxBlur(maxFilter(sm, W, H, r), W, H, r * 2);
   // 每個像素除以背景亮度 → 紙張變成均勻的白，字維持深色
   const ratio = new Float32Array(N);
   const hist = new Uint32Array(256);
   for (let j = 0; j < N; j++) {
-    const q = Math.min(1, gray[j] / Math.max(bg[j], 1));
+    const q = Math.min(1, sm[j] / Math.max(bg[j], 1));
     ratio[j] = q;
     hist[Math.round(q * 255)]++;
   }
@@ -2769,6 +2864,89 @@ function preprocessImage(img, maxW) {
   }
   ctx.putImageData(d, 0, 0);
   return c;
+}
+
+// 去除表格框線：報告多半是有格線的表格，格線會讓 Tesseract 的版面分析整個亂掉
+// （整張讀成亂碼）。把長的水平／垂直墨跡塗白；允許少許傾斜與斷點，
+// 文字的筆畫再長也不會連續超過幾個字高，不受影響。
+function removeTableLines(c) {
+  const W = c.width, H = c.height, N = W * H;
+  const ctx = c.getContext('2d');
+  const d = ctx.getImageData(0, 0, W, H), px = d.data;
+  const ink = new Uint8Array(N);
+  for (let j = 0, i = 0; j < N; j++, i += 4) ink[j] = px[i] < 170 ? 1 : 0;
+  const kill = new Uint8Array(N);
+  const tol = 4, gap = 2;   // 容許的傾斜（上下或左右幾 px 內都算同一條線）與斷點
+  // dir 0：水平線，沿 x 掃描每一列；dir 1：垂直線，沿 y 掃描每一行
+  const scan = (dir, minRun) => {
+    const len = dir ? H : W, count = dir ? W : H;
+    const at = (k, i) => dir ? i * W + k : k * W + i;
+    const near = (k, i) => {
+      for (let o = -tol; o <= tol; o++) {
+        const kk = k + o;
+        if (kk >= 0 && kk < count && ink[at(kk, i)]) return true;
+      }
+      return false;
+    };
+    for (let k = 0; k < count; k++) {
+      let start = -1, last = -1;
+      for (let i = 0; i <= len; i++) {
+        if (i < len && near(k, i)) { if (start < 0) start = i; last = i; continue; }
+        if (start >= 0 && (i === len || i - last > gap)) {
+          if (last - start + 1 >= minRun) for (let ii = start; ii <= last; ii++) if (ink[at(k, ii)]) kill[at(k, ii)] = 1;
+          start = -1;
+        }
+      }
+    }
+  };
+  scan(0, Math.round(W / 10));
+  scan(1, Math.round(H / 20));
+  // 連同線條兩側的反鋸齒灰邊一起塗白
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!kill[y * W + x]) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      const yy = y + dy, xx = x + dx;
+      if (yy < 0 || yy >= H || xx < 0 || xx >= W) continue;
+      const i = (yy * W + xx) * 4;
+      px[i] = px[i + 1] = px[i + 2] = 255;
+    }
+  }
+  ctx.putImageData(d, 0, 0);
+  return c;
+}
+
+// 由字詞座標重建表格的每一列：Tesseract 對表格常一欄一欄地輸出（先全部標籤、再全部數值），
+// 解析時就對不上了。先由相鄰字詞估計照片的傾斜，再依 x 由左到右，
+// 把每個字接到「沿傾斜方向預測位置」最接近的列；逐字銜接，略呈梯形的照片也接得上
+function rowsFromWords(words) {
+  const ws = words.filter(w => w.text && w.text.trim()).map(w => ({
+    text: w.text.trim(), c: w.confidence, x0: w.bbox.x0, x1: w.bbox.x1,
+    cx: (w.bbox.x0 + w.bbox.x1) / 2, cy: (w.bbox.y0 + w.bbox.y1) / 2, h: w.bbox.y1 - w.bbox.y0
+  })).sort((a, b) => a.x0 - b.x0);
+  // 傾斜：每個字和右邊最近、高度相近的字之間的斜率，取中位數
+  const slopes = [];
+  for (const a of ws) {
+    let best = null;
+    for (const b of ws) {
+      if (b.x0 <= a.x1 || b.x0 - a.x1 > 12 * a.h || Math.abs(b.cy - a.cy) > 0.6 * Math.max(a.h, b.h)) continue;
+      if (!best || b.x0 < best.x0) best = b;
+    }
+    if (best) slopes.push((best.cy - a.cy) / (best.cx - a.cx));
+  }
+  slopes.sort((a, b) => a - b);
+  const k = slopes.length >= 5 ? slopes[slopes.length >> 1] : 0;
+  const rows = [];
+  for (const w of ws) {
+    let best = null, bd = Infinity;
+    for (const r of rows) {
+      const last = r[r.length - 1];
+      if (last.x1 > w.x0 + 5) continue;
+      const dy = Math.abs(last.cy + k * (w.cx - last.cx) - w.cy);
+      if (dy < Math.max(last.h, w.h) * 0.5 && dy < bd) { bd = dy; best = r; }
+    }
+    if (best) best.push(w); else rows.push([w]);
+  }
+  return rows.sort((a, b) => a[0].cy - b[0].cy);
 }
 
 // 可分離的滑動視窗最大值（單調佇列，O(N)）
@@ -2816,24 +2994,68 @@ function boxBlur(src, W, H, r) {
   return out;
 }
 
-// 整個辨識流程：前處理 → Tesseract → { text, conf }
-// text 由辨識出的各行組成，conf 與之逐行對應，記下每個數字的辨識信心
+// 辨識的各次掃描：前處理方式 × Tesseract 版面模式。不同照片適合的模式差很多
+// （整塊文字模式 PSM 6 對一般報告與螢幕最好；有格線的紙本表格常要靠零散文字模式 PSM 11
+// 再依座標重建各列），所以每張都掃兩次，再用 mergeLabReads 依生理關係與一致性挑選。
+// 注意：去除框線但不先抹螢幕紋路、再用自動版面（PSM 3）會讓 Tesseract 在翻拍螢幕的照片上算不完
+const LAB_PASSES = [
+  { smooth: true, lines: true, psm: '6', rows: false },
+  { smooth: false, lines: true, psm: '11', rows: true }
+];
+
+// 單次掃描的時間上限：少數照片會讓 Tesseract 的版面分析陷入極慢的計算，
+// 超過就放棄這一次、換下一種掃描，不讓整個畫面卡住
+const LAB_PASS_TIMEOUT = 40000;
+
+// 整個辨識流程 → { text, found, mean }
+//   text：各次掃描的文字（顯示「原始辨識文字」用），found：合併後的讀值，mean：數字的平均辨識信心
 async function recognizeReport(Tesseract, img, lang, onProgress) {
-  const canvas = preprocessImage(img);
-  const worker = await Tesseract.createWorker(lang, 1, {
-    logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress(m.progress); }
+  let pass = 0, worker = null;
+  const newWorker = () => Tesseract.createWorker(lang, 1, {
+    logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress((pass + m.progress) / LAB_PASSES.length); }
   });
+  const canvases = {};
+  const texts = [], reads = [], means = [];
   try {
-    const out = await worker.recognize(canvas);
-    const data = (out && out.data) || {};
-    if (!data.lines || !data.lines.length) return { text: data.text || '', conf: [] };
-    const text = data.lines.map(l => l.text.replace(/\s+$/, '')).join('\n');
-    const conf = data.lines.map(l => (l.words || []).flatMap(w =>
-      numberTokens(w.text, true).map(t => ({ raw: t.raw, c: w.confidence }))));
-    return { text, conf };
+    for (; pass < LAB_PASSES.length; pass++) {
+      const P = LAB_PASSES[pass];
+      const ck = P.smooth + '/' + P.lines;
+      if (!canvases[ck]) { const c = preprocessImage(img, 2000, P.smooth); canvases[ck] = P.lines ? removeTableLines(c) : c; }
+      if (!worker) worker = await newWorker();
+      await worker.setParameters({ tessedit_pageseg_mode: P.psm });
+      let timer = null, data;
+      try {
+        const out = await Promise.race([
+          worker.recognize(canvases[ck]),
+          new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('pass timeout')), LAB_PASS_TIMEOUT); })
+        ]);
+        data = (out && out.data) || {};
+      } catch (e) {
+        if (!(e && e.message === 'pass timeout')) throw e;
+        await worker.terminate();
+        worker = null;
+        continue;
+      } finally {
+        clearTimeout(timer);
+      }
+      let lines;
+      if (P.rows) lines = rowsFromWords(data.words || []).map(r => ({ text: r.map(w => w.text).join(' '), words: r.map(w => ({ text: w.text, c: w.c })) }));
+      else lines = (data.lines || []).map(l => ({ text: l.text.replace(/\s+$/, ''), words: (l.words || []).map(w => ({ text: w.text, c: w.confidence })) }));
+      const text = lines.map(l => l.text).join('\n');
+      const conf = lines.map(l => l.words.flatMap(w => numberTokens(w.text, true).map(t => ({ raw: t.raw, c: w.c }))));
+      texts.push(text);
+      reads.push(parseLabText(text, conf));
+      means.push(labMeanConf(conf));
+    }
   } finally {
-    await worker.terminate();
+    if (worker) await worker.terminate();
   }
+  const ms = means.filter(m => m !== null);
+  return {
+    text: texts.join('\n\n────────\n\n'),
+    found: mergeLabReads(reads),
+    mean: ms.length ? Math.max(...ms) : null
+  };
 }
 
 let __tessPromise = null;
@@ -4532,6 +4754,9 @@ function LabImportCard({
   // 報告語言：預設只載英數（最快最小）。多數中文報告仍會印英文縮寫，
   // 靠「標籤在下一行」的比對就能讀到；純中文標籤的報告才需要中文語言包。
   const [ocrLang, setOcrLang] = useState('eng');
+  // 直接貼上從檢驗系統複製的結果：完全不經過辨識，最準確
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState('');
   const E = React.createElement;
 
   // 顯示與套用一律以「使用者改過的值」優先，範圍檢查也跟著重算
@@ -4585,7 +4810,18 @@ function LabImportCard({
   // 預覽縮圖用的 object URL：移除報告或離開頁面時釋放
   const docsRef = useRef(docs);
   docsRef.current = docs;
-  useEffect(() => () => docsRef.current.forEach(d => URL.revokeObjectURL(d.url)), []);
+  useEffect(() => () => docsRef.current.forEach(d => d.url && URL.revokeObjectURL(d.url)), []);
+
+  const addPasted = () => {
+    const text = pasteText.trim();
+    if (!text) return;
+    const found = parseLabText(text);
+    setErr(found.length ? '' : t('ocrPasteNone'));
+    if (!found.length) return;
+    setDocs(d => [...d, { id: Date.now() + '-p', name: t('ocrPasted'), url: null, text, found, poor: false }]);
+    setPasteText('');
+    setPasteOpen(false);
+  };
 
   const runFiles = async fileList => {
     const files = Array.from(fileList || []);
@@ -4607,12 +4843,11 @@ function LabImportCard({
             im.onerror = () => rej(new Error('image decode failed'));
             im.src = url;
           });
-          const { text, conf } = await recognizeReport(Tesseract, img, ocrLang, p => setProgress(Math.round(p * 100)));
-          const mean = labMeanConf(conf);
+          const { text, found, mean } = await recognizeReport(Tesseract, img, ocrLang, p => setProgress(Math.round(p * 100)));
           added.push({
             id: Date.now() + '-' + n,
             name: file.name || fill(t('ocrDocN'), { n: docs.length + n + 1 }),
-            url, text, found: parseLabText(text, conf),
+            url, text, found,
             poor: mean !== null && mean < LAB_POOR_CONF
           });
         } catch (e) {
@@ -4633,7 +4868,7 @@ function LabImportCard({
   // 移除報告時一併清掉只屬於它的修改，免得舊的手動值套到之後新讀到的同一項
   const removeDoc = id => {
     const doc = docs.find(x => x.id === id);
-    if (doc) URL.revokeObjectURL(doc.url);
+    if (doc && doc.url) URL.revokeObjectURL(doc.url);
     const rest = docs.filter(x => x.id !== id);
     const keep = new Set(rest.flatMap(d => d.found.map(r => r.key)));
     setEdits(e => Object.fromEntries(Object.entries(e).filter(([k]) => keep.has(k))));
@@ -4641,7 +4876,7 @@ function LabImportCard({
     setDocs(rest);
   };
   const clearAll = () => {
-    docs.forEach(d => URL.revokeObjectURL(d.url));
+    docs.forEach(d => d.url && URL.revokeObjectURL(d.url));
     setDocs([]);
     setEdits({});
     setPicked({});
@@ -4679,6 +4914,10 @@ function LabImportCard({
   const controls = E('div', { className: 'flex flex-wrap items-center gap-2' },
     fileBtn('ocrPick', { capture: 'environment' }),
     fileBtn('ocrPickFiles', { multiple: true }),
+    E('button', {
+      onClick: () => setPasteOpen(o => !o), disabled: busy,
+      className: `inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 text-sm font-medium transition-all ${pasteOpen ? 'border-indigo-400/70 bg-indigo-500/20 text-indigo-100' : 'border-indigo-500/50 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20'} ${busy ? 'opacity-50 pointer-events-none' : ''}`
+    }, t('ocrPaste')),
     langSel,
     busy ? E('span', { className: 'text-[12px] font-mono text-indigo-300' }, t('ocrBusy'), ' ', stage, ' ', progress, '%') : null,
     docs.length && !busy ? E('button', {
@@ -4691,7 +4930,9 @@ function LabImportCard({
     key: d.id,
     className: 'flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950/50 px-2 py-1.5'
   },
-    E('img', { src: d.url, alt: '', className: 'h-9 w-auto rounded border border-slate-800' }),
+    d.url
+      ? E('img', { src: d.url, alt: '', className: 'h-9 w-auto rounded border border-slate-800' })
+      : E('div', { className: 'h-9 w-7 rounded border border-slate-800 bg-slate-900 flex items-center justify-center text-[10px] font-mono text-slate-500' }, 'Aa'),
     E('div', { className: 'min-w-0' },
       E('div', { className: 'text-[11px] font-mono text-slate-300 truncate max-w-[9rem]' }, d.name),
       E('div', { className: 'text-[10px] font-mono text-slate-500' }, fill(t('ocrFound'), { n: d.found.length }))),
@@ -4767,7 +5008,7 @@ function LabImportCard({
 
   const review = rows.length
     ? E('div', { className: 'space-y-2' },
-        E(Warn, { tone: 'red' }, '⚠ ', t('ocrVerify')),
+        docs.some(d => d.url) ? E(Warn, { tone: 'red' }, '⚠ ', t('ocrVerify')) : null,
         docs.filter(d => d.poor).map(d => E(Warn, { key: 'poor' + d.id, tone: 'amber' }, '⚠ ', fill(t('ocrPoor'), { name: d.name }))),
         rows.some(r => r.conflict) ? E(Warn, { tone: 'amber' }, '⚠ ', t('ocrConflictNote')) : null,
         rows.some(r => suspectOf(r) && !editedOf(r)) ? E(Warn, { tone: 'amber' }, t('ocrFlagNote')) : null,
@@ -4782,6 +5023,17 @@ function LabImportCard({
     sub: t('ocrSub')
   },
     controls,
+    pasteOpen ? E('div', { className: 'space-y-2' },
+      E('p', { className: 'text-[11px] text-slate-400 leading-relaxed' }, t('ocrPasteHint')),
+      E('textarea', {
+        value: pasteText, onChange: e => setPasteText(e.target.value), rows: 6,
+        placeholder: 'pH\t7.319\npCO2\t30.1\tmmHg\ncHCO3-\t15.5\tmmol/L\n…',
+        className: 'w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2 font-mono text-[12px] text-slate-200 outline-none focus:border-indigo-500/60'
+      }),
+      E('button', {
+        onClick: addPasted, disabled: !pasteText.trim(),
+        className: `px-4 py-2 rounded-lg border-2 text-sm font-medium transition-all ${pasteText.trim() ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-200 hover:bg-indigo-500/25' : 'border-slate-700 text-slate-600 cursor-not-allowed'}`
+      }, t('ocrPasteGo'))) : null,
     docList,
     rawPre,
     err ? E(Warn, { tone: 'amber' }, err) : null,
