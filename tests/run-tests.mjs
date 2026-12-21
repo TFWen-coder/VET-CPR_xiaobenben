@@ -48,7 +48,7 @@ vm.runInContext(engineCode, E);
 const a = src.indexOf('const LAB_ANALYTES = ['), b = src.indexOf('let __tessPromise = null;');
 const O = {};
 vm.createContext(O);
-vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads;', O);
+vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads; globalThis.needFallback = labNeedFallback;', O);
 
 // ── 1. 酸鹼判讀 vs 手算答案 ───────────────────────────────
 const C = JSON.parse(fs.readFileSync(new URL('acidbase-cases.json', here), 'utf8'));
@@ -198,16 +198,30 @@ console.log('5. 拍照讀值：交叉檢查與 OCR 常見混淆');
   const mg = Object.fromEntries(O.merge([A, B]).map(r => [r.key, r]));
   expect('合併：PaCO₂ 取 34.2（與 pH、HCO₃⁻ 吻合）', mg.pco2.value === 34.2 && !mg.pco2.lowConf);
   expect('合併：K 取有小數點的 4.8，但兩次不一致 → 標低信心', mg.k.value === 4.8 && mg.k.lowConf);
+  // 醫院系統翻拍螢幕：標籤帶 (ven)、小數點被讀成空格、常見的誤認標籤
+  const h = keyed('pHwen) 7.42\nPO2(ven) 47 0\n$02 77.0\nNe 155.0\nK 3 7');
+  expect('pHwen) → pH 7.42', h.ph && h.ph.value === 7.42);
+  expect('「47 0」→ PaO₂ 47.0，小數是 0 不算推測', h.po2 && h.po2.value === 47 && !h.po2.lowConf);
+  expect('$02 → SO₂ 77', h.so2 && h.so2.value === 77);
+  expect('Ne → Na 155，但要人確認', h.na && h.na.value === 155 && h.na.lowConf);
+  expect('「K 3 7」→ 3.7（不是 3），要人確認', h.k && h.k.value === 3.7 && h.k.lowConf);
+  expect('磚塊式「25. 1」→ PaCO₂ 25.1', (r => r.pco2 && r.pco2.value === 25.1)(keyed('pH pCO2\n7.463 25. 1')));
+  expect('磚塊式「Na K / 142 4」不把 4 接成 142.4', (r => r.na && r.na.value === 142 && r.k && r.k.value === 4)(keyed('Na K\n142 4')));
+  const be = keyed('0 ll Jl 全 | BE /1RES\n| BE 01');
+  expect('選單亂碼的假 BE 標籤 → 改取標籤後面的「01」= 0.1', be.be && be.be.value === 0.1 && be.be.lowConf);
+  expect('補掃：第二次讀到的不到第一次一半才補', O.needFallback([[1, 2, 3, 4], [1]]) && !O.needFallback([[1, 2, 3, 4], [1, 2]]) && O.needFallback([[1, 2], null]));
   console.log(`  ${T.length - (failed - before)}/${T.length} 項正確`);
 }
 
-// ── 6. 實拍照片：兩次掃描合併 ─────────────────────────────
-console.log('6. 拍照讀值：實拍 EPOC 報告（兩次掃描合併）');
+// ── 6. 實拍照片：多次掃描合併 ─────────────────────────────
+console.log('6. 拍照讀值：實拍報告（多次掃描合併）');
 {
   const RP = JSON.parse(fs.readFileSync(new URL('ocr-real.json', here), 'utf8'));
   let ok = 0, okq = 0, wrong = 0, miss = 0, tot = 0;
   for (const ph of RP.photos) {
-    const found = O.merge(ph.passes.map(p => O.parse(p.text, p.conf)));
+    // 與 recognizeReport 相同：第三種掃描只在第二種讀到的不到第一種一半時才用
+    const reads = ph.passes.map(p => O.parse(p.text, p.conf));
+    const found = O.merge(O.needFallback(reads) ? reads : reads.slice(0, 2));
     const { flags } = O.cross(found);
     const got = Object.fromEntries(found.map(r => [r.key, r]));
     for (const [k, v] of Object.entries(ph.truth)) {

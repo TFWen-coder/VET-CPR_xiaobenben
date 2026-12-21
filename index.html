@@ -2423,9 +2423,10 @@ const LAB_ANALYTES = [
   { key: 'be', re: /(?:^|[^A-Za-z])(?:ABE|SBE|cBase|BE\s*\(?\s*(?:[eE][cC][fFtT]|[bB])?\s*\)?|BASE\s*EXCESS|Base\s*[eE]xcess)(?![A-Za-z])|鹼(?:基)?(?:過剩|超量|過量)|剩餘鹼|鹼餘|塩基過剰/, prefer: /ecf|ect|SBE|細胞外/i, min: -45, max: 45, unit: 'mmol/L', signed: true },
   { key: 'pco2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*C\s*[O0]\s*2|PCO₂|二氧化碳分壓|炭酸ガス分圧/i, min: 5, max: 150, unit: 'mmHg' },
   { key: 'po2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*[O0]\s*2|PO₂|氧分壓|酸素分圧/i, min: 10, max: 600, unit: 'mmHg' },
-  { key: 'so2', re: /(?:^|[^A-Za-z])c?s\s*a?\s*[O0]\s*2|SO₂|氧飽和度|酸素飽和度/i, min: 30, max: 100, unit: '%' },
-  { key: 'ph', re: /(?:^|[^A-Za-z])pH(?![A-Za-z])|酸鹼值|酸鹼度|血液酸鹼|水素イオン/i, min: 6.5, max: 8.0, unit: '' },
-  { key: 'na', re: /(?:^|[^A-Za-z])Na\s*\+?(?![A-Za-z])|鈉離子|鈉|ナトリウム/i, min: 90, max: 200, unit: 'mEq/L' },
+  { key: 'so2', re: /(?:^|[^A-Za-z])c?[s$]\s*a?\s*[O0]\s*2|SO₂|氧飽和度|酸素飽和度/i, min: 30, max: 100, unit: '%' },
+  { key: 'ph', re: /(?:^|[^A-Za-z])pH(?:(?![A-Za-z])|(?=[vw]en\)))|酸鹼值|酸鹼度|血液酸鹼|水素イオン/i, min: 6.5, max: 8.0, unit: '' },
+  // fuzzy：常見的誤認標籤（Na 讀成 Ne），讀到的值一律請人確認
+  { key: 'na', re: /(?:^|[^A-Za-z])Na\s*\+?(?![A-Za-z])|鈉離子|鈉|ナトリウム/i, fuzzy: /(?:^|[^A-Za-z])Ne(?![A-Za-z])/, min: 90, max: 200, unit: 'mEq/L' },
   // K/uL、K/μL 是血球計數的單位，不是鉀
   { key: 'k', re: /(?:^|[^A-Za-z])K\s*\+?(?![A-Za-z]|\s*\/)|鉀離子|鉀|カリウム/i, min: 1, max: 12, unit: 'mEq/L' },
   { key: 'cl', re: /(?:^|[^A-Za-z])C[lI]\s*-?(?![A-Za-z0-9])|氯離子|氯(?!化)|クロール|塩素/i, min: 60, max: 160, unit: 'mEq/L' },
@@ -2464,8 +2465,10 @@ const normaliseNumericTokens = s => s.split(/(\s+)/).map(tok => /\d/.test(tok)
   ? tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.')
   : tok).join('');
 
-// 一段文字裡所有看起來像檢驗值的數字：[{ v, raw, unit }]
-function numberTokens(line, signed) {
+// 一段文字裡所有看起來像檢驗值的數字：[{ v, raw, unit, parts?, guess? }]
+// join：小數點被讀成空格（47.0 → 「47 0」、K 3.7 → 「3 7」）時接回去；只用在單一項目的數值段，
+//       整行的磚塊式數值列（「142 4」可能是 Na 與 K 兩個值）不接
+function numberTokens(line, signed, join) {
   const stripped = line
     // 先移除參考區間（如 24.0 - 26.0）— 否則數值本身沒讀到時，
     // 會把區間下限誤當成檢驗值。負值如 -12.4 破折號前沒有數字，不受影響。
@@ -2477,7 +2480,7 @@ function numberTokens(line, signed) {
     // 體溫（37.0°C）不是檢驗值
     .replace(/\d+(?:[.,]\d+)?\s*[°º]\s*[CF]?/g, ' ')
     // 再切掉標籤本身，避免把標籤裡的數字（HCO3 的 3、pCO2 的 2）當成值
-    .replace(/HC[O0]\s*3|HCO₃|TC[O0]\s*2|p\s*[av]?\s*C[O0]\s*2|PCO₂|p\s*[av]?\s*[O0]\s*2|PO4|S\s*[O0]\s*2|[O0]\s*2\s*\)/gi, ' ')
+    .replace(/HC[O0]\s*3|HCO₃|TC[O0]\s*2|p\s*[av]?\s*C[O0]\s*2|PCO₂|p\s*[av]?\s*[O0]\s*2|PO4|[S$]\s*[O0]\s*2|[O0]\s*2\s*\)/gi, ' ')
     .replace(/\bK\s*\+|\bNa\s*\+|\bCl\s*-/gi, ' ');
   // 逐 token 判斷：整個 token 必須是純數字才算數值。
   // 中文標籤被英文語言包誤讀時常產生像 ig8= 這種夾帶數字的雜訊，
@@ -2491,24 +2494,45 @@ function numberTokens(line, signed) {
     // 負號偶爾被讀成 ~ 或長破折號（-7.9 → ~7.9）；區間的 ~ 前面已經處理掉了
     let s = tok.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/[Ss]/g, '5').replace(/,/g, '.').replace(/^[—~～]/, '-');
     s = s.replace(/^[([{"'“]+/, '').replace(/[)\]}"':;%”]+$/, '');
+    // 小數點後的數字被拆成下一個 token（「25. 1」）
+    const dotEnd = /^[-−–+]?\d{1,4}\.$/.test(s);
+    if (dotEnd) s = s.slice(0, -1);
     // 數值後面常黏著高低旗標或單位（2.8L、7.21H、4.6mg/dL），只留數字部分
     const m = s.match(/^([-−–+]?\d{1,4}(?:\.\d{1,3})?)(?:[HL]{1,2}|[*↑↓]+|[mgkμu\/][A-Za-z0-9\/%.]*)?$/);
     if (!m) { pendingMinus = false; return; }
-    let v = parseFloat(m[1].replace(/[−–]/g, '-'));
+    let raw = m[1].replace(/^[-−–+]/, '');
+    let guess = false;
+    // 前導零的兩位數（BE 0.1 → 「01」）不會是檢驗值，是漏了小數點
+    if (/^0\d$/.test(raw)) { raw = '0.' + raw[1]; guess = true; }
+    let v = parseFloat((/^[-−–]/.test(m[1]) ? '-' : '') + raw);
     if (!isFinite(v)) { pendingMinus = false; return; }
     if (signed && pendingMinus && v > 0) v = -v;
     // 只有 BE 會是負值；其他項目前面的減號是標籤的一部分（HCO3-34.0、Cl-97）
     if (!signed && v < 0) v = -v;
     const glued = s.slice(m[1].length);
-    out.push({ v, raw: m[1].replace(/^[-−–+]/, ''), unit: LAB_UNIT_TOKEN.test(glued) || LAB_UNIT_TOKEN.test(toks[i + 1] || '') });
+    out.push({ v, raw, i, dotEnd, guess, unit: LAB_UNIT_TOKEN.test(glued) || LAB_UNIT_TOKEN.test(toks[i + 1] || '') });
     pendingMinus = false;
   });
+  // 把被拆開的小數接回去：「25.」後面緊接的數字一定是它的小數部分；
+  // join 時，整數後面緊接、而且是這一段最後一個數字的單一位數也視為小數部分
+  // （小數點被讀成空格）。補回非零的小數是推測，標成 guess 請人確認
+  for (let j = 0; j + 1 < out.length; j++) {
+    const a = out[j], b = out[j + 1];
+    if (b.i !== a.i + 1 || /\./.test(b.raw) || b.v < 0) continue;
+    const viaDot = a.dotEnd && /^\d{1,3}$/.test(b.raw);
+    const viaSpace = join && !a.dotEnd && j + 2 === out.length && /^\d+$/.test(a.raw) && /^\d$/.test(b.raw) && !a.unit;
+    if (!viaDot && !viaSpace) continue;
+    const raw = a.raw + '.' + b.raw;
+    out.splice(j, 2, { v: (a.v < 0 ? -1 : 1) * parseFloat(raw), raw, i: b.i, unit: b.unit, parts: [a.raw, b.raw], guess: a.guess || (viaSpace && b.raw !== '0') });
+  }
+  // 「23.」後面的小數沒讀到：整數部分可信，小數不知道
+  for (const t of out) if (t.dotEnd) t.guess = true;
   return out;
 }
 
 // 取一段文字的檢驗值：有緊接單位的數字優先，否則取第一個
 function pickNumber(line, signed) {
-  const c = numberTokens(line, signed);
+  const c = numberTokens(line, signed, true);
   return c.find(x => x.unit) || c[0] || null;
 }
 
@@ -2519,7 +2543,7 @@ function extractNumber(line, signed) {
 }
 
 const withGlobal = re => new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
-const LAB_RE_G = LAB_ANALYTES.map(a => ({ a, re: withGlobal(a.re), alt: a.alt ? withGlobal(a.alt) : null }));
+const LAB_RE_G = LAB_ANALYTES.map(a => ({ a, re: withGlobal(a.re), alt: a.alt ? withGlobal(a.alt) : null, fuzzy: a.fuzzy ? withGlobal(a.fuzzy) : null }));
 
 // 找出一行裡所有標籤的位置（依出現順序）。比值列本身也列入，當作分界。
 // 標籤後面接 (T)：pH(T)、pCO2(T) 是依體溫校正的值，計算一律用未校正的 37 °C 值。
@@ -2531,9 +2555,11 @@ function labelHits(line) {
   // ratio：不取值、只當分界的區段（比值列、體溫校正列）
   for (const m of line.matchAll(LAB_RATIO_RE)) hits.push({ ratio: true, start: m.index, end: m.index + m[0].length });
   const inRatio = (st, en) => hits.some(r => r.ratio && st < r.end && en > r.start);
-  for (const { a, re, alt } of LAB_RE_G) {
-    for (const [rx, isAlt] of [[re, false], [alt, true]]) {
+  for (const { a, re, alt, fuzzy } of LAB_RE_G) {
+    for (const [rx, isAlt, isFuzzy] of [[re, false], [alt, true], [fuzzy, false, true]]) {
       if (!rx) continue;
+      // 誤認標籤只在這一行沒有正確標籤時才用
+      if (isFuzzy && hits.some(h => h.a === a)) continue;
       for (const m of line.matchAll(rx)) {
         const st = m.index, en = m.index + m[0].length;
         if (inRatio(st, en)) continue;
@@ -2541,7 +2567,7 @@ function labelHits(line) {
         if (hits.some(h => !h.ratio && st < h.end && en > h.start)) continue;
         const tc = line.slice(en).match(LAB_TEMP_CORR);
         if (tc) { hits.push({ ratio: true, start: st, end: en + tc[0].length }); continue; }
-        hits.push({ a, alt: isAlt, start: st, end: en, label: m[0] });
+        hits.push({ a, alt: isAlt, fuzzy: !!isFuzzy, start: st, end: en, label: m[0] });
         break;
       }
     }
@@ -2559,7 +2585,7 @@ function valueForHit(line, hits, h) {
   if (!hits.some(x => x.start < h.start)) {
     const before = line.slice(0, h.start);
     c = pickNumber(before, h.a.signed);
-    if (c) return { ...c, seg: before };
+    if (c) return { ...c, seg: before, before: true };
   }
   return null;
 }
@@ -2591,19 +2617,24 @@ function parseLabText(text, conf) {
   const hasNumber = i => numberTokens(lines[i], true).length > 0;
   const found = {};
   const usedLine = new Set();   // 已被當成數值來源的行，避免一個數字被兩個項目搶走
-  const take = (a, c, line, idx, label) => {
+  // fuzzy：標籤是常見的誤認（Na 讀成 Ne），值請人確認
+  const take = (a, c, line, idx, label, fuzzy) => {
     // 小數位數不合理的不是這一項的值：只有 pH 會印到小數點後三位（7.094 不可能是 PaCO₂）
     const dp = (String(c.raw).split('.')[1] || '').length;
     if (dp > (a.key === 'ph' ? 3 : 2)) return false;
     const prev = found[a.key];
-    // 已讀到的項目只在新標籤更符合偏好時才取代（BE(ecf) 優先於 BE(b)）
-    if (prev && !(a.prefer && a.prefer.test(label || '') && !a.prefer.test(prev.label || ''))) return false;
+    // 已讀到的項目只在新標籤更符合偏好時（BE(ecf) 優先於 BE(b)），
+    // 或先前的值是從標籤前面借來、這次是標籤後面的值時才取代
+    // （螢幕上方選單的亂碼裡常有假標籤，會先借走它前面的數字）
+    if (prev && !(a.prefer && a.prefer.test(label || '') && !a.prefer.test(prev.label || '')) && !(prev.before && !c.before)) return false;
     const conv = LAB_UNIT_CONV[a.key];
     const isConv = !!(conv && conv.re.test(c.seg || line));
     const v = isConv ? Math.round(c.v * conv.f * 100) / 100 : c.v;
     found[a.key] = {
       key: a.key, value: v, raw: c.raw, line, label, inRange: v >= a.min && v <= a.max, min: a.min, max: a.max, unit: a.unit,
-      from: isConv ? { value: c.v, unit: conv.unit } : null, alt: !!c.alt, lowConf: poor || lowAt[idx].has(c.raw)
+      from: isConv ? { value: c.v, unit: conv.unit } : null, alt: !!c.alt, before: !!c.before,
+      // 接回小數點的值看組成它的每一段數字的信心；補回小數或認錯標籤的也請人確認
+      lowConf: poor || !!c.guess || !!fuzzy || (c.parts || [c.raw]).some(r => lowAt[idx].has(r))
     };
     usedLine.add(idx);
     return true;
@@ -2619,7 +2650,7 @@ function parseLabText(text, conf) {
     L.forEach((h, j) => {
       const c = nums[j];
       if (!h.a.signed && c.v < 0) c.v = -c.v;
-      take(h.a, { ...c, seg: lines[idx + 1] }, line + '  ⟶  ' + lines[idx + 1], idx + 1, h.label);
+      take(h.a, { ...c, seg: lines[idx + 1] }, line + '  ⟶  ' + lines[idx + 1], idx + 1, h.label, h.fuzzy);
     });
   });
 
@@ -2631,7 +2662,7 @@ function parseLabText(text, conf) {
     if (!L.length || idx === 0 || usedLine.has(idx - 1) || header[idx - 1]) return;
     if (!/^[^A-Za-z0-9]{0,3}\(/.test(line) || valueForHit(line, hitsOf[idx], L[0])) return;
     const c = pickNumber(lines[idx - 1], L[0].a.signed);
-    if (c && take(L[0].a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, L[0].label)) usedLine.add(idx);
+    if (c && take(L[0].a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, L[0].label, L[0].fuzzy)) usedLine.add(idx);
   });
 
   // ① 標籤與數值在同一行（一行可以有好幾個項目，例如兩欄式報告）
@@ -2639,7 +2670,7 @@ function parseLabText(text, conf) {
     if (usedLine.has(idx)) return;
     for (const h of labels(idx)) {
       const c = valueForHit(line, hitsOf[idx], h);
-      if (c) take(h.a, c, line, idx, h.label);
+      if (c) take(h.a, c, line, idx, h.label, h.fuzzy);
     }
   });
 
@@ -2650,7 +2681,7 @@ function parseLabText(text, conf) {
       if (found[h.a.key] || valueForHit(line, hitsOf[idx], h)) continue;
       const c = pickNumber(lines[idx - 1], h.a.signed);
       if (!c) continue;
-      take(h.a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, h.label);
+      take(h.a, { ...c, seg: lines[idx - 1] }, lines[idx - 1] + '  ⟵  ' + line, idx - 1, h.label, h.fuzzy);
       break;   // 上一行只有一個數值可借
     }
   });
@@ -2660,7 +2691,7 @@ function parseLabText(text, conf) {
     for (const h of hitsOf[idx]) {
       if (!h.alt || found[h.a.key]) continue;
       const c = valueForHit(line, hitsOf[idx], h);
-      if (c) take(h.a, { ...c, alt: true }, line, idx, h.label);
+      if (c) take(h.a, { ...c, alt: true }, line, idx, h.label, h.fuzzy);
     }
   });
 
@@ -2997,11 +3028,20 @@ function boxBlur(src, W, H, r) {
 // 辨識的各次掃描：前處理方式 × Tesseract 版面模式。不同照片適合的模式差很多
 // （整塊文字模式 PSM 6 對一般報告與螢幕最好；有格線的紙本表格常要靠零散文字模式 PSM 11
 // 再依座標重建各列），所以每張都掃兩次，再用 mergeLabReads 依生理關係與一致性挑選。
+// 第二次不抹螢幕紋路，對紙本最好，但翻拍螢幕時常整個讀不出來；
+// 讀到的項目不到第一次的一半時，再補一次抹掉紋路的零散文字模式（fallback）。
+// weight：進度條上各次掃描所佔的比例
 // 注意：去除框線但不先抹螢幕紋路、再用自動版面（PSM 3）會讓 Tesseract 在翻拍螢幕的照片上算不完
 const LAB_PASSES = [
-  { smooth: true, lines: true, psm: '6', rows: false },
-  { smooth: false, lines: true, psm: '11', rows: true }
+  { smooth: true, lines: true, psm: '6', rows: false, weight: 0.45 },
+  { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
+  { smooth: true, lines: true, psm: '11', rows: true, weight: 0.1, fallback: true }
 ];
+// 是否需要補掃：reads 依掃描順序，逾時的那次是 null
+const labNeedFallback = reads => {
+  const n = i => (reads[i] ? reads[i].length : 0);
+  return n(1) < n(0) / 2 || n(0) + n(1) === 0;
+};
 
 // 單次掃描的時間上限：少數照片會讓 Tesseract 的版面分析陷入極慢的計算，
 // 超過就放棄這一次、換下一種掃描，不讓整個畫面卡住
@@ -3011,14 +3051,16 @@ const LAB_PASS_TIMEOUT = 40000;
 //   text：各次掃描的文字（顯示「原始辨識文字」用），found：合併後的讀值，mean：數字的平均辨識信心
 async function recognizeReport(Tesseract, img, lang, onProgress) {
   let pass = 0, worker = null;
+  const done = () => LAB_PASSES.slice(0, pass).reduce((t, P) => t + P.weight, 0);
   const newWorker = () => Tesseract.createWorker(lang, 1, {
-    logger: m => { if (m.status === 'recognizing text' && onProgress) onProgress((pass + m.progress) / LAB_PASSES.length); }
+    logger: m => { if (m.status === 'recognizing text' && onProgress && LAB_PASSES[pass]) onProgress(Math.min(1, done() + LAB_PASSES[pass].weight * m.progress)); }
   });
   const canvases = {};
   const texts = [], reads = [], means = [];
   try {
     for (; pass < LAB_PASSES.length; pass++) {
       const P = LAB_PASSES[pass];
+      if (P.fallback && !labNeedFallback(reads)) break;
       const ck = P.smooth + '/' + P.lines;
       if (!canvases[ck]) { const c = preprocessImage(img, 2000, P.smooth); canvases[ck] = P.lines ? removeTableLines(c) : c; }
       if (!worker) worker = await newWorker();
@@ -3034,6 +3076,7 @@ async function recognizeReport(Tesseract, img, lang, onProgress) {
         if (!(e && e.message === 'pass timeout')) throw e;
         await worker.terminate();
         worker = null;
+        reads.push(null);
         continue;
       } finally {
         clearTimeout(timer);
@@ -3053,7 +3096,7 @@ async function recognizeReport(Tesseract, img, lang, onProgress) {
   const ms = means.filter(m => m !== null);
   return {
     text: texts.join('\n\n────────\n\n'),
-    found: mergeLabReads(reads),
+    found: mergeLabReads(reads.filter(Boolean)),
     mean: ms.length ? Math.max(...ms) : null
   };
 }
