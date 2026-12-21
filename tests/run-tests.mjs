@@ -209,6 +209,12 @@ console.log('5. 拍照讀值：交叉檢查與 OCR 常見混淆');
   expect('磚塊式「Na K / 142 4」不把 4 接成 142.4', (r => r.na && r.na.value === 142 && r.k && r.k.value === 4)(keyed('Na K\n142 4')));
   const be = keyed('0 ll Jl 全 | BE /1RES\n| BE 01');
   expect('選單亂碼的假 BE 標籤 → 改取標籤後面的「01」= 0.1', be.be && be.be.value === 0.1 && be.be.lowConf);
+  // 小字截圖同時掉兩個小數點（使用者實際讀到的 pH 742、HCO₃⁻ 231、PaO₂ 470）
+  c = chk('pH(ven) 742\nHCO3(ven) 231 mmol/L\nPCO2(ven) 38.0 mmHg\nBE 0.1\nPO2(ven) 470 mmHg\nSO2 77.0 %');
+  expect('pH 742＋HCO₃⁻ 231 → 建議 7.42 與 23.1', c.flags.ph && c.flags.ph.suggest === 7.42 && c.flags.hco3 && c.flags.hco3.suggest === 23.1);
+  expect('同上：BE 0.1 以建議值驗證 → ok', c.flags.be && c.flags.be.issue === 'ok');
+  expect('同上：PaO₂ 470 用建議的 pH 驗證 SO₂ → 建議 47', c.flags.po2 && c.flags.po2.suggest === 47);
+  expect('只有 pH 742 → 建議 7.42', (f => f.ph && f.ph.suggest === 7.42)(chk('pH 742').flags));
   expect('補掃：第二次讀到的不到第一次一半才補', O.needFallback([[1, 2, 3, 4], [1]]) && !O.needFallback([[1, 2, 3, 4], [1, 2]]) && O.needFallback([[1, 2], null]));
   console.log(`  ${T.length - (failed - before)}/${T.length} 項正確`);
 }

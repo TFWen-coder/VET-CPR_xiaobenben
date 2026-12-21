@@ -2707,7 +2707,7 @@ const hhHco3 = (ph, pco2) => 0.0307 * pco2 * Math.pow(10, ph - 6.1);
 const vsBE = (ph, hco3) => 0.9287 * (hco3 - 24.4 + 14.83 * (ph - 7.4));
 // 氧飽和度（Severinghaus 1979，含 pH 的 Bohr 校正）：分析儀計算 cSO₂ 用的就是這條人醫曲線
 const sevSat = (po2, ph) => {
-  const p = po2 * Math.pow(10, 0.48 * ((isFinite(ph) && ph ? ph : 7.4) - 7.4));
+  const p = po2 * Math.pow(10, 0.48 * ((isFinite(ph) && ph >= 6.5 && ph <= 8 ? ph : 7.4) - 7.4));
   return 100 / (1 + 23400 / (p * p * p + 150 * p));
 };
 const LAB_DECIMAL_KEYS = { k: 1, lac: 1, alb: 1, phos: 1 };   // 這些項目一定印到小數點後一位以上
@@ -2730,17 +2730,32 @@ function crossCheckLab(rows) {
     } else {
       // 找出只差一個小數點就能吻合的那一項
       const tries = [['hco3', [10, 0.1]], ['pco2', [10, 0.1]], ['ph', [1000, 100, 10]]];
+      const fit = v => inR('ph', v.ph) && inR('pco2', v.pco2) && inR('hco3', v.hco3) && hhOk(v.ph, v.pco2, v.hco3);
       let fixed = null;
       for (const [k, fs] of tries) {
         for (const f of fs) {
           const v = { ph, pco2, hco3 };
           v[k] = Math.round(v[k] / f * 1000) / 1000;
-          if (inR(k, v[k]) && inR('ph', v.ph) && inR('pco2', v.pco2) && inR('hco3', v.hco3) && hhOk(v.ph, v.pco2, v.hco3)) { fixed = { k, v: v[k] }; break; }
+          if (fit(v)) { fixed = { [k]: v[k] }; break; }
         }
         if (fixed) break;
       }
+      // 小字的截圖常同時掉兩個小數點（pH 742、HCO₃⁻ 231）：
+      // 兩項各差一個小數點才吻合、而且只有一種組合時才提出
+      if (!fixed) {
+        const sols = [];
+        for (let a = 0; a < tries.length; a++) for (let b = a + 1; b < tries.length; b++) {
+          for (const fa of tries[a][1]) for (const fb of tries[b][1]) {
+            const v = { ph, pco2, hco3 };
+            v[tries[a][0]] = Math.round(v[tries[a][0]] / fa * 1000) / 1000;
+            v[tries[b][0]] = Math.round(v[tries[b][0]] / fb * 1000) / 1000;
+            if (fit(v)) sols.push({ [tries[a][0]]: v[tries[a][0]], [tries[b][0]]: v[tries[b][0]] });
+          }
+        }
+        if (sols.length === 1) fixed = sols[0];
+      }
       if (fixed) {
-        flags[fixed.k] = { issue: 'decimal', suggest: fixed.v };
+        for (const k in fixed) flags[k] = { issue: 'decimal', suggest: fixed[k] };
         gasOk = true;
       } else {
         flags.ph = flags.pco2 = flags.hco3 = { issue: 'hh' };
@@ -2753,6 +2768,11 @@ function crossCheckLab(rows) {
     derived.push({ key: 'pco2', value: Math.round(hco3 / (0.0307 * Math.pow(10, ph - 6.1)) * 10) / 10, via: 'ph_hco3' });
   } else if (pco2 !== null && hco3 !== null && ph === null && inR('pco2', pco2) && inR('hco3', hco3)) {
     derived.push({ key: 'ph', value: Math.round((6.1 + Math.log10(hco3 / (0.0307 * pco2))) * 100) / 100, via: 'pco2_hco3' });
+  }
+  // pH 沒有小數點（742）時只有一種讀法落在合理範圍內，不靠其他項目也能提出建議值
+  if (ph !== null && !inR('ph', ph) && !(flags.ph && flags.ph.suggest !== undefined)) {
+    const s = [10, 100, 1000].map(f => Math.round(ph / f * 1000) / 1000).filter(v => inR('ph', v));
+    if (s.length === 1) flags.ph = { issue: 'decimal', suggest: s[0] };
   }
   // BE：只在 pH 與 HCO₃⁻ 可信時檢查；印整數的機型（i-STAT）與 BE(b) 會差 1–2
   if (be !== null && gasOk) {
@@ -3028,15 +3048,48 @@ function boxBlur(src, W, H, r) {
 // 辨識的各次掃描：前處理方式 × Tesseract 版面模式。不同照片適合的模式差很多
 // （整塊文字模式 PSM 6 對一般報告與螢幕最好；有格線的紙本表格常要靠零散文字模式 PSM 11
 // 再依座標重建各列），所以每張都掃兩次，再用 mergeLabReads 依生理關係與一致性挑選。
-// 第二次不抹螢幕紋路，對紙本最好，但翻拍螢幕時常整個讀不出來；
-// 讀到的項目不到第一次的一半時，再補一次抹掉紋路的零散文字模式（fallback）。
+// 照片：第一次先抹掉翻拍螢幕的紋路；第二次不抹，對紙本最好，但翻拍螢幕時常整個讀不出來，
+//   讀到的項目不到第一次的一半時，再補一次抹掉紋路的零散文字模式（fallback）。
+// 截圖：沒有螢幕紋路，抹紋路反而會把小字的小數點抹掉（7.42 → 742），
+//   兩次都不抹；同樣讀得太少時才補一次抹過的（萬一是被誤判成截圖的照片）。
 // weight：進度條上各次掃描所佔的比例
 // 注意：去除框線但不先抹螢幕紋路、再用自動版面（PSM 3）會讓 Tesseract 在翻拍螢幕的照片上算不完
-const LAB_PASSES = [
-  { smooth: true, lines: true, psm: '6', rows: false, weight: 0.45 },
-  { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
-  { smooth: true, lines: true, psm: '11', rows: true, weight: 0.1, fallback: true }
-];
+const LAB_PASSES = {
+  photo: [
+    { smooth: true, lines: true, psm: '6', rows: false, weight: 0.45 },
+    { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
+    { smooth: true, lines: true, psm: '11', rows: true, weight: 0.1, fallback: true }
+  ],
+  screenshot: [
+    { smooth: false, lines: true, psm: '6', rows: false, weight: 0.45 },
+    { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
+    { smooth: true, lines: true, psm: '6', rows: false, weight: 0.1, fallback: true }
+  ]
+};
+
+// 截圖（電腦或手機直接存下的畫面）的背景是一整片完全相同的顏色；
+// 相機拍的照片有雜訊，同一個顏色的像素頂多佔百分之幾（實拍 0.5–3%，截圖 60–90%）
+const LAB_SCREENSHOT_FLAT = 0.3;
+function labIsScreenshot(img) {
+  const W = Math.max(1, Math.min(800, img.naturalWidth));
+  const H = Math.max(1, Math.round(img.naturalHeight * W / img.naturalWidth));
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;   // 最近鄰取樣：不混色，像素值與原圖相同
+  ctx.drawImage(img, 0, 0, W, H);
+  const px = ctx.getImageData(0, 0, W, H).data;
+  const count = new Map();
+  let best = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    const k = (px[i] << 16) | (px[i + 1] << 8) | px[i + 2];
+    const n = (count.get(k) || 0) + 1;
+    count.set(k, n);
+    if (n > best) best = n;
+  }
+  return best / (W * H) > LAB_SCREENSHOT_FLAT;
+}
 // 是否需要補掃：reads 依掃描順序，逾時的那次是 null
 const labNeedFallback = reads => {
   const n = i => (reads[i] ? reads[i].length : 0);
@@ -3050,16 +3103,17 @@ const LAB_PASS_TIMEOUT = 40000;
 // 整個辨識流程 → { text, found, mean }
 //   text：各次掃描的文字（顯示「原始辨識文字」用），found：合併後的讀值，mean：數字的平均辨識信心
 async function recognizeReport(Tesseract, img, lang, onProgress) {
+  const PASSES = LAB_PASSES[labIsScreenshot(img) ? 'screenshot' : 'photo'];
   let pass = 0, worker = null;
-  const done = () => LAB_PASSES.slice(0, pass).reduce((t, P) => t + P.weight, 0);
+  const done = () => PASSES.slice(0, pass).reduce((t, P) => t + P.weight, 0);
   const newWorker = () => Tesseract.createWorker(lang, 1, {
-    logger: m => { if (m.status === 'recognizing text' && onProgress && LAB_PASSES[pass]) onProgress(Math.min(1, done() + LAB_PASSES[pass].weight * m.progress)); }
+    logger: m => { if (m.status === 'recognizing text' && onProgress && PASSES[pass]) onProgress(Math.min(1, done() + PASSES[pass].weight * m.progress)); }
   });
   const canvases = {};
   const texts = [], reads = [], means = [];
   try {
-    for (; pass < LAB_PASSES.length; pass++) {
-      const P = LAB_PASSES[pass];
+    for (; pass < PASSES.length; pass++) {
+      const P = PASSES[pass];
       if (P.fallback && !labNeedFallback(reads)) break;
       const ck = P.smooth + '/' + P.lines;
       if (!canvases[ck]) { const c = preprocessImage(img, 2000, P.smooth); canvases[ck] = P.lines ? removeTableLines(c) : c; }
