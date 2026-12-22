@@ -343,7 +343,7 @@ const UI = {
   tabFluid: { zh: '輸液 / 電解質 / 電擊', en: 'Fluids / Lytes / Defib', ja: '輸液 / 電解質 / 除細動' },
   tabLytes: { zh: '電解質 / 輸血', en: 'Lytes / Transfusion', ja: '電解質 / 輸血' },
   tabAcid: { zh: '酸鹼', en: 'Acid-Base', ja: '酸塩基' },
-  acidIntro: { zh: '輸入血氣與電解質後，會判定原發性異常、檢查代償是否適當、分辨高 AG 與高氯型，並算出兩種公式的碳酸氫鈉劑量。多重因素同時作用時會提示改用 Stewart／半定量分析。上方可直接拍報告單自動帶入。', en: 'Enter the blood gas and electrolytes to identify the primary disorder, check whether compensation is appropriate, separate high-AG from hyperchloraemic acidosis, and calculate the bicarbonate dose by two formulas. When several factors act at once it flags the need for a Stewart / semi-quantitative approach. You can photograph the report above to fill everything in.', ja: '血液ガスと電解質を入力すると、原発性異常の判定、代償の適否の確認、高 AG 型と高クロール型の判別、2 つの式による炭酸水素ナトリウム用量の算出を行います。複数の要因が同時に作用する場合は Stewart／半定量的アプローチへの切替を提示します。上部で報告書を撮影して自動入力もできます。' },
+  acidIntro: { zh: '輸入血氣與電解質後，會判定原發性異常、檢查代償是否適當、分辨高 AG 與高氯型，並算出兩種公式的 NaHCO₃ 劑量。多重因素同時作用時會提示改用 Stewart／半定量分析。上方可直接拍報告單自動帶入。', en: 'Enter the blood gas and electrolytes to identify the primary disorder, check whether compensation is appropriate, separate high-AG from hyperchloraemic acidosis, and calculate the bicarbonate dose by two formulas. When several factors act at once it flags the need for a Stewart / semi-quantitative approach. You can photograph the report above to fill everything in.', ja: '血液ガスと電解質を入力すると、原発性異常の判定、代償の適否の確認、高 AG 型と高クロール型の判別、2 つの式による炭酸水素ナトリウム用量の算出を行います。複数の要因が同時に作用する場合は Stewart／半定量的アプローチへの切替を提示します。上部で報告書を撮影して自動入力もできます。' },
   szConc: { zh: '劑型濃度', en: 'Concentration', ja: '製剤濃度' },
   perHead: { zh: '隻', en: 'animal', ja: '頭' },
   capped: { zh: '（已達單次上限）', en: '(capped at max dose)', ja: '（1 回上限に到達）' },
@@ -353,7 +353,7 @@ const UI = {
   szDefinition: { zh: '⚠ 癲癇重積狀態的定義：單次發作持續 > 5 分鐘，或連續發作之間沒有恢復意識。達到就要立刻用藥，不要再等。群發性發作＝24 小時內 ≥ 2 次但中間有恢復。', en: '⚠ Status epilepticus is defined as a single seizure lasting over 5 minutes, or repeated seizures without regaining consciousness in between. Treat immediately once this is met — do not wait. Cluster seizures are two or more in 24 hours with recovery between them.', ja: '⚠ てんかん重積状態の定義：単発の発作が 5 分以上持続、または意識が戻らないまま発作が反復する状態。該当したら直ちに投薬し、待たない。群発発作は 24 時間に 2 回以上で間に回復があるもの。' },
   szFlowTitle: { zh: '癲癇處置流程', en: 'Seizure management pathway', ja: 'てんかん発作の対応フロー' },
   szDrugsTitle: { zh: '癲癇相關藥物', en: 'Seizure drugs', ja: 'てんかん関連薬' },
-  szDrugsNote: { zh: '劑量為犬貓的一般參考範圍。點開每張卡片下方的「注意事項」可看到禁忌症、物種差異與監測要點 — 特別注意溴化鉀對貓、口服 diazepam 對貓的致命風險。', en: 'Doses are general reference ranges for dogs and cats. Open "Cautions" on each card for contraindications, species differences and monitoring — note in particular the fatal risks of potassium bromide and oral diazepam in cats.', ja: '用量は犬猫の一般的な参考範囲です。各カード下部の「注意事項」に禁忌・種差・モニタリングを記載 — 特に猫における臭化カリウムと経口ジアゼパムの致死的リスクに注意。' },
+  szDrugsNote: { zh: '劑量為犬貓的一般參考範圍。點開每張卡片下方的「注意事項」可看到禁忌症、物種差異與監測要點 — 特別注意 KBr 對貓、口服 diazepam 對貓的致命風險。', en: 'Doses are general reference ranges for dogs and cats. Open "Cautions" on each card for contraindications, species differences and monitoring — note in particular the fatal risks of potassium bromide and oral diazepam in cats.', ja: '用量は犬猫の一般的な参考範囲です。各カード下部の「注意事項」に禁忌・種差・モニタリングを記載 — 特に猫における臭化カリウムと経口ジアゼパムの致死的リスクに注意。' },
   tabEcg: { zh: '心電圖 / 抗心律不整', en: 'ECG / Antiarrhythmics', ja: '心電図 / 抗不整脈' },
   ecgIntro: { zh: '依序回答問題，系統會沿著判讀流程走到最可能的心律不整診斷，並列出處置重點與相關藥物。判讀順序參考 VETgirl 心電圖辨識圖（Lead II）與標準心臟學教科書。', en: 'Answer each question and the tool walks the interpretation pathway to the most likely arrhythmia, with management priorities and the relevant drugs. The question sequence follows the VETgirl ECG identification chart (lead II) and standard cardiology texts.', ja: '質問に順に答えると、判読フローをたどって最も可能性の高い不整脈にたどり着き、対応の要点と関連薬を表示します。判読順序は VETgirl の心電図識別チャート（II 誘導）と標準的な循環器教科書に基づきます。' },
   ecgFlowTitle: { zh: '心電圖判讀流程', en: 'ECG interpretation pathway', ja: '心電図判読フロー' },
@@ -431,7 +431,7 @@ const UI = {
   ocrBusy: { zh: '辨識中', en: 'Reading', ja: '認識中' },
   ocrNone: { zh: '這張圖沒有辨識到可用的檢驗項目。試著拍近一點、對正、避免反光與陰影，或改用光線充足的環境重拍。', en: 'No usable values were found in this image. Try moving closer, keeping the page square to the camera, avoiding glare and shadow, or retaking it in better light.', ja: 'この画像から利用できる検査項目を認識できませんでした。近づける、正対させる、反射や影を避ける、明るい場所で撮り直すなどをお試しください。' },
   ocrFail: { zh: '辨識失敗', en: 'Recognition failed', ja: '認識に失敗しました' },
-  ocrVerify: { zh: '這是 OCR 辨識結果，不是檢驗報告本身。務必逐項與報告單核對後再套用；數值可直接在下方欄位修改 — 小數點位置尤其容易讀錯（7.21 讀成 721），而這些數值會直接影響碳酸氫鈉與補鈉補鉀的劑量。', en: 'These are OCR results, not the report itself. Check every line against the printout before applying — you can correct any value directly in the field below — the decimal point is especially easy to misread (7.21 as 721), and these values feed directly into the bicarbonate, sodium and potassium dose calculations.', ja: 'これは OCR の認識結果であり報告書そのものではありません。適用前に必ず 1 項目ずつ原本と照合してください。数値は下の欄で直接修正できます — 特に小数点の位置は誤読しやすく（7.21 を 721 と読むなど）、これらの値は炭酸水素ナトリウムやナトリウム・カリウム補正の用量に直結します。' },
+  ocrVerify: { zh: '這是 OCR 辨識結果，不是檢驗報告本身。務必逐項與報告單核對後再套用；數值可直接在下方欄位修改 — 小數點位置尤其容易讀錯（7.21 讀成 721），而這些數值會直接影響 NaHCO₃ 與補鈉補鉀的劑量。', en: 'These are OCR results, not the report itself. Check every line against the printout before applying — you can correct any value directly in the field below — the decimal point is especially easy to misread (7.21 as 721), and these values feed directly into the bicarbonate, sodium and potassium dose calculations.', ja: 'これは OCR の認識結果であり報告書そのものではありません。適用前に必ず 1 項目ずつ原本と照合してください。数値は下の欄で直接修正できます — 特に小数点の位置は誤読しやすく（7.21 を 721 と読むなど）、これらの値は炭酸水素ナトリウムやナトリウム・カリウム補正の用量に直結します。' },
   ocrOutOfRange: { zh: '超出 {a}–{b}', en: 'outside {a}–{b}', ja: '{a}–{b} の範囲外' },
   ocrApply: { zh: '套用勾選的 {n} 項', en: 'Apply {n} selected', ja: '選択した {n} 項目を適用' },
   ocrRaw: { zh: '原始辨識文字', en: 'Raw OCR text', ja: '認識テキスト' },
@@ -607,7 +607,7 @@ const EMERGENCY_DRUGS = [{
   conc: '20 mg/mL',
   color: 'amber',
   monitor: {
-    zh: ['ECG：QRS 寬度、心律是否轉復', '貓與兔：震顫、癲癇、心搏過緩等毒性徵象 — 出現立即停藥', '犬：嘔吐、低血壓；bolus 累積勿超過 8 mg/kg', '肝功能不佳或低心輸出量者代謝變慢，需減量', '含腎上腺素的劑型不可靜脈給予'],
+    zh: ['ECG：QRS 寬度、心律是否轉復', '貓與兔：震顫、癲癇、心搏過緩等毒性徵象 — 出現立即停藥', '犬：嘔吐、低血壓；bolus 累積勿超過 8 mg/kg', '肝功能不佳或低心輸出量者代謝變慢，需減量', '含 epinephrine 的劑型不可靜脈給予'],
     en: ['ECG: QRS width and whether the rhythm converts', 'Cats and rabbits: tremor, seizures, bradycardia — stop immediately if seen', 'Dogs: vomiting, hypotension; keep cumulative boluses under 8 mg/kg', 'Reduce the dose with hepatic dysfunction or low cardiac output', 'Never give epinephrine-containing preparations intravenously'],
     ja: ['ECG：QRS 幅と調律の回復', '猫・ウサギ：振戦、痙攣、徐脈などの中毒徴候 — 出現時は直ちに中止', '犬：嘔吐、低血圧；ボーラス累積 8 mg/kg を超えない', '肝機能低下や低心拍出では代謝が遅く減量が必要', 'アドレナリン含有製剤は静脈内投与しない']
   },
@@ -721,7 +721,7 @@ const EMERGENCY_DRUGS = [{
   conc: '500 mg/mL',
   color: 'cyan',
   monitor: {
-    zh: ['必須稀釋至 ≤ 25%（高滲透壓造成靜脈炎與溶血）', '給藥後 15–30 分鐘回測血糖，之後每 1–2 小時追蹤', '血鉀（葡萄糖會將鉀帶入細胞內而下降）', '找出低血糖原因：胰島素瘤、敗血症、幼齡、肝衰竭、Addison', '多數需接續 2.5–5% dextrose CRI，單次推注效果短暫'],
+    zh: ['必須稀釋至 ≤ 25%（高滲透壓造成靜脈炎與溶血）', '給藥後 15–30 分鐘回測血糖，之後每 1–2 小時追蹤', '血鉀（dextrose 會將鉀帶入細胞內而下降）', '找出低血糖原因：胰島素瘤、敗血症、幼齡、肝衰竭、Addison', '多數需接續 2.5–5% dextrose CRI，單次推注效果短暫'],
     en: ['Must be diluted to ≤ 25% (hyperosmolarity causes phlebitis and haemolysis)', 'Recheck glucose 15–30 min after dosing, then every 1–2 hours', 'Potassium (glucose drives potassium intracellularly)', 'Find the cause: insulinoma, sepsis, juvenile, liver failure, Addison’s', 'Most patients need a 2.5–5% dextrose CRI afterwards — a bolus is short-lived'],
     ja: ['≤ 25% に希釈必須（高浸透圧により静脈炎・溶血）', '投与 15–30 分後に血糖再検、以後 1–2 時間ごと', 'カリウム（ブドウ糖がカリウムを細胞内へ移動させ低下）', '原因検索：インスリノーマ、敗血症、幼若、肝不全、アジソン病', '多くは 2.5–5% ブドウ糖の CRI が必要。単回投与の効果は一過性']
   },
@@ -1128,7 +1128,7 @@ const NA_FLUIDS = [{
   k: 5
 }, {
   value: 'lrs',
-  label: { zh: 'LRS 乳酸林格（130）', en: 'LRS lactated Ringer’s (130)', ja: 'LRS 乳酸リンゲル（130）' },
+  label: { zh: 'LRS（130）', en: 'LRS lactated Ringer’s (130)', ja: 'LRS 乳酸リンゲル（130）' },
   na: 130,
   k: 4
 }, {
@@ -1248,7 +1248,7 @@ const CPCR_FLOW = [{
   }, {
     rhythm: 'VF / pulseless VT',
     actions: {
-      zh: ['立即電擊：biphasic 2–4 J/kg．monophasic 4–6 J/kg', '電擊後立即恢復 CPR，2 分鐘後再評估', '反覆 VF：考慮 Amiodarone 5 mg/kg 或 Lidocaine（犬 2 mg/kg）', '腎上腺素仍可給予，不影響電擊'],
+      zh: ['立即電擊：biphasic 2–4 J/kg．monophasic 4–6 J/kg', '電擊後立即恢復 CPR，2 分鐘後再評估', '反覆 VF：考慮 Amiodarone 5 mg/kg 或 Lidocaine（犬 2 mg/kg）', 'Epinephrine 仍可給予，不影響電擊'],
       en: ['Defibrillate immediately: biphasic 2–4 J/kg, monophasic 4–6 J/kg', 'Resume CPR immediately after the shock, reassess in 2 min', 'Recurrent VF: consider amiodarone 5 mg/kg or lidocaine (dog 2 mg/kg)', 'Epinephrine may still be given — it does not interfere with defibrillation'],
       ja: ['直ちに除細動：二相性 2–4 J/kg、単相性 4–6 J/kg', '通電後は直ちに CPR を再開し、2 分後に再評価', '再発する VF：アミオダロン 5 mg/kg またはリドカイン（犬 2 mg/kg）を検討', 'アドレナリンは併用可で除細動に影響しない']
     }
@@ -1308,7 +1308,7 @@ const CHECKLIST_SECTIONS = [{
   title: { zh: 'CPR 準備（隨時待命）', en: 'CPR readiness (standing by)', ja: 'CPR の準備（常時待機）' },
   color: 'red',
   items: {
-    zh: ['Crash cart 位置確認', '插管器材、ambu bag、氧氣', '電擊器電源開啟、能量設定（已計算）', '腎上腺素抽好放手邊（已計算劑量）', '記錄員、按壓員、給藥員分工', 'Timer / stopwatch 就位'],
+    zh: ['Crash cart 位置確認', '插管器材、ambu bag、氧氣', '電擊器電源開啟、能量設定（已計算）', 'Epinephrine 抽好放手邊（已計算劑量）', '記錄員、按壓員、給藥員分工', 'Timer / stopwatch 就位'],
     en: ['Crash cart location confirmed', 'Intubation kit, ambu bag, oxygen', 'Defibrillator powered on, energy set (calculated above)', 'Epinephrine drawn up and within reach (dose calculated)', 'Roles assigned: recorder, compressor, drug administrator', 'Timer / stopwatch ready'],
     ja: ['救急カートの位置を確認', '挿管器具、アンビューバッグ、酸素', '除細動器の電源投入とエネルギー設定（算出済み）', 'アドレナリンを吸引して手元に（用量算出済み）', '役割分担：記録係、圧迫係、投薬係', 'タイマー／ストップウォッチを準備']
   }
@@ -1590,7 +1590,7 @@ const ANTIARRHYTHMICS = [{
     ja: ['犬ボーラス：2 mg/kg IV 緩徐、5 分ごとに反復可、累積上限 8 mg/kg', '犬 CRI：25–80 μg/kg/min', '猫ボーラス：0.25–0.5 mg/kg IV きわめて緩徐', '猫 CRI：10–20 μg/kg/min（必要でなければ避ける）']
   },
   detail: {
-    zh: ['只作用在心室，對室上性心律不整無效 — 用錯地方等於沒治療', '毒性徵象依序出現：嗜睡 → 肌肉顫動 → 眼球震顫 → 癲癇 → 心血管抑制。出現即停藥', '貓對神經與心血管毒性極度敏感，劑量約為犬的 1/5', '低血鉀與低血鎂會使 lidocaine 失效 — 給藥同時務必矯正電解質', '肝功能不良、低心輸出量、併用 cimetidine 或 propranolol 時清除率下降，需減量', '含腎上腺素的局麻劑型絕對不可靜脈注射', '在心室逸搏節律中禁用 — 抑制逸搏會造成心搏停止'],
+    zh: ['只作用在心室，對室上性心律不整無效 — 用錯地方等於沒治療', '毒性徵象依序出現：嗜睡 → 肌肉顫動 → 眼球震顫 → 癲癇 → 心血管抑制。出現即停藥', '貓對神經與心血管毒性極度敏感，劑量約為犬的 1/5', '低血鉀與低血鎂會使 lidocaine 失效 — 給藥同時務必矯正電解質', '肝功能不良、低心輸出量、併用 cimetidine 或 propranolol 時清除率下降，需減量', '含 epinephrine 的局麻劑型絕對不可靜脈注射', '在心室逸搏節律中禁用 — 抑制逸搏會造成心搏停止'],
     en: ['Acts only on the ventricle and is ineffective for supraventricular arrhythmias — using it in the wrong place is no treatment at all', 'Toxicity appears in order: sedation → muscle tremor → nystagmus → seizures → cardiovascular depression. Stop at the first sign', 'Cats are extremely sensitive to neurological and cardiovascular toxicity — roughly one fifth of the canine dose', 'Hypokalaemia and hypomagnesaemia make lidocaine ineffective — correct electrolytes at the same time', 'Clearance falls with hepatic dysfunction, low cardiac output, or concurrent cimetidine or propranolol — reduce the dose', 'Never give epinephrine-containing local anaesthetic preparations intravenously', 'Contraindicated in ventricular escape rhythms — suppressing the escape causes asystole'],
     ja: ['心室にのみ作用し上室性不整脈には無効 — 適応を誤れば治療にならない', '中毒徴候は順に出現：鎮静 → 筋振戦 → 眼振 → 痙攣 → 心血管抑制。出現時点で中止', '猫は神経・心血管毒性に極めて感受性が高く、用量は犬の約 1/5', '低カリウム・低マグネシウム血症下では無効 — 投与と同時に電解質を是正', '肝機能低下、低心拍出、シメチジンやプロプラノロール併用でクリアランス低下 — 減量が必要', 'アドレナリン含有の局所麻酔製剤は静脈内投与厳禁', '心室補充調律では禁忌 — 補充調律を抑制すると心静止を招く']
   }
@@ -1912,7 +1912,7 @@ const SZ_DX = {
     urgency: 'critical',
     desc: { zh: '抗癲癇藥只是在壓症狀。若原因是低血糖、低血鈣或中毒，不矯正原因抽搐就會反覆或根本壓不住。', en: 'Anticonvulsants only suppress the symptom. If the cause is hypoglycaemia, hypocalcaemia or a toxin, seizures will recur or remain uncontrollable until the cause is corrected.', ja: '抗てんかん薬は症状を抑えるだけ。原因が低血糖・低カルシウム血症・中毒であれば、是正しない限り発作は再発または制御不能のまま。' },
     action: {
-      zh: ['低血糖：50% dextrose 0.5–1 mL/kg 稀釋 1:4 後 IV，接續 2.5–5% CRI；找胰島素瘤、敗血症、幼齡、肝衰竭', '低血鈣（產後子癇）：10% calcium gluconate 50–150 mg/kg IV over 10–20 分鐘，全程 ECG', '低血鈉矯正過快：見「輸液 / 電解質 / 電擊」分頁的補鈉速率', '肝性腦病：乳果糖、抗生素、低蛋白飲食，避免 phenobarbital', '貓接觸除蟲菊精（permethrin）：methocarbamol＋脂肪乳劑，這在台灣非常常見', '有機磷：atropine 加 pralidoxime；蝸牛藥（metaldehyde）：methocarbamol 加洗胃', '貓長期厭食或餵食生魚：補充 thiamine'],
+      zh: ['低血糖：50% dextrose 0.5–1 mL/kg 稀釋 1:4 後 IV，接續 2.5–5% CRI；找胰島素瘤、敗血症、幼齡、肝衰竭', '低血鈣（產後子癇）：10% calcium gluconate 50–150 mg/kg IV over 10–20 分鐘，全程 ECG', '低血鈉矯正過快：見「輸液 / 電解質 / 電擊」分頁的補鈉速率', '肝性腦病：lactulose、抗生素、低蛋白飲食，避免 phenobarbital', '貓接觸除蟲菊精（permethrin）：methocarbamol＋ILE，這在台灣非常常見', '有機磷：atropine 加 pralidoxime；蝸牛藥（metaldehyde）：methocarbamol 加洗胃', '貓長期厭食或餵食生魚：補充 thiamine'],
       en: ['Hypoglycaemia: 50% dextrose 0.5–1 mL/kg diluted 1:4 IV, then a 2.5–5% CRI; look for insulinoma, sepsis, juvenile hypoglycaemia, liver failure', 'Hypocalcaemia (eclampsia): 10% calcium gluconate 50–150 mg/kg IV over 10–20 min with continuous ECG', 'Overly rapid sodium correction: see the sodium rate calculator on the Fluids / Lytes / Defib tab', 'Hepatic encephalopathy: lactulose, antibiotics, protein-restricted diet; avoid phenobarbital', 'Permethrin exposure in cats: methocarbamol plus intravenous lipid emulsion — a very common presentation', 'Organophosphate: atropine plus pralidoxime. Metaldehyde (snail bait): methocarbamol plus decontamination', 'Cats with prolonged anorexia or fed raw fish: supplement thiamine'],
       ja: ['低血糖：50% ブドウ糖 0.5–1 mL/kg を 1:4 に希釈して IV、続いて 2.5–5% の CRI。インスリノーマ、敗血症、幼若低血糖、肝不全を検索', '低カルシウム血症（子癇）：10% グルコン酸カルシウム 50–150 mg/kg を 10–20 分かけて IV、ECG 監視下で', 'ナトリウムの急速補正：「輸液 / 電解質 / 除細動」タブの補正速度計算を参照', '肝性脳症：ラクツロース、抗菌薬、蛋白制限食。フェノバルビタールは避ける', '猫のペルメトリン曝露：メトカルバモールと脂肪乳剤 — 非常に多い症例', '有機リン：アトロピンとプラリドキシム。メタアルデヒド（ナメクジ駆除剤）：メトカルバモールと除染', '長期食欲不振や生魚給餌の猫：チアミンを補充']
     },
@@ -2003,7 +2003,7 @@ const SEIZURE_DRUGS = [{
     ja: ['犬猫 IV：0.5 mg/kg、2 分ごとに最大 3 回まで反復可', '経直腸：1–2 mg/kg（初回通過効果のため高用量）', '発現 1–3 分、作用時間は 20–30 分のみ']
   },
   detail: {
-    zh: ['作用短暫 — 單靠它一定會再發作，必須接長效藥', '貓禁止口服長期使用：會造成致命性急性肝壞死', '會被 PVC 輸液管吸附，也會沉澱在生理食鹽水中 — 用注射器直接推，不要掛點滴', '不可與其他藥物混在同一注射器', '重複給藥會蓄積並造成長時間鎮靜，干擾後續神經學評估', '呼吸抑制與低血壓風險，尤其與其他鎮靜劑併用時', '不建議鼻內給藥 — 刺激性強、吸收差，該途徑請用 midazolam'],
+    zh: ['作用短暫 — 單靠它一定會再發作，必須接長效藥', '貓禁止口服長期使用：會造成致命性急性肝壞死', '會被 PVC 輸液管吸附，也會沉澱在 0.9% NaCl 中 — 用注射器直接推，不要掛點滴', '不可與其他藥物混在同一注射器', '重複給藥會蓄積並造成長時間鎮靜，干擾後續神經學評估', '呼吸抑制與低血壓風險，尤其與其他鎮靜劑併用時', '不建議鼻內給藥 — 刺激性強、吸收差，該途徑請用 midazolam'],
     en: ['Very short acting — used alone it guarantees recurrence, so a long-acting drug must follow', 'Never use orally long term in cats: it causes fatal acute hepatic necrosis', 'Adsorbs to PVC giving sets and precipitates in saline — push it directly from the syringe, do not run it in a drip', 'Do not mix in a syringe with other drugs', 'Repeated doses accumulate and cause prolonged sedation, confounding later neurological assessment', 'Risk of respiratory depression and hypotension, especially with other sedatives', 'Not recommended intranasally — irritant and poorly absorbed; use midazolam for that route'],
     ja: ['作用が短く単独では必ず再発する — 長時間作用型の薬を続ける必要がある', '猫では長期経口投与禁忌：致死的な急性肝壊死を起こす', 'PVC 輸液セットに吸着し生理食塩水中で沈殿する — シリンジから直接投与し、点滴には混ぜない', '他剤と同一シリンジで混合しない', '反復投与で蓄積し鎮静が遷延、以後の神経学的評価を妨げる', '呼吸抑制と低血圧のリスク、特に他の鎮静薬併用時', '経鼻投与は非推奨 — 刺激性が強く吸収不良。その経路にはミダゾラムを用いる']
   }
@@ -2143,7 +2143,7 @@ const SEIZURE_DRUGS = [{
     ja: ['0.5–1 mL/kg（250–500 mg/kg）を 1:4 に希釈して緩徐に IV', '続いて 2.5–5% ブドウ糖の CRI で維持']
   },
   detail: {
-    zh: ['每一隻抽搐的動物都要立刻驗血糖 — 這是最快、最便宜、最不該漏掉的檢查', '必須稀釋至 ≤ 25%，高滲透壓會造成靜脈炎與溶血', '胰島素瘤患者給高濃度葡萄糖可能反彈性刺激胰島素分泌而更低血糖 — 用最低有效量並接 CRI', '給藥後 15–30 分鐘回測血糖，之後每 1–2 小時追蹤', '單次推注效果短暫，幾乎都需要接 CRI'],
+    zh: ['每一隻抽搐的動物都要立刻驗血糖 — 這是最快、最便宜、最不該漏掉的檢查', '必須稀釋至 ≤ 25%，高滲透壓會造成靜脈炎與溶血', '胰島素瘤患者給高濃度 dextrose 可能反彈性刺激胰島素分泌而更低血糖 — 用最低有效量並接 CRI', '給藥後 15–30 分鐘回測血糖，之後每 1–2 小時追蹤', '單次推注效果短暫，幾乎都需要接 CRI'],
     en: ['Check glucose in every seizing patient — the fastest, cheapest and least excusable test to miss', 'Must be diluted to 25% or less; hyperosmolarity causes phlebitis and haemolysis', 'In insulinoma a concentrated bolus can trigger rebound insulin release and deeper hypoglycaemia — use the smallest effective dose and follow with a CRI', 'Recheck glucose 15–30 min after dosing, then every 1–2 hours', 'A single bolus is short-lived — a CRI is almost always needed'],
     ja: ['発作のあるすべての症例で血糖を測定 — 最も速く安価で、見落としが許されない検査', '25% 以下に希釈必須。高浸透圧により静脈炎と溶血を起こす', 'インスリノーマでは高濃度の急速投与がインスリン分泌のリバウンドを招きより低血糖になる — 最小有効量とし CRI を続ける', '投与 15–30 分後に血糖を再検し、以後 1–2 時間ごとに追跡', '単回投与の効果は一過性で、ほぼ常に CRI が必要']
   }
@@ -2152,7 +2152,7 @@ const SEIZURE_DRUGS = [{
   cn: { en: 'Calcium gluconate', ja: 'グルコン酸カルシウム' },
   indication: { zh: '低血鈣引起的發作與抽搐（產後子癇最常見）', en: 'Seizures and tetany from hypocalcaemia (most often eclampsia)', ja: '低カルシウム血症による発作・テタニー（多くは子癇）' },
   doses: {
-    zh: ['50–150 mg/kg IV over 10–20 分鐘，全程 ECG 監測', '症狀緩解即停止推注，不必補到正常值', '後續：稀釋於輸液中 CRI，或口服鈣加維生素 D'],
+    zh: ['50–150 mg/kg IV over 10–20 分鐘，全程 ECG 監測', '症狀緩解即停止推注，不必補到正常值', '後續：稀釋於輸液中 CRI，或口服鈣加 vitamin D'],
     en: ['50–150 mg/kg IV over 10–20 min with continuous ECG', 'Stop the infusion once signs resolve — full normalisation is not required', 'Follow with a diluted CRI, or oral calcium plus vitamin D'],
     ja: ['50–150 mg/kg を 10–20 分かけて IV、ECG 持続監視下で', '症状が改善した時点で投与を止める — 正常値まで戻す必要はない', 'その後は希釈して CRI、または経口カルシウムとビタミン D']
   },
@@ -2171,7 +2171,7 @@ const SEIZURE_DRUGS = [{
     ja: ['犬猫：55–220 mg/kg を緩徐に IV — まず推定量の半分を投与し反応をみて追加', '1 日上限 330 mg/kg', '経口維持：44 mg/kg q8h']
   },
   detail: {
-    zh: ['貓接觸犬用除蟲菊精滴劑是台灣非常常見的急診 — 表現為全身震顫、抽搐、高體溫', '這是肌肉鬆弛劑不是抗癲癇藥：處理的是震顫與僵直，真正的抽搐仍需 benzodiazepine', '同時務必洗澡除污（溫水加洗碗精），並主動降溫', '嚴重者加脂肪乳劑（ILE）加速毒物清除', '推太快會造成虛脫、鎮靜過度與呼吸抑制', '高滲透壓，外滲會刺激組織'],
+    zh: ['貓接觸犬用除蟲菊精滴劑是台灣非常常見的急診 — 表現為全身震顫、抽搐、高體溫', '這是肌肉鬆弛劑不是抗癲癇藥：處理的是震顫與僵直，真正的抽搐仍需 benzodiazepine', '同時務必洗澡除污（溫水加洗碗精），並主動降溫', '嚴重者加 ILE 加速毒物清除', '推太快會造成虛脫、鎮靜過度與呼吸抑制', '高滲透壓，外滲會刺激組織'],
     en: ['Cats exposed to canine permethrin spot-ons are a very common emergency — generalised tremor, seizures and hyperthermia', 'This is a muscle relaxant, not an anticonvulsant: it treats tremor and rigidity, while true seizures still need a benzodiazepine', 'Decontaminate at the same time (warm water and dish detergent) and cool actively', 'Add intravenous lipid emulsion in severe cases to speed toxin clearance', 'Rapid injection causes collapse, excessive sedation and respiratory depression', 'Hyperosmolar — extravasation is irritant'],
     ja: ['猫が犬用ペルメトリン製剤に曝露する例は非常に多い救急 — 全身の振戦、発作、高体温を呈する', 'これは筋弛緩薬であり抗てんかん薬ではない：振戦と硬直に対する薬で、真の発作にはベンゾジアゼピンが必要', '同時に除染（ぬるま湯と食器用洗剤）を行い、積極的に冷却する', '重症例では脂肪乳剤を併用し毒物のクリアランスを促進', '急速投与で虚脱、過度の鎮静、呼吸抑制を起こす', '高浸透圧のため血管外漏出は組織刺激性']
   }
@@ -2185,7 +2185,7 @@ const SEIZURE_DRUGS = [{
     ja: ['ボーラス：1.5 mL/kg を 1 分かけて IV', 'CRI：0.25 mL/kg/min を 30–60 分', '必要なら 4–6 時間後に反復可。血清が乳び状でないことを確認してから']
   },
   detail: {
-    zh: ['機轉是形成「脂質槽」把脂溶性毒物從組織拉回血液中隔離', '每次重複給藥前務必看血清是否仍呈乳糜狀 — 是的話不可再給', '嚴格無菌：脂肪乳劑是絕佳的細菌培養基，專用輸液套並於 24 小時內丟棄', '可能併發：脂肪超載症候群、溶血、胰臟炎、發燒', '不可用於已知脂質代謝異常者', '不是萬用解毒劑 — 只對脂溶性毒物有效，且仍需支持療法'],
+    zh: ['機轉是形成「脂質槽」把脂溶性毒物從組織拉回血液中隔離', '每次重複給藥前務必看血清是否仍呈乳糜狀 — 是的話不可再給', '嚴格無菌：ILE 是絕佳的細菌培養基，專用輸液套並於 24 小時內丟棄', '可能併發：脂肪超載症候群、溶血、胰臟炎、發燒', '不可用於已知脂質代謝異常者', '不是萬用解毒劑 — 只對脂溶性毒物有效，且仍需支持療法'],
     en: ['Works by creating a lipid sink that pulls lipophilic toxins out of tissue and sequesters them in plasma', 'Always check whether the serum is still lipaemic before repeating — if it is, do not give more', 'Strict asepsis: lipid emulsion is an excellent bacterial culture medium; use a dedicated set and discard within 24 hours', 'Possible complications: fat overload syndrome, haemolysis, pancreatitis, pyrexia', 'Do not use with known disorders of lipid metabolism', 'Not a universal antidote — effective only for lipophilic toxins and supportive care is still required'],
     ja: ['脂質相（lipid sink）を形成し脂溶性毒物を組織から血漿中に引き出して隔離する機序', '反復投与の前に必ず血清が乳び状でないか確認 — 乳び状なら追加しない', '厳密な無菌操作：脂肪乳剤は細菌の格好の培地。専用セットを用い 24 時間以内に廃棄', '合併症：脂肪過負荷症候群、溶血、膵炎、発熱', '既知の脂質代謝異常では使用しない', '万能の解毒薬ではない — 脂溶性毒物にのみ有効で支持療法は依然必要']
   }
@@ -2206,7 +2206,7 @@ const SEIZURE_DRUGS = [{
 }, {
   id: 'thiamine', name: 'Thiamine (Vitamin B1)', cls: 'cause',
   cn: { en: 'Thiamine (vitamin B1)', ja: 'チアミン（ビタミン B1）' },
-  indication: { zh: '硫胺素缺乏引起的神經症狀（貓尤其常見）', en: 'Neurological signs from thiamine deficiency (particularly common in cats)', ja: 'チアミン欠乏による神経症状（特に猫に多い）' },
+  indication: { zh: 'Thiamine 缺乏引起的神經症狀（貓尤其常見）', en: 'Neurological signs from thiamine deficiency (particularly common in cats)', ja: 'チアミン欠乏による神経症状（特に猫に多い）' },
   doses: {
     zh: ['貓：25–50 mg/貓 IM 或 slow IV q12h × 3–5 天，之後口服', '犬：25–50 mg/隻 IM q12h（大型犬可至 100 mg）', '首劑建議 IM，靜脈給予有過敏風險'],
     en: ['Cat: 25–50 mg per cat IM or slow IV q12h for 3–5 days, then oral', 'Dog: 25–50 mg per dog IM q12h (up to 100 mg in large dogs)', 'Give the first dose IM — intravenous administration carries a risk of anaphylaxis'],
@@ -2229,7 +2229,7 @@ const SEIZURE_DRUGS = [{
 
 const AA_DOSING = {
   lidocaine: {
-    concLabel: { zh: '20 mg/mL（2%，不含腎上腺素）', en: '20 mg/mL (2%, without epinephrine)', ja: '20 mg/mL（2%、アドレナリン非含有）' },
+    concLabel: { zh: '20 mg/mL（2%，不含 epinephrine）', en: '20 mg/mL (2%, without epinephrine)', ja: '20 mg/mL（2%、アドレナリン非含有）' },
     calc: [
       { label: { zh: '犬 bolus．每 5 分鐘可重複，累積上限 8 mg/kg', en: 'Dog bolus · repeat q5min, cumulative max 8 mg/kg', ja: '犬ボーラス・5 分ごと反復可、累積上限 8 mg/kg' }, route: 'IV slow', mgPerKg: 2, conc: 20, species: 'dog', priority: true },
       { label: { zh: '犬 CRI', en: 'Dog CRI', ja: '犬 CRI' }, route: 'CRI', ugPerKgMin: 25, ugPerKgMinHigh: 80, conc: 20, species: 'dog' },
@@ -2432,7 +2432,7 @@ const SZ_DOSING = {
     ]
   },
   ile: {
-    concLabel: { zh: '20% 脂肪乳劑', en: '20% lipid emulsion', ja: '20% 脂肪乳剤' },
+    concLabel: { zh: '20% lipid emulsion (ILE)', en: '20% lipid emulsion (ILE)', ja: '20% 脂肪乳剤（ILE）' },
     calc: [
       { label: { zh: 'Bolus．over 1 min', en: 'Bolus · over 1 min', ja: 'ボーラス・1 分かけて' }, route: 'IV', mlPerKg: 1.5, priority: true },
       { label: { zh: 'CRI．持續 30–60 分鐘', en: 'CRI · for 30–60 min', ja: 'CRI・30–60 分間' }, route: 'CRI', mlPerKgMin: 0.25 }
@@ -4733,7 +4733,7 @@ const MGCS = {
 };
 const TBI_S = {
   zh: {
-    title: '頭部外傷 / 顱內壓上升', sub: '高滲治療降低腦壓。低血容或低血壓時選高張食鹽水（同時擴容）；血容量正常時兩者皆可。',
+    title: '頭部外傷 / 顱內壓上升', sub: '高滲治療降低腦壓。低血容或低血壓時選 hypertonic saline（同時擴容）；血容量正常時兩者皆可。',
     man: 'Mannitol 20%', manSub: '0.5–1 g/kg（2.5–5 mL/kg）．15–20 分鐘．需過濾器',
     hts: 'Hypertonic saline 7.2–7.5%', htsSub: '{a} mL/kg．5–10 分鐘',
     care: ['頭部與身體一起墊高 15–30°（用板子，不要只折脖子）；不要壓迫頸靜脈、不從頸靜脈採血', '維持 SpO₂ ≥ 95%、PaCO₂ 35–40 mmHg；只有疑似腦疝時才短暫過度換氣', '維持正常血壓（MAP ≥ 80 mmHg）— 低血壓會讓腦灌流壓崩掉', '禁用皮質類固醇（會增加死亡率）', '避免高血糖與高體溫；給足止痛', 'Mannitol 低血容時慎用（滲透性利尿）；兩者重複使用都要追蹤血鈉與滲透壓'],
@@ -6016,7 +6016,7 @@ function PotassiumCard({
 }
 const P_S = {
   zh: {
-    cn: '補磷酸鉀．原液 3 mmol/mL', sub: '0.03–0.12 mmol/kg/hr 連續輸注 6 小時，並自動帶出同時輸入的鉀負荷。',
+    cn: '補 K-phosphate．原液 3 mmol/mL', sub: '0.03–0.12 mmol/kg/hr 連續輸注 6 小時，並自動帶出同時輸入的鉀負荷。',
     rate: '磷輸注速率', low: '0.03 保守', mid: '0.06 中', high: '0.12 嚴重低血磷',
     severe: '⚠ 目前為 {v} mmol/kg/hr，適用於嚴重低血磷（< 1.0 mg/dL，或已出現溶血、肌無力、呼吸肌疲勞）。輕中度低血磷請改用 0.03 保守速率；高速率務必每 6 小時回測磷、鉀、鈣。',
     custom: '自訂速率', customHint: '保守區間 0.01–0.03',
@@ -6035,7 +6035,7 @@ const P_S = {
     warnK: '⚠ 此速率下的鉀負荷 {v} mEq/kg/hr 已超過 0.5 mEq/kg/hr 上限。請降低磷速率，或改用 sodium phosphate 取代部分劑量。',
     warnTiny: '⚠ 原液速率僅 {v} mL/hr，一般輸液幫浦難以精準給予。請一定使用上方的稀釋方案，將 {h} 小時總量混入載液後定速輸注。',
     warnCa1: '禁用含鈣輸液', warnCa2: '（LRS、Normosol-R 含 Ca）作為載液 — 會產生磷酸鈣沉澱。僅使用 0.9% NaCl。',
-    note1: '適應症：血磷 < 1.5 mg/dL（或 < 2.0 且有溶血、肌無力、呼吸肌疲勞），常見於 DKA 給予胰島素後、refeeding syndrome、腸道外營養（TPN）。', note2: '每 6 小時', note3: ' 回測磷、鉀、鈣、鈉；血磷 > 2.0 mg/dL 即停。低鈣、高鉀、少尿性腎衰竭禁用。保守共識劑量為 0.01–0.03 mmol/kg/hr，> 0.03 用於嚴重低血磷且需密集監測。'
+    note1: '適應症：血磷 < 1.5 mg/dL（或 < 2.0 且有溶血、肌無力、呼吸肌疲勞），常見於 DKA 給予 insulin 後、refeeding syndrome、腸道外營養（TPN）。', note2: '每 6 小時', note3: ' 回測磷、鉀、鈣、鈉；血磷 > 2.0 mg/dL 即停。低鈣、高鉀、少尿性腎衰竭禁用。保守共識劑量為 0.01–0.03 mmol/kg/hr，> 0.03 用於嚴重低血磷且需密集監測。'
   },
   en: {
     cn: 'Potassium phosphate · stock 3 mmol/mL', sub: '0.03–0.12 mmol/kg/hr as a 6-hour infusion, with the accompanying potassium load calculated automatically.',
@@ -6211,22 +6211,22 @@ const HK = {
 };
 const HK_S = {
   zh: {
-    cn: '高血鉀緊急處置', sub: '依體重算出心肌保護（鈣）與把鉀推回細胞內（胰島素＋葡萄糖、碳酸氫鈉、β2 agonist）的劑量。這些都只是爭取時間，同時要處理病因。',
+    cn: '高血鉀緊急處置', sub: '依體重算出心肌保護（calcium gluconate）與把鉀推回細胞內（insulin＋dextrose、NaHCO₃、β2 agonist）的劑量。這些都只是爭取時間，同時要處理病因。',
     kNow: '現值血鉀 K⁺', req: '必填', ecg: '心電圖變化', ecgNo: '無', ecgYes: '有（高尖 T、P 消失、QRS 增寬、心搏過緩）',
     ins: 'Regular insulin', prod: 'NaHCO₃ 製劑',
     tierMild: '輕度', tierMod: '中度', tierSevere: '重度', tierNone: '未達高血鉀', tierSub: '{v} mEq/L',
     caLabel: '10% Calcium gluconate', caSub: '0.5–1.5 mL/kg．10–20 分鐘慢推',
     insLabel: 'Regular insulin', insSub: '{u} U．稀釋成 1 U/mL 後抽取',
-    dexLabel: '50% Dextrose（配胰島素）', dexSub: '{g} g．稀釋 1:1 以上再給',
+    dexLabel: '50% Dextrose（配 insulin）', dexSub: '{g} g．稀釋 1:1 以上再給',
     s1: '心肌保護：10% calcium gluconate（不降鉀，30–60 分鐘後效果消退）', s1out: '{a}–{b} mL IV over 10–20 min',
-    s2: 'Regular insulin（把鉀推回細胞內，15–30 分鐘起效）', s2expr: '{d} U/kg × {w} kg', s2out: '{u} U → 1 U/mL 稀釋液 {u} mL（0.1 mL 胰島素原液 100 U/mL + 9.9 mL NS）',
-    s3: '同時給 dextrose 防低血糖（每 1 U 胰島素 2 g）', s3expr: '{u} U × 2 g = {g} g ÷ 0.5 g/mL', s3out: '50% dextrose {m} mL（稀釋至 ≤ 25%）',
+    s2: 'Regular insulin（把鉀推回細胞內，15–30 分鐘起效）', s2expr: '{d} U/kg × {w} kg', s2out: '{u} U → 1 U/mL 稀釋液 {u} mL（0.1 mL insulin 原液 100 U/mL + 9.9 mL NS）',
+    s3: '同時給 dextrose 防低血糖（每 1 U insulin 2 g）', s3expr: '{u} U × 2 g = {g} g ÷ 0.5 g/mL', s3out: '50% dextrose {m} mL（稀釋至 ≤ 25%）',
     s4: '接續 2.5–5% dextrose 維持 4–6 小時', s4out: '每 30–60 分鐘測血糖',
     s5: 'NaHCO₃（合併代謝性酸中毒時較有效）', s5expr: '{a}–{b} mEq/kg × {w} kg ÷ {c} mEq/mL', s5out: '{x}–{y} mL IV over 15–20 min',
     s6: '選用：terbutaline（β2 agonist）', s6expr: '0.01 mg/kg × {w} kg ÷ 1 mg/mL', s6out: '{v} mL IV slow．注意心搏過速',
-    warnUrgent: '⚠ 血鉀 ≥ 8 或已有心電圖變化：先給鈣保護心肌，再接胰島素＋葡萄糖。持續 ECG 監測。',
+    warnUrgent: '⚠ 血鉀 ≥ 8 或已有心電圖變化：先給 calcium gluconate 保護心肌，再接 insulin＋dextrose。持續 ECG 監測。',
     warnNone: '血鉀 < 5.5 mEq/L，不需要高血鉀處置。',
-    warnLine: '⚠ 鈣與碳酸氫鈉不可同一管路（會沉澱）。胰島素後 4–6 小時內每 30–60 分鐘測血糖；本身高血糖（如 DKA）時可減少或省略 dextrose。',
+    warnLine: '⚠ Calcium 與 NaHCO₃ 不可同一管路（會沉澱）。Insulin 後 4–6 小時內每 30–60 分鐘測血糖；本身高血糖（如 DKA）時可減少或省略 dextrose。',
     note1: '同時處理病因：', note2: '貓尿道阻塞先解除阻塞、腹腔積尿引流、Addison（給 dexamethasone 並做 ACTH 刺激試驗）、急性腎損傷',
     note3: '。停用含鉀輸液；0.9% NaCl 或平衡液都可用於稀釋血鉀。治療後 1–2 小時回測血鉀。'
   },
@@ -6365,7 +6365,7 @@ const BICARB_PRODUCTS = [
 ];
 const AB_S = {
   zh: {
-    cn: '血氣判讀與 NaHCO₃ 給法', sub: '輸入 pH、PaCO₂、HCO₃⁻／BE 與電解質，判定原發性酸鹼異常、代償是否適當、屬高 AG 或高氯（正常 AG）型，再據此決定要不要給碳酸氫鈉。',
+    cn: '血氣判讀與 NaHCO₃ 給法', sub: '輸入 pH、PaCO₂、HCO₃⁻／BE 與電解質，判定原發性酸鹼異常、代償是否適當、屬高 AG 或高氯（正常 AG）型，再據此決定要不要給 NaHCO₃。',
     ph: 'pH', paco2: 'PaCO₂', hco3: 'HCO₃⁻', be: 'BE（可留空）', na: 'Na⁺', k: 'K⁺', cl: 'Cl⁻',
     alb: '白蛋白', lac: '乳酸（可留空）', req: '必填', opt: '選填',
     hco3Hint: 'HCO₃⁻ 與 BE 擇一填即可', beHint: '留空則由 pH 與 HCO₃⁻ 反推',
@@ -6373,7 +6373,7 @@ const AB_S = {
     target: '目標 HCO₃⁻', targetHint: '部分矯正即可，勿補到正常',
     product: 'NaHCO₃ 製劑',
     primaryLabel: '原發性異常', agLabel: '陰離子間隙（白蛋白校正）', doseLabel: 'NaHCO₃ 首劑（(目標 − 實測 HCO₃⁻) × BW × 0.3 的 1/3）',
-    doseSub: '總缺乏 {t} mEq 的 1/3，20–30 分鐘給完', doseNone: '本型不建議給碳酸氫鈉',
+    doseSub: '總缺乏 {t} mEq 的 1/3，20–30 分鐘給完', doseNone: '本型不建議給 NaHCO₃',
     agSub: '參考 {a}–{b}．未校正 {u}', needAll: '需填入 Na⁺、K⁺、Cl⁻',
     s1: 'pH 判讀', s2: '原發性異常判定', s3: '預期代償（{c}）', s3ok: '代償在預期範圍內，為單純性異常',
     s3hi: '實測高於預期上限 → 併有呼吸性酸中毒（混合型）', s3lo: '實測低於預期下限 → 併有呼吸性鹼中毒（混合型）',
@@ -6393,10 +6393,10 @@ const AB_S = {
     giveYes: '建議給予', giveNo: '不建議給予', giveCaution: '謹慎考慮',
     whyNoHighAG: '高 AG 型酸中毒（乳酸、酮酸）應治療病因 — 有機酸代謝後會還原成 HCO₃⁻，補鹼反而可能造成反彈性鹼中毒、細胞內酸化與離子鈣下降。僅在 pH < 7.1 且對病因治療無反應時才考慮。',
     whyNoLytes: '尚未輸入 Na⁺、K⁺、Cl⁻，無法計算 AG — 分不出是高 AG（乳酸、酮酸、尿毒、中毒）還是高氯型。有機酸堆積時補鹼無益甚至有害，請先補上電解質再判斷。',
-    whyNoResp: '呼吸性酸中毒禁用碳酸氫鈉 — 它會產生更多 CO₂，通氣不足時只會加重酸中毒。必須先建立有效通氣。',
+    whyNoResp: '呼吸性酸中毒禁用 NaHCO₃ — 它會產生更多 CO₂，通氣不足時只會加重酸中毒。必須先建立有效通氣。',
     whyNoPh: 'pH ≥ 7.2 一般不需補鹼，處理原發病因並維持灌流即可。',
     whyYes: '正常 AG（高氯）型酸中毒代表 HCO₃⁻ 確實流失，補鹼是合理的。仍須先確保通氣與灌流。',
-    warnVent: '⚠ 給藥前必須確認通氣足夠（有自主呼吸或已插管給予 IPPV）。碳酸氫鈉會產生 CO₂，若無法排出將加重細胞內酸中毒。',
+    warnVent: '⚠ 給藥前必須確認通氣足夠（有自主呼吸或已插管給予 IPPV）。NaHCO₃ 會產生 CO₂，若無法排出將加重細胞內酸中毒。',
     phos: '血磷（可留空）',
     po2: 'PO₂（可留空）', so2: 'SO₂（可留空）',
     sample: '採檢部位', sampleArt: '動脈', sampleVen: '靜脈',
@@ -6423,7 +6423,7 @@ const AB_S = {
     rec_vent: '首要是恢復通氣：確認呼吸道通暢、評估是否需插管與正壓通氣。呼吸性酸中毒的 CO₂ 只能靠通氣排出，補鹼無效。',
     rec_chronicVent: '慢性代償者不要把 PaCO₂ 快速降到正常 — 腎臟代償來不及跟上會造成代償後鹼中毒；以恢復到該患者的基礎值為目標。',
     rec_hypervent: '找過度換氣的原因：疼痛、焦慮、發燒、低血氧、敗血症、中樞病變、肝性腦病；先排除低血氧再考慮鎮靜。',
-    rec_highAG: '高 AG 型：治療病因才是關鍵（乳酸看灌流、酮酸看胰島素與輸液、尿毒看腎功能、疑中毒查乙二醇與水楊酸）。',
+    rec_highAG: '高 AG 型：治療病因才是關鍵（乳酸看灌流、酮酸看 insulin 與輸液、尿毒看腎功能、疑中毒查乙二醇與水楊酸）。',
     rec_normalAG: '正常 AG（高氯）型：確認 HCO₃⁻ 的流失途徑 — 腹瀉、腎小管酸中毒、輸尿管移植；止住流失來源。',
     rec_iatroCl: '先檢視輸液處方：若近期給過大量 0.9% NaCl，改用低氯平衡液（LRS、Normosol-R）通常就會自行改善。',
     rec_metAlk: '代謝性鹼中毒多為嘔吐失氯或利尿劑：補充 0.9% NaCl 與氯離子，並矯正低血鉀；對利尿劑相關者考慮 acetazolamide。',
@@ -6437,8 +6437,8 @@ const AB_S = {
     rec_pfModerate: 'P/F 200–300 屬中度氧合受損，比照急性肺損傷處理：提高 FiO₂、考慮高流量氧氣或 CPAP，並嚴格限制過量輸液。',
     rec_pfSevere: 'P/F < 200 屬重度氧合受損：多需機械通氣與肺保護策略（低潮氣量、適當 PEEP），儘早轉入加護照護。',
     rec_stewart: '本例多重因素同時作用，單看 pH 與 HCO₃⁻ 會失真 — 請對照上方的半定量拆解逐項處理。',
-    rec_hypoK: '血鉀偏低：矯正酸鹼會讓鉀進一步下降，補鹼或給胰島素前先補鉀，並排除低血鎂。',
-    rec_hyperK: '血鉀偏高：立即做 ECG，必要時 calcium gluconate 保護心肌，再以胰島素／葡萄糖與輸液降鉀。',
+    rec_hypoK: '血鉀偏低：矯正酸鹼會讓鉀進一步下降，補鹼或給 insulin 前先補鉀，並排除低血鎂。',
+    rec_hyperK: '血鉀偏高：立即做 ECG，必要時 calcium gluconate 保護心肌，再以 insulin／dextrose 與輸液降鉀。',
     rec_lactate: '乳酸升高以恢復組織灌流為核心：輸液、升壓、給氧、止血，並以乳酸清除速率追蹤治療反應。',
     rec_recheck: '處置後 20–30 分鐘回測血氣，並同步追蹤電解質與離子鈣；單一時間點的數值不足以判斷趨勢。',
     normalAGsid: '正常 AG／高氯型（SID 下降，非 HCO₃⁻ 流失）',
@@ -6460,10 +6460,10 @@ const AB_S = {
     sOrganicLac: '可由乳酸完全解釋',
     organicTitle: '有機酸堆積 — 依 anion gap 追查病因',
     organicWhy: '有 {v} mEq/L 的陰離子無法用乳酸、氯、白蛋白與磷解釋。這代表體內存在其他未測定的強陰離子，補鹼只是掩蓋數字，必須找出並治療病因：',
-    org_dka: '酮酸中毒：驗血酮或尿酮（尿酮試紙對 β-hydroxybutyrate 不敏感，陰性不能排除）。糖尿病酮酸血症以輸液、胰島素 CRI、補鉀處理，不補鹼。',
+    org_dka: '酮酸中毒：驗血酮或尿酮（尿酮試紙對 β-hydroxybutyrate 不敏感，陰性不能排除）。糖尿病酮酸血症以輸液、insulin CRI、補鉀處理，不補鹼。',
     org_uremia: '尿毒症酸中毒：驗 BUN、creatinine、SDMA、磷。急性腎損傷需評估尿量與是否需要透析。',
     org_eg: '乙二醇中毒：常見於貓犬誤舔水箱精。查滲透壓差、草酸鈣結晶尿、血鈣下降。時效性極強 — 4 小時內給 fomepizole 或乙醇才有效。',
-    org_salicylate: '水楊酸／其他中毒：問用藥與接觸史（阿斯匹靈、metaldehyde、雙酚類）。貓對水楊酸代謝極慢，劑量很低就會中毒。',
+    org_salicylate: '水楊酸／其他中毒：問用藥與接觸史（aspirin、metaldehyde、雙酚類）。貓對水楊酸代謝極慢，劑量很低就會中毒。',
     org_other: '其他：嚴重橫紋肌溶解、腫瘤溶解症候群、丙二醇輸注、飢餓性酮症。同時複查電解質確認不是檢驗誤差。',
     whyOrganicUnexplained: 'Anion gap 顯示有乳酸以外的未測定強陰離子堆積（酮酸、尿毒酸、乙二醇代謝物、水楊酸等）。這類有機酸在病因處理後會代謝還原成 HCO₃⁻，此時補鹼容易造成反彈性鹼中毒，且會讓後續判讀失真。治療應以病因為主 — 僅在 pH < 7.1 且病因治療已啟動仍持續惡化時才考慮。',
     whyLactate: '乳酸偏高代表有機酸堆積，即使 AG 因低白蛋白而看似正常也一樣。乳酸酸中毒的治療是恢復組織灌流與供氧，不是補鹼 — 乳酸清除後會自行還原成 HCO₃⁻。僅在 pH < 7.1 且灌流已積極處理仍無改善時才考慮。',
@@ -6491,9 +6491,9 @@ const AB_S = {
     sqfix_neg_cl: '相對高氯造成的酸化，常見於大量 0.9% NaCl、腹瀉、腎小管酸中毒。改用低氯平衡液（LRS、Normosol-R），這是最直接的矯正方式。',
     sqfix_pos_alb: '低白蛋白造成的鹼化效應，會遮蔽同時存在的酸中毒。補白蛋白的目的是膠體滲透壓與原發病，不是為了矯正酸鹼；判讀時務必看白蛋白校正後的 AG。',
     sqfix_neg_alb: '高白蛋白（多為脫水濃縮）造成的酸化。補充水分即可。',
-    sqfix_pos_phos: '低血磷的鹼化效應。依「輸液 / 電解質 / 電擊」分頁的磷酸鉀 CRI 補充。',
+    sqfix_pos_phos: '低血磷的鹼化效應。依「輸液 / 電解質 / 電擊」分頁的 K-phosphate CRI 補充。',
     sqfix_neg_phos: '高血磷的酸化效應。處理腎衰竭、橫紋肌溶解、腫瘤溶解症候群；限磷飲食與磷結合劑。',
-    sqfix_lac: '乳酸酸中毒的核心是灌流不足，不是缺鹼。補液、升壓、給氧、止血，把氧氣送到組織 — 補碳酸氫鈉無助且可能有害。',
+    sqfix_lac: '乳酸酸中毒的核心是灌流不足，不是缺鹼。補液、升壓、給氧、止血，把氧氣送到組織 — 補 NaHCO₃ 無助且可能有害。',
     sqfix_pos_uma: '殘差為正，通常代表有未測定的陽離子，或檢驗誤差／輸入值不一致。先複查電解質與白蛋白。',
     sqfix_neg_uma: '殘差為負代表有未測定的強陰離子堆積：酮酸、尿毒酸、乙二醇代謝物、水楊酸。立刻檢驗酮體與腎功能，並詢問毒物接觸史 — 這類病因要治本，補鹼只是拖延。',
     monitor: '監測項目', mixedNoComp: '混合型異常無法用單一代償公式評估，需逐項排查'
@@ -6768,7 +6768,7 @@ const AB_S = {
   }
 };
 const AB_MONITOR = {
-  zh: ['給藥後 20–30 分鐘回測血氣（pH、PaCO₂、HCO₃⁻），依結果再決定是否續給', '離子鈣：碳酸氫鈉會使 pH 上升而降低離子鈣 — 可能誘發抽搐與心律不整', '血鉀：矯正酸中毒會把鉀帶回細胞內，原本正常的血鉀可能急速下降', '血鈉：每 1 mEq NaHCO₃ 也帶入 1 mEq Na⁺，大量使用會造成高血鈉與高滲透壓', 'PaCO₂ 與呼吸型態：確保產生的 CO₂ 排得出去', '不可與含鈣輸液或 catecholamine 同管路（沉澱／失活）', '外滲會造成組織壞死，高濃度製劑務必稀釋並走大血管', '同時追蹤原發病因的指標：乳酸、酮體、腎功能、電解質'],
+  zh: ['給藥後 20–30 分鐘回測血氣（pH、PaCO₂、HCO₃⁻），依結果再決定是否續給', '離子鈣：NaHCO₃ 會使 pH 上升而降低離子鈣 — 可能誘發抽搐與心律不整', '血鉀：矯正酸中毒會把鉀帶回細胞內，原本正常的血鉀可能急速下降', '血鈉：每 1 mEq NaHCO₃ 也帶入 1 mEq Na⁺，大量使用會造成高血鈉與高滲透壓', 'PaCO₂ 與呼吸型態：確保產生的 CO₂ 排得出去', '不可與含鈣輸液或 catecholamine 同管路（沉澱／失活）', '外滲會造成組織壞死，高濃度製劑務必稀釋並走大血管', '同時追蹤原發病因的指標：乳酸、酮體、腎功能、電解質'],
   en: ['Recheck the blood gas 20–30 min after dosing (pH, PaCO₂, HCO₃⁻) and decide on further doses from the result', 'Ionised calcium: the rise in pH lowers ionised calcium — can precipitate seizures and arrhythmias', 'Potassium: correcting acidosis drives potassium back into cells, so a normal potassium can fall sharply', 'Sodium: every 1 mEq of NaHCO₃ delivers 1 mEq of Na⁺; large doses cause hypernatraemia and hyperosmolality', 'PaCO₂ and respiratory pattern: make sure the CO₂ generated can be exhaled', 'Never share a line with calcium-containing fluids or catecholamines (precipitation / inactivation)', 'Extravasation causes tissue necrosis — dilute concentrated products and use a large vein', 'Track the underlying cause in parallel: lactate, ketones, renal values, electrolytes'],
   ja: ['投与 20–30 分後に血液ガスを再検（pH、PaCO₂、HCO₃⁻）し、結果をみて追加投与を判断する', 'イオン化カルシウム：pH 上昇によりイオン化カルシウムが低下 — 痙攣や不整脈を誘発しうる', 'カリウム：アシドーシスの補正でカリウムが細胞内へ移動し、正常値でも急激に低下しうる', 'ナトリウム：NaHCO₃ 1 mEq ごとに Na⁺ も 1 mEq 入るため、大量投与で高ナトリウム血症と高浸透圧に', 'PaCO₂ と呼吸様式：産生された CO₂ を排出できているか確認', 'カルシウム含有輸液やカテコラミンと同一ラインで投与しない（沈殿・失活）', '血管外漏出で組織壊死 — 高濃度製剤は必ず希釈し太い血管を使う', '原疾患の指標も並行して追跡：乳酸、ケトン、腎機能、電解質']
 };
@@ -8445,7 +8445,7 @@ const SHEET_S = {
     info: '{sp}．{w} kg．{d}', noWeight: '請先在上方輸入體重。',
     drugs: '急救藥物', cri: 'CRI（標準稀釋）', defib: '電擊能量', fluids: '輸液與高滲治療', seizure: '癲癇急救',
     cDrug: '藥物', cUse: '用途', cPerKg: '每公斤', cDose: '劑量', cVol: '體積', cRoute: '途徑',
-    bolus: '晶體液 shock bolus', hts: '高張食鹽水 7.2–7.5%', mannitol: 'Mannitol 20%', prbc: 'pRBC', capped: '已依機型上限 {c} J 封頂',
+    bolus: '晶體液 shock bolus', hts: 'Hypertonic saline 7.2–7.5%', mannitol: 'Mannitol 20%', prbc: 'pRBC', capped: '已依機型上限 {c} J 封頂',
     foot: '劑量為一般參考範圍；實際使用前請核對藥廠濃度與病患狀況。'
   },
   en: {
