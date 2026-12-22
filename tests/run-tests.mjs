@@ -281,5 +281,42 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
   console.log(`  ${ok}/${cases.length} 項正確`);
 }
 
+// ── 8. 三語文字 ───────────────────────────────────────────
+// 執行整份程式的資料常數：英文版不可夾中文、三種語言不可缺漏，
+// 文字裡寫「…」分頁的，名稱要真的是現有分頁
+{
+  console.log('8. 三語文字');
+  const js = [...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+  const names = [...js.matchAll(/^const ([A-Z][A-Z0-9_]+) = /gm)].map(m => m[1]);
+  const c = {
+    React: { createElement: () => null, createContext: () => ({}) }, ReactDOM: { createRoot: () => ({ render() {} }) },
+    document: { getElementById: () => ({}), addEventListener() {} }, navigator: {}, addEventListener() {}
+  };
+  c.window = c;
+  vm.createContext(c);
+  vm.runInContext(js + '\n;globalThis.__data = {' + names.join(',') + '};', c);
+  const D = c.__data, LG = ['zh', 'en', 'ja'];
+  const tabKeys = [...js.matchAll(/^    key: '(tab\w+)'/gm)].map(m => m[1]);
+  const tabNames = Object.fromEntries(LG.map(l => [l, tabKeys.map(k => D.UI[k][l])]));
+  const seen = new Set();
+  let n = 0, refs = 0;
+  const walk = (v, at, lang) => {
+    if (typeof v === 'string') {
+      n++;
+      if (/[\u4e00-\u9fff]/.test(v) && lang !== 'zh' && lang !== 'ja') fail(`${at} 沒有翻譯：${v.slice(0, 50)}`);
+      for (const m of v.matchAll(/「([^」]+)」(?:分頁|タブ)/g)) { refs++; if (!tabNames[lang].includes(m[1])) fail(`${at} 指到不存在的分頁「${m[1]}」`); }
+      return;
+    }
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    const isLang = LG.some(l => l in v);
+    if ('zh' in v) for (const l of LG) if (!(l in v)) fail(`${at} 缺少 ${l}`);
+    for (const k of Object.keys(v)) walk(v[k], at + '.' + k, isLang ? k : lang);
+  };
+  for (const name of names) if (name !== 'LANGS') walk(D[name], name, null);
+  if (tabKeys.length !== 9) fail(`分頁數預期 9，實際 ${tabKeys.length}`);
+  console.log(`  檢查 ${n} 段文字、${refs} 處分頁名稱`);
+}
+
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');
 process.exit(failed ? 1 : 0);
