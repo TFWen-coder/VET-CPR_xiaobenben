@@ -160,11 +160,23 @@ P 速率     = 0.03–0.12 mmol/kg/hr × BW      連續輸注 6 小時（預設 
 
 ## 執行
 
-主程式是單一 HTML 檔，另有 `vendor/`（React）與 `sw.js`（離線快取），無建置流程。本機直接用瀏覽器開啟 `index.html` 即可；要測試離線功能請起一個靜態伺服器：
+主程式是單一 HTML 檔，另有 `vendor/`（React 與排版樣式）和 `sw.js`（離線快取）。改文字、數值與計算不需要建置，直接改 `index.html` 即可。本機直接用瀏覽器開啟 `index.html` 即可；要測試離線功能請起一個靜態伺服器：
 
 ```bash
 npx serve .
 ```
+
+### 改到排版時
+
+排版樣式 `vendor/tailwind.css` 是依 `index.html` 用到的 Tailwind class 產生的。新增或更換 class 之後要重新產生，否則新的 class 沒有樣式：
+
+```
+node tools/build-css.mjs
+```
+
+它會一併更新 `index.html` 與 `sw.js` 裡的 `?v=`，三個檔案要一起提交。忘記跑的話，下面的測試會失敗並列出缺少的 class。
+
+次要的灰色說明文字用 `text-muted`（定義在 `tools/tailwind.config.cjs`），在各種卡片底色上對比都有 4.5:1 以上；`text-slate-500`、`text-slate-600` 太暗，不要用在說明文字。
 
 ## 測試
 
@@ -183,7 +195,7 @@ node tests/run-tests.mjs
 
 ## 離線使用
 
-第一次連網開啟後，service worker 會把頁面、React（放在 `vendor/`）、Tailwind 與字型存在裝置上，之後診間斷網也能開啟與計算。建議在手機上「加入主畫面」當成 App 使用。拍照辨識的引擎與語言檔在第一次使用時下載並快取，之後同樣可離線使用。
+第一次連網開啟後，service worker 會把頁面、React 與排版樣式（都放在 `vendor/`）、字型存在裝置上，之後診間斷網也能開啟與計算。建議在手機上「加入主畫面」當成 App 使用。拍照辨識的引擎與語言檔在第一次使用時下載並快取，之後同樣可離線使用。
 
 `index.html` 採網路優先：有網路時一律拿最新版，因此平常更新不需要改 `sw.js`；只有更動 `vendor/` 或圖示時，才需把 `sw.js` 裡的 `VERSION` 加一。直接以 `file://` 開檔時不支援 service worker，此時仍需網路載入 Tailwind 與字型。
 

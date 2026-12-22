@@ -1,7 +1,8 @@
 // 急救小本本 service worker
-// 第一次連網開啟後，把頁面與外部資源（Tailwind、字型、拍照辨識引擎）存在手機上，
+// 第一次連網開啟後，把頁面、排版樣式與外部資源（字型、拍照辨識引擎）存在手機上，
 // 之後診間斷網也能打開。
-// 改了 vendor/ 或圖示時把 VERSION 加一，啟用時會清掉舊快取；
+// 改了 vendor/ 或圖示時把 VERSION 加一，啟用時會清掉舊快取
+// （vendor/tailwind.css 例外：?v= 由 tools/build-css.mjs 更新，舊的一份會自動清掉）；
 // index.html 走「網路優先」，平常更新不需要動這裡。
 const VERSION = 'v1';
 const CACHE = 'xiaobenben-' + VERSION;
@@ -10,6 +11,7 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'vendor/tailwind.css?v=9e3a8ef1',
   'vendor/react.production.min.js',
   'vendor/react-dom.production.min.js',
   'favicon.png',
@@ -21,13 +23,11 @@ const SHELL = [
 
 // 頁面一載入就要用的外部資源：安裝時先抓，第一次開啟後就能完整離線
 const REMOTE = [
-  'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap'
 ];
 
 // 這些網域的資源用到時順便存起來（字型檔、Tesseract 引擎與語言檔）
 const RUNTIME_HOSTS = [
-  'cdn.tailwindcss.com',
   'fonts.googleapis.com',
   'fonts.gstatic.com',
   'cdn.jsdelivr.net',
@@ -38,7 +38,8 @@ const RUNTIME_HOSTS = [
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    // reload：不拿瀏覽器暫存的舊檔，頁面與樣式才會是同一版
+    await cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
     // 外部資源抓不到不影響安裝，用到時會再補
     await Promise.all(REMOTE.map(u =>
       fetch(new Request(u, { mode: 'no-cors' }))
@@ -53,6 +54,11 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => k.startsWith('xiaobenben-') && k !== CACHE).map(k => caches.delete(k)));
+    // 清掉舊版的排版樣式，只留目前這一份；字型與辨識引擎不必重抓
+    const cache = await caches.open(CACHE);
+    const keep = SHELL.map(u => new URL(u, self.registration.scope).href);
+    const old = (await cache.keys()).filter(r => r.url.includes('tailwind') && !keep.includes(r.url));
+    await Promise.all(old.map(r => cache.delete(r)));
     await self.clients.claim();
   })());
 });

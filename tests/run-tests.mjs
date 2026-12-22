@@ -3,6 +3,7 @@
 // 測的就是網頁實際執行的同一段程式碼，不另外維護一份副本。
 import fs from 'fs';
 import vm from 'vm';
+import crypto from 'crypto';
 
 const here = new URL('.', import.meta.url);
 const src = fs.readFileSync(new URL('../index.html', here), 'utf8');
@@ -316,6 +317,32 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
   for (const name of names) if (name !== 'LANGS') walk(D[name], name, null);
   if (tabKeys.length !== 9) fail(`分頁數預期 9，實際 ${tabKeys.length}`);
   console.log(`  檢查 ${n} 段文字、${refs} 處分頁名稱`);
+}
+
+// ── 9. 排版樣式 ───────────────────────────────────────────
+// vendor/tailwind.css 是產生出來的：index.html 用了新的 class 卻沒重跑 tools/build-css.mjs，
+// 那個 class 就沒有樣式，在這裡擋下來
+{
+  console.log('9. 排版樣式');
+  const css = fs.readFileSync(new URL('../vendor/tailwind.css', here), 'utf8');
+  const sw = fs.readFileSync(new URL('../sw.js', here), 'utf8');
+  const v = crypto.createHash('sha256').update(css).digest('hex').slice(0, 8);
+  const hint = '請重跑 node tools/build-css.mjs';
+  for (const [f, text] of [['index.html', src], ['sw.js', sw]]) {
+    if (!text.includes('vendor/tailwind.css?v=' + v)) fail(`${f} 的 tailwind.css?v= 與檔案內容不符，${hint}`);
+    if (text.includes('cdn.tailwindcss.com')) fail(`${f} 仍引用 cdn.tailwindcss.com`);
+  }
+  const defined = new Set([css, src.match(/<style>([\s\S]*?)<\/style>/)[1]].flatMap(t =>
+    [...t.matchAll(/\.((?:\\.|[\w-])+)/g)].map(m => m[1].replace(/\\(.)/g, '$1'))));
+  // 程式裡所有字串（含樣板字串的固定部分），逐字挑出長得像 Tailwind class 的
+  const js = [...src.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+  const strings = [...js.matchAll(/'((?:\\.|[^'\\\n])*)'|"((?:\\.|[^"\\\n])*)"|`((?:\\.|[^`\\])*)`/g)].map(m => m[1] ?? m[2] ?? m[3]);
+  const util = /^(?:(?:sm|md|lg|xl|hover|focus|focus-within|active|disabled|print|last|first):)*-?(?:(?:p|m)[xytrbl]?|w|h|min-w|min-h|max-w|max-h|gap|gap-x|gap-y|space-x|space-y|text|bg|border|border-[trbl]|rounded|shadow|grid-cols|col-span|leading|tracking|font|opacity|z|top|bottom|left|right|inset|flex|items|justify|overflow|overflow-[xy]|divide|divide-[xy]|placeholder|accent|ring|duration|rotate|scale|brightness|backdrop-blur|animate|cursor|transition)-(?:\[[^\]]+\]|[a-z0-9./-]+)$/;
+  const used = new Set(strings.flatMap(t => t.split(/[\s'"`${}]+/)).filter(x => util.test(x)));
+  const missing = [...used].filter(x => !defined.has(x));
+  if (used.size < 150) fail(`只找到 ${used.size} 個 class，擷取方式可能失效`);
+  if (missing.length) fail(`${missing.length} 個 class 沒有樣式，${hint}：${missing.slice(0, 12).join(' ')}`);
+  console.log(`  檢查 ${used.size} 個 class`);
 }
 
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');

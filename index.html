@@ -21,7 +21,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 排版樣式（Tailwind）。新增或更換 class 後要重跑 node tools/build-css.mjs，否則新 class 沒有樣式 -->
+  <link rel="stylesheet" href="vendor/tailwind.css?v=9e3a8ef1">
 
   <style>
     html, body { margin: 0; background: #0a0d14; color: #e2e8f0; }
@@ -3532,7 +3533,7 @@ function VetShockCalculator() {
   }, /*#__PURE__*/React.createElement("div", {
     className: "max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-2"
+    className: "flex items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5 text-red-400"
   }, /*#__PURE__*/React.createElement("span", {
@@ -3540,7 +3541,7 @@ function VetShockCalculator() {
   }), "Emergency / CPCR"), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-3"
   }, views !== null && /*#__PURE__*/React.createElement("span", {
-    className: "text-slate-600 hidden sm:inline"
+    className: "text-muted hidden sm:inline"
   }, t('viewsPre'), " ", /*#__PURE__*/React.createElement("span", {
     className: "text-slate-400"
   }, views.toLocaleString()), " ", t('viewsPost')), !cprOn && (hasWeight || dirty || Object.values(checked).some(Boolean)) && /*#__PURE__*/React.createElement("button", {
@@ -3552,7 +3553,7 @@ function VetShockCalculator() {
     key: o.id,
     onClick: () => setLang(o.id),
     "aria-label": o.id,
-    className: `px-2 py-1 rounded-md text-[11px] font-mono font-bold tracking-normal transition-all ${lang === o.id ? 'bg-slate-700/70 text-slate-100' : 'text-slate-500 hover:text-slate-300'}`
+    className: `px-2 py-1 rounded-md text-[11px] font-mono font-bold tracking-normal transition-all ${lang === o.id ? 'bg-slate-700/70 text-slate-100' : 'text-muted hover:text-slate-300'}`
   }, o.label))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
     className: "font-display text-3xl sm:text-4xl font-bold leading-none"
   }, t('appTitle')), t('appSlogan') && /*#__PURE__*/React.createElement("p", {
@@ -3603,7 +3604,7 @@ function VetShockCalculator() {
     key: id,
     onClick: () => setTab(id),
     "aria-current": tab === id ? 'page' : undefined,
-    className: `flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[13px] sm:text-sm font-medium border-b-2 transition-all whitespace-nowrap ${tab === id ? 'border-red-400 text-red-300' : 'border-transparent text-slate-500 hover:text-slate-300'}`
+    className: `flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[13px] sm:text-sm font-medium border-b-2 transition-all whitespace-nowrap ${tab === id ? 'border-red-400 text-red-300' : 'border-transparent text-muted hover:text-slate-300'}`
   }, /*#__PURE__*/React.createElement(Icon, {
     className: "w-4 h-4"
   }), t(key)))))), cprOn && tab !== 'flow' && /*#__PURE__*/React.createElement(CprBar, {
@@ -3676,11 +3677,11 @@ function VetShockCalculator() {
     toggleCheck: toggleCheck,
     resetChecks: resetChecks
   }), /*#__PURE__*/React.createElement(ReferencesSection, null), /*#__PURE__*/React.createElement("footer", {
-    className: "mt-6 pt-6 border-t border-slate-800 text-xs text-slate-500 space-y-1"
+    className: "mt-6 pt-6 border-t border-slate-800 text-xs text-muted space-y-1"
   }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("span", {
     className: "text-amber-400 font-semibold"
   }, "⚠ "), t('disclaimer')), /*#__PURE__*/React.createElement("p", {
-    className: "font-mono text-slate-600"
+    className: "font-mono text-muted"
   }, t('noStore')))))));
 }
 
@@ -3808,7 +3809,7 @@ function DrugCard({
     }, /*#__PURE__*/React.createElement("div", {
       className: `font-mono text-2xl font-bold ${c.accent} num-glow`
     }, w > 0 ? volDose : '—'), doseLabel && /*#__PURE__*/React.createElement("div", {
-      className: "text-xs text-slate-500 font-mono"
+      className: "text-xs text-muted font-mono"
     }, "= ", w > 0 ? doseLabel : '—')), /*#__PURE__*/React.createElement("div", {
       className: "mt-1 flex items-center gap-2 flex-wrap text-[11px] font-mono text-slate-400"
     }, /*#__PURE__*/React.createElement("span", {
@@ -3817,7 +3818,7 @@ function DrugCard({
       className: "text-amber-400"
     }, "⚠ ", l(dose.warn))));
   })), drug.note && /*#__PURE__*/React.createElement("p", {
-    className: "mt-3 text-xs text-slate-500 italic leading-relaxed"
+    className: "mt-3 text-xs text-muted italic leading-relaxed"
   }, l(drug.note)), drug.monitor && /*#__PURE__*/React.createElement(MonitorList, {
     items: drug.monitor,
     color: drug.color
@@ -3846,7 +3847,7 @@ function MonitorList({
   }, list.length), /*#__PURE__*/React.createElement(ChevronDown, {
     className: `ml-auto w-5 h-5 shrink-0 transition-transform duration-200 ${open ? `rotate-180 ${c.accent}` : 'text-slate-300'}`
   })), /*#__PURE__*/React.createElement("div", {
-    className: "hidden print:block text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold"
+    className: "hidden print:block text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold"
   }, t('monitoring')), /*#__PURE__*/React.createElement("ul", {
     className: `${open ? 'block' : 'hidden'} print:block space-y-1 mt-2 px-1`
   }, list.map((m, i) => /*#__PURE__*/React.createElement("li", {
@@ -3937,7 +3938,7 @@ function VasopressorCard({
     }, dose, " ", unit, "/kg/min"), /*#__PURE__*/React.createElement("div", {
       className: `font-mono text-xl font-bold ${lc.accent} num-glow mt-1`
     }, w > 0 ? fmt(rate) : '—'), /*#__PURE__*/React.createElement("div", {
-      className: "text-[10px] text-slate-500 font-mono"
+      className: "text-[10px] text-muted font-mono"
     }, "mL/hr"));
   })), range && range.note && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 text-xs text-amber-400/80 italic"
@@ -3948,7 +3949,7 @@ function VasopressorCard({
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400 font-bold"
   }, t('syringeRecipe')), /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] font-mono text-slate-500"
+    className: "text-[10px] font-mono text-muted"
   }, fill(t('syringeAt'), {
     a: sr.totalVolume,
     b: sr.ratePerHr
@@ -3961,7 +3962,7 @@ function VasopressorCard({
   }, w > 0 ? fmt(sr.multiplier * w) : '—'), /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-slate-400"
   }, "mL"), /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] text-slate-500 font-mono"
+    className: "text-[11px] text-muted font-mono"
   }, "＝ ", sr.multiplierLabel)), /*#__PURE__*/React.createElement("div", {
     className: "text-[11px] text-slate-400 mt-1.5 leading-relaxed"
   }, fill(t('dilute'), {
@@ -3970,7 +3971,7 @@ function VasopressorCard({
   })), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 pt-2 border-t border-slate-800 flex items-baseline justify-between gap-2 flex-wrap"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-[11px] text-slate-500 font-mono"
+    className: "text-[11px] text-muted font-mono"
   }, sr.ratePerHr, " mL/hr ="), /*#__PURE__*/React.createElement("div", {
     className: "flex items-baseline gap-1"
   }, /*#__PURE__*/React.createElement("span", {
@@ -3978,7 +3979,7 @@ function VasopressorCard({
   }, fmt(syringeDose)), /*#__PURE__*/React.createElement("span", {
     className: "text-[11px] text-slate-400 font-mono"
   }, "μg/kg/min"))), /*#__PURE__*/React.createElement("div", {
-    className: "mt-1.5 text-[10px] text-slate-600 font-mono"
+    className: "mt-1.5 text-[10px] text-muted font-mono"
   }, "\xD72 mL/hr = ", fmt(syringeDose * 2), "．\xD75 mL/hr = ", fmt(syringeDose * 5), " μg/kg/min")), vp.monitor && /*#__PURE__*/React.createElement(MonitorList, {
     items: vp.monitor,
     color: vp.color
@@ -4578,7 +4579,7 @@ function EnergyCard({
     color: "amber",
     options: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ value: String(n), label: String(n) }))
   }), /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] text-slate-500 mt-1.5 leading-snug"
+    className: "text-[10px] text-muted mt-1.5 leading-snug"
   }, S.bcsD[bcsN])), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 gap-3 items-start"
   }, /*#__PURE__*/React.createElement(NumField, {
@@ -4596,7 +4597,7 @@ function EnergyCard({
     color: "amber",
     options: [{ value: 'auto', label: S.bAuto }, { value: 'cur', label: S.bCur }, { value: 'ideal', label: S.bIdeal }]
   }), /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] text-slate-600 mt-1 font-mono leading-tight"
+    className: "text-[10px] text-muted mt-1 font-mono leading-tight"
   }, S.basisHint))), ok && /*#__PURE__*/React.createElement(Warn, {
     tone: useIdeal ? 'amber' : 'slate'
   }, fill(useIdeal ? S.usingIdeal : S.usingCur, { v: nf(wUse, 2) })), !rabbit && /*#__PURE__*/React.createElement(Seg, {
@@ -4640,7 +4641,7 @@ function EnergyCard({
   }, /*#__PURE__*/React.createElement("table", {
     className: "w-full text-[12px] font-mono"
   }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", {
-    className: "text-[10px] tracking-wider text-slate-500 border-b border-slate-800 align-bottom"
+    className: "text-[10px] tracking-wider text-muted border-b border-slate-800 align-bottom"
   }, /*#__PURE__*/React.createElement("th", {
     className: "px-2 py-1.5 text-left font-semibold whitespace-nowrap"
   }, S.colItem), /*#__PURE__*/React.createElement("th", {
@@ -4648,15 +4649,15 @@ function EnergyCard({
   }, S.colKcal), /*#__PURE__*/React.createElement("th", {
     className: `${cell} font-semibold`
   }, S.colDay, /*#__PURE__*/React.createElement("div", {
-    className: "text-[9px] text-slate-600 font-normal"
+    className: "text-[9px] text-muted font-normal"
   }, unitTxt)), /*#__PURE__*/React.createElement("th", {
     className: `${cell} font-semibold`
   }, S.colMeal, /*#__PURE__*/React.createElement("div", {
-    className: "text-[9px] text-slate-600 font-normal"
+    className: "text-[9px] text-muted font-normal"
   }, unitTxt)), showCri && /*#__PURE__*/React.createElement("th", {
     className: `${cell} font-semibold`
   }, S.colCri, /*#__PURE__*/React.createElement("div", {
-    className: "text-[9px] text-slate-600 font-normal"
+    className: "text-[9px] text-muted font-normal"
   }, "mL/hr")))), /*#__PURE__*/React.createElement("tbody", {
     className: "divide-y divide-slate-800/60"
   }, rows.map(r => /*#__PURE__*/React.createElement("tr", {
@@ -4788,7 +4789,7 @@ function HeadTraumaSection({
     E('div', { className: 'mt-4 rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4 space-y-3' },
       E('div', null,
         E('h3', { className: 'font-display text-lg font-semibold leading-tight' }, S.mgcs),
-        E('p', { className: 'text-[11px] text-slate-500 mt-1 leading-relaxed' }, S.mgcsSub)),
+        E('p', { className: 'text-[11px] text-muted mt-1 leading-relaxed' }, S.mgcsSub)),
       E('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
         keys.map(k => E(SelectField, {
           key: k,
@@ -4799,8 +4800,8 @@ function HeadTraumaSection({
         }))),
       E('div', { className: 'flex items-baseline gap-3 flex-wrap' },
         E('span', { className: 'text-xs text-slate-400' }, S.score),
-        E('span', { className: `font-mono text-3xl font-bold num-glow ${done ? colorMap[bandColor].accent : 'text-slate-600'}` }, done ? total : '—'),
-        E('span', { className: 'font-mono text-sm text-slate-500' }, '/ 18'),
+        E('span', { className: `font-mono text-3xl font-bold num-glow ${done ? colorMap[bandColor].accent : 'text-muted'}` }, done ? total : '—'),
+        E('span', { className: 'font-mono text-sm text-muted' }, '/ 18'),
         done && E('span', { className: `text-sm font-semibold ${colorMap[bandColor].text}` }, S[band]))));
 }
 function BigStat({
@@ -4823,7 +4824,7 @@ function BigStat({
   }, value), /*#__PURE__*/React.createElement("span", {
     className: "font-mono text-sm text-slate-400"
   }, unit)), /*#__PURE__*/React.createElement("div", {
-    className: "text-[11px] text-slate-500 font-mono mt-1.5 leading-relaxed"
+    className: "text-[11px] text-muted font-mono mt-1.5 leading-relaxed"
   }, sub));
 }
 function DefibCard({
@@ -4852,7 +4853,7 @@ function DefibCard({
   }, w > 0 ? `${fmt(low)}–${fmt(high)}` : '—'), /*#__PURE__*/React.createElement("span", {
     className: "font-mono text-sm text-slate-400"
   }, "J")), /*#__PURE__*/React.createElement("div", {
-    className: "text-[11px] text-slate-500 font-mono mt-1"
+    className: "text-[11px] text-muted font-mono mt-1"
   }, rangeLabel), overCap && /*#__PURE__*/React.createElement("div", {
     className: "mt-1.5 text-[11px] text-amber-300 leading-snug"
   }, fill(t('defibCap'), {
@@ -4882,11 +4883,11 @@ function NumField({
     value: value,
     placeholder: placeholder || '—',
     onChange: e => onChange(e.target.value),
-    className: "w-full min-w-0 bg-transparent outline-none font-mono text-base text-slate-100 placeholder-slate-600"
+    className: "w-full min-w-0 bg-transparent outline-none font-mono text-base text-slate-100 placeholder-slate-500"
   }), unit && /*#__PURE__*/React.createElement("span", {
-    className: "text-[11px] font-mono text-slate-500 shrink-0"
+    className: "text-[11px] font-mono text-muted shrink-0"
   }, unit)), hint && /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] text-slate-600 mt-0.5 font-mono leading-tight"
+    className: "text-[10px] text-muted mt-0.5 font-mono leading-tight"
   }, hint));
 }
 function SelectField({
@@ -4958,7 +4959,7 @@ function Formula({
   }), /*#__PURE__*/React.createElement("span", {
     className: "text-[10px] font-mono uppercase tracking-[0.18em] text-slate-400 font-bold"
   }, title)), steps.length === 0 ? /*#__PURE__*/React.createElement("div", {
-    className: "px-3 py-3 text-[11px] text-slate-600 font-mono"
+    className: "px-3 py-3 text-[11px] text-muted font-mono"
   }, t('formulaEmpty')) : /*#__PURE__*/React.createElement("ol", {
     className: "divide-y divide-slate-800/60"
   }, steps.map((s, i) => /*#__PURE__*/React.createElement("li", {
@@ -4995,7 +4996,7 @@ function CalcCard({
   }, title), /*#__PURE__*/React.createElement("p", {
     className: `text-xs ${c.text} font-mono mt-0.5`
   }, cn), sub && /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-slate-500 mt-1 leading-relaxed"
+    className: "text-[11px] text-muted mt-1 leading-relaxed"
   }, sub))), /*#__PURE__*/React.createElement("div", {
     className: "p-4 space-y-4"
   }, children));
@@ -5198,21 +5199,21 @@ function LabImportCard() {
   },
     d.url
       ? E('img', { src: d.url, alt: '', className: 'h-9 w-auto rounded border border-slate-800' })
-      : E('div', { className: 'h-9 w-7 rounded border border-slate-800 bg-slate-900 flex items-center justify-center text-[10px] font-mono text-slate-500' }, 'Aa'),
+      : E('div', { className: 'h-9 w-7 rounded border border-slate-800 bg-slate-900 flex items-center justify-center text-[10px] font-mono text-muted' }, 'Aa'),
     E('div', { className: 'min-w-0' },
       E('div', { className: 'text-[11px] font-mono text-slate-300 truncate max-w-[9rem]' }, d.name),
-      E('div', { className: 'text-[10px] font-mono text-slate-500' }, fill(t('ocrFound'), { n: d.found.length }))),
+      E('div', { className: 'text-[10px] font-mono text-muted' }, fill(t('ocrFound'), { n: d.found.length }))),
     E('button', {
       onClick: () => setShowRaw(showRaw === d.id ? '' : d.id),
-      className: 'text-[10px] font-mono text-slate-500 hover:text-slate-300 px-1'
+      className: 'text-[10px] font-mono text-muted hover:text-slate-300 px-1'
     }, 'T'),
     E('button', {
       onClick: () => removeDoc(d.id),
-      className: 'text-[13px] font-mono text-slate-500 hover:text-red-300 px-1'
+      className: 'text-[13px] font-mono text-muted hover:text-red-300 px-1'
     }, '×')))) : null;
 
   const rawPre = showRaw ? E('pre', {
-    className: 'text-[10px] font-mono text-slate-500 bg-slate-950/70 border border-slate-800 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap max-h-48'
+    className: 'text-[10px] font-mono text-muted bg-slate-950/70 border border-slate-800 rounded-lg p-2 overflow-x-auto whitespace-pre-wrap max-h-48'
   }, (docs.find(d => d.id === showRaw) || {}).text || '') : null;
 
   // 用 div 而非 label：數值欄是可編輯的 input，
@@ -5257,10 +5258,10 @@ function LabImportCard() {
           onChange: e => setEdit(r.key, e.target.value),
           className: `w-20 shrink-0 bg-slate-950/70 border rounded px-1.5 py-1 font-mono text-sm font-bold outline-none transition-colors ${edited ? 'border-emerald-500/60 text-emerald-200' : r.conflict ? 'border-red-500/50 text-red-300' : ok && !suspect ? 'border-slate-700 text-indigo-200 focus:border-indigo-500/60' : 'border-amber-500/50 text-amber-300'}`
         }),
-        E('span', { className: 'text-[10px] font-mono text-slate-500 shrink-0' }, r.unit),
+        E('span', { className: 'text-[10px] font-mono text-muted shrink-0' }, r.unit),
         r.flag && r.flag.issue === 'ok' ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrCheckedTip') }, t('ocrChecked')) : null,
         E('span', {
-          className: 'ml-auto text-[10px] font-mono text-slate-600 truncate max-w-[40%] text-right',
+          className: 'ml-auto text-[10px] font-mono text-muted truncate max-w-[40%] text-right',
           title: r.all.map(x => x.src + '：' + x.line).join('\n')
         }, r.all.length > 1 ? r.all.map(x => x.src).join(', ') : r.line)),
       notes.length ? E('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 pl-6' }, ...notes) : null
@@ -7292,7 +7293,7 @@ function AcidBaseCard({
     className: "grid grid-cols-2 sm:grid-cols-3 gap-1.5"
   }, comps.map(x => /*#__PURE__*/React.createElement("div", {
     key: x.key,
-    className: `rounded px-2 py-1.5 border text-[11px] font-mono ${x.on ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-200' : 'border-slate-800 bg-slate-950/40 text-slate-600'}`
+    className: `rounded px-2 py-1.5 border text-[11px] font-mono ${x.on ? 'border-indigo-500/50 bg-indigo-500/10 text-indigo-200' : 'border-slate-800 bg-slate-950/40 text-muted'}`
   }, S['sqc_' + x.key], /*#__PURE__*/React.createElement("span", {
     className: "block font-bold"
   }, `${x.v > 0 ? '+' : ''}${nf(x.v, 1)}`)))), /*#__PURE__*/React.createElement("div", {
@@ -7456,9 +7457,9 @@ function DecisionFlow({
     key: i,
     className: "flex items-start gap-2 text-[11px] leading-relaxed"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "font-mono text-slate-600 shrink-0"
+    className: "font-mono text-muted shrink-0"
   }, String(i + 1).padStart(2, '0')), /*#__PURE__*/React.createElement("span", {
-    className: "text-slate-500 flex-1"
+    className: "text-muted flex-1"
   }, p.q), /*#__PURE__*/React.createElement("span", {
     className: "font-mono text-cyan-300 shrink-0 px-1.5 rounded bg-cyan-500/10 border border-cyan-500/30"
   }, p.a)))), !dx && node && /*#__PURE__*/React.createElement("div", {
@@ -7466,7 +7467,7 @@ function DecisionFlow({
   }, /*#__PURE__*/React.createElement("div", {
     className: "font-display text-lg font-semibold text-slate-100 leading-snug mb-1"
   }, l(node.q)), node.hint && /*#__PURE__*/React.createElement("div", {
-    className: "text-[11px] text-slate-500 mb-3 leading-relaxed"
+    className: "text-[11px] text-muted mb-3 leading-relaxed"
   }, l(node.hint)), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"
   }, node.opts.map((o, i) => {
@@ -7508,12 +7509,12 @@ function FlowResult({
   }, l(dx.desc)), subtypes && /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold"
+    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold"
   }, t('ecgSubtypes')), subtypes.map((s, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: "rounded-lg border border-slate-700 bg-slate-950/50 px-3 py-2 text-[12px] text-slate-300 leading-relaxed"
   }, s))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold mb-1.5"
+    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold mb-1.5"
   }, t('ecgAction')), /*#__PURE__*/React.createElement("ul", {
     className: "space-y-1"
   }, l(dx.action).map((a, i) => /*#__PURE__*/React.createElement("li", {
@@ -7522,7 +7523,7 @@ function FlowResult({
   }, /*#__PURE__*/React.createElement("span", {
     className: `${c.accent} shrink-0 font-mono`
   }, "▸"), /*#__PURE__*/React.createElement("span", null, a))))), drugs.length > 0 && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold mb-1.5"
+    className: "text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold mb-1.5"
   }, t('ecgRelatedDrugs')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1.5"
   }, drugs.map(d => /*#__PURE__*/React.createElement("span", {
@@ -7646,7 +7647,7 @@ function DrugDetailCard({
   }, /*#__PURE__*/React.createElement("span", {
     className: `${c.accent} font-mono text-[10px] uppercase tracking-wider mr-1.5`
   }, t('ecgIndication')), l(drug.indication)), dosing && dosing.concLabel && /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-slate-500 font-mono mb-2"
+    className: "text-[11px] text-muted font-mono mb-2"
   }, t('szConc'), " ", l(dosing.concLabel)), calcRows && calcRows.length === 0 ? /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-[11px] text-red-200 leading-relaxed"
   }, "⚠ ", fill(t('szNoDoseForSpecies'), {
@@ -7670,7 +7671,7 @@ function DrugDetailCard({
     }, /*#__PURE__*/React.createElement("span", {
       className: `font-mono text-xl font-bold ${c.accent} num-glow`
     }, w > 0 || r.fixed ? r.big : '—'), r.sub && /*#__PURE__*/React.createElement("span", {
-      className: "text-[11px] text-slate-500 font-mono"
+      className: "text-[11px] text-muted font-mono"
     }, w > 0 || r.fixed ? r.sub : ''), /*#__PURE__*/React.createElement("span", {
       className: "ml-auto text-[10px] font-mono text-slate-400 px-1.5 py-0.5 bg-slate-800 rounded"
     }, d.route)));
@@ -7721,7 +7722,7 @@ function DrugSections({
   }), /*#__PURE__*/React.createElement("h2", {
     className: "font-display text-xl font-semibold"
   }, t(titleKey))), /*#__PURE__*/React.createElement("p", {
-    className: "text-[11px] text-slate-500 mb-3 leading-relaxed"
+    className: "text-[11px] text-muted mb-3 leading-relaxed"
   }, t(noteKey)), classes.map(cls => {
     const list = drugs.filter(d => d.cls === cls.key);
     if (list.length === 0) return null;
@@ -8143,7 +8144,7 @@ function CprTimer({
     E('span', { className: 'w-1.5 h-10 bg-red-500 rounded-full shrink-0 mt-0.5' }),
     E('div', null,
       E('h3', { className: 'font-display text-lg font-semibold leading-tight' }, S.title),
-      E('p', { className: 'text-[11px] text-slate-500 mt-1 leading-relaxed' }, S.sub)));
+      E('p', { className: 'text-[11px] text-muted mt-1 leading-relaxed' }, S.sub)));
   if (!cpr) {
     return E('section', { className: 'rounded-xl border-2 border-red-500/40 bg-red-500/5 overflow-hidden' }, head,
       E('div', { className: 'p-4 space-y-2' },
@@ -8157,7 +8158,7 @@ function CprTimer({
   const over = running && st.cycleLeft <= 0;
   // 手機上三格並排，給藥按鈕才不會被擠到畫面外
   const statBox = (label, value, cls, sub) => E('div', { className: `rounded-lg border border-slate-800 bg-slate-950/60 p-2 sm:p-3 min-w-0 ${cls || ''}` },
-    E('div', { className: 'text-[10px] font-mono uppercase tracking-wider text-slate-500 truncate' }, label),
+    E('div', { className: 'text-[10px] font-mono uppercase tracking-wider text-muted truncate' }, label),
     E('div', { className: 'font-mono text-2xl sm:text-3xl font-bold num-glow mt-0.5' }, value),
     sub && E('div', { className: 'text-[10px] sm:text-[11px] font-mono mt-0.5 leading-tight' }, sub));
   return E('section', { className: 'rounded-xl border-2 border-red-500/40 bg-red-500/5 overflow-hidden' }, head,
@@ -8166,17 +8167,17 @@ function CprTimer({
         statBox(S.elapsed, mmss(st.elapsed), 'text-red-300', running ? null : E('span', { className: 'text-emerald-300' }, S.ended)),
         statBox(fill(S.cycle, { n: st.cycleNo }), over ? `+${mmss(-st.cycleLeft)}` : mmss(st.cycleLeft),
           over ? 'text-red-200 border-red-500/60 bg-red-500/20 animate-pulse' : 'text-amber-300',
-          E('span', { className: over ? 'text-red-200 font-bold' : 'text-slate-500' }, over ? S.checkNow : S.nextCheck)),
+          E('span', { className: over ? 'text-red-200 font-bold' : 'text-muted' }, over ? S.checkNow : S.nextCheck)),
         statBox(S.sinceEpi, st.sinceEpi == null ? '—' : mmss(st.sinceEpi), EPI_TONE[st.epiState],
           E('span', null, { none: S.noEpi, wait: S.epiWait, ok: S.epiOk, due: S.epiDue }[st.epiState]))),
       E('div', null,
-        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold mb-1.5' }, S.drugs),
+        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold mb-1.5' }, S.drugs),
         E('div', { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2' }, acts.drugs.map(a => btn(a, () => add(a.k, a.dose))))),
       E('div', null,
-        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold mb-1.5' }, S.procs),
+        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold mb-1.5' }, S.procs),
         E('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2' }, acts.procs.map(a => btn(a, () => add(a.k, a.dose))))),
       E('div', null,
-        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-slate-500 font-bold mb-1.5' }, S.end),
+        E('div', { className: 'text-[10px] font-mono uppercase tracking-[0.18em] text-muted font-bold mb-1.5' }, S.end),
         running
           ? E('div', { className: 'grid grid-cols-2 gap-2' },
             btn({ k: 'rosc', tone: 'emerald' }, () => finish('rosc')),
@@ -8198,7 +8199,7 @@ function CprTimer({
         E('ol', { className: 'divide-y divide-slate-800/60 max-h-72 overflow-y-auto' },
           cpr.events.slice().reverse().map((e, i) => E('li', { key: cpr.events.length - i, className: 'px-3 py-1.5 flex items-baseline gap-3 text-[12px]' },
             E('span', { className: 'font-mono text-red-300 w-12 shrink-0 text-right' }, mmss(e.t - cpr.start)),
-            E('span', { className: 'font-mono text-slate-600 shrink-0' }, clock(e.t)),
+            E('span', { className: 'font-mono text-muted shrink-0' }, clock(e.t)),
             E('span', { className: 'text-slate-200' }, S.ev[e.k] || e.k),
             e.d && E('span', { className: 'font-mono text-[11px] text-slate-400' }, cprDoseText(cpr, e, S, t))))))));
 }
@@ -8262,7 +8263,7 @@ function CPRFlowView({
       key: k,
       className: "text-sm text-slate-200 flex gap-2"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "text-slate-500"
+      className: "text-muted"
     }, "\xB7"), /*#__PURE__*/React.createElement("span", null, a))))))), columns && /*#__PURE__*/React.createElement("div", {
       className: "grid grid-cols-1 sm:grid-cols-2 gap-3"
     }, columns.map((col, j) => /*#__PURE__*/React.createElement("ul", {
@@ -8342,7 +8343,7 @@ function ChecklistView({
       }, /*#__PURE__*/React.createElement("span", {
         className: `mt-0.5 w-5 h-5 shrink-0 rounded border-2 flex items-center justify-center font-mono text-xs transition-all ${isChecked ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'border-slate-600 text-transparent'}`
       }, "✓"), /*#__PURE__*/React.createElement("span", {
-        className: `text-sm leading-relaxed ${isChecked ? 'line-through text-slate-500' : 'text-slate-200'}`
+        className: `text-sm leading-relaxed ${isChecked ? 'line-through text-muted' : 'text-slate-200'}`
       }, item)));
     })));
   }));
@@ -8534,16 +8535,16 @@ function DoseSheet({
       E('div', null,
         E('h2', { className: 'font-display text-2xl font-bold' }, S.title),
         E('p', { className: 'font-mono text-sm text-emerald-300 mt-0.5' }, fill(S.info, { sp: t(species), w: has ? nf(w, 1) : '—', d: new Date().toLocaleString(lang === 'en' ? 'en-GB' : lang === 'ja' ? 'ja-JP' : 'zh-TW') })),
-        E('p', { className: 'text-[11px] text-slate-500 mt-1 no-print' }, S.sub)),
+        E('p', { className: 'text-[11px] text-muted mt-1 no-print' }, S.sub)),
       has && E('button', {
         onClick: () => window.print(),
         className: 'no-print px-4 py-2 rounded-lg border-2 border-emerald-500/50 bg-emerald-500/10 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/20'
       }, '🖨 ', S.print)),
     !has ? E('p', { className: 'mt-4 text-sm text-amber-300' }, S.noWeight) : E('div', { className: 'mt-2 overflow-x-auto' },
       E('table', { className: 'dose-table w-full text-[12px] leading-snug' },
-        E('thead', null, E('tr', { className: 'text-[10px] font-mono uppercase tracking-wider text-slate-500 text-left' }, head.map(k => E('th', { key: k, className: 'py-1 pr-2 font-normal' }, S[k])))),
+        E('thead', null, E('tr', { className: 'text-[10px] font-mono uppercase tracking-wider text-muted text-left' }, head.map(k => E('th', { key: k, className: 'py-1 pr-2 font-normal' }, S[k])))),
         E('tbody', null, sec(S.drugs, drugRows), sec(S.cri, criRows), sec(S.defib, defibRows), sec(S.fluids, fluidRows), sec(S.seizure, szRows)))),
-    has && E('p', { className: 'mt-4 text-[10px] text-slate-500' }, S.foot));
+    has && E('p', { className: 'mt-4 text-[10px] text-muted' }, S.foot));
 }
 function ReferencesSection() {
   const [open, setOpen] = useState(false);
@@ -8574,7 +8575,7 @@ function ReferencesSection() {
   }), /*#__PURE__*/React.createElement("h2", {
     className: "font-display text-lg font-semibold"
   }, "References"), /*#__PURE__*/React.createElement("span", {
-    className: "text-xs text-slate-500 font-mono"
+    className: "text-xs text-muted font-mono"
   }, REFERENCES.guidelines.length + REFERENCES.textbooks.length + REFERENCES.topics.length, " ", t('refsSources'))), /*#__PURE__*/React.createElement(ChevronDown, {
     className: `w-5 h-5 shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-slate-300' : 'text-slate-400'}`
   })), /*#__PURE__*/React.createElement("div", {
@@ -8582,7 +8583,7 @@ function ReferencesSection() {
   }, groups.map((g, gi) => /*#__PURE__*/React.createElement("div", {
     key: g.key
   }, /*#__PURE__*/React.createElement("div", {
-    className: "text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-2 mt-1"
+    className: "text-[10px] font-mono uppercase tracking-[0.2em] text-muted mb-2 mt-1"
   }, g.title), /*#__PURE__*/React.createElement("ol", {
     className: "space-y-2"
   }, g.items.map((ref, i) => {
@@ -8593,13 +8594,13 @@ function ReferencesSection() {
       key: i,
       className: "flex gap-3 text-xs leading-relaxed"
     }, /*#__PURE__*/React.createElement("span", {
-      className: "font-mono text-slate-500 shrink-0 w-6 text-right"
+      className: "font-mono text-muted shrink-0 w-6 text-right"
     }, "[", n, "]"), /*#__PURE__*/React.createElement("div", {
       className: "flex-1"
     }, /*#__PURE__*/React.createElement("div", {
       className: "text-slate-300"
     }, ref.cite), ref.note && /*#__PURE__*/React.createElement("div", {
-      className: "text-slate-500 mt-0.5 italic"
+      className: "text-muted mt-0.5 italic"
     }, "\u2014 ", l(ref.note))));
   }))))));
 }
