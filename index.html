@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- 排版樣式（Tailwind）。新增或更換 class 後要重跑 node tools/build-css.mjs，否則新 class 沒有樣式 -->
-  <link rel="stylesheet" href="vendor/tailwind.css?v=9e3a8ef1">
+  <link rel="stylesheet" href="vendor/tailwind.css?v=b2644fda">
 
   <style>
     html, body { margin: 0; background: #0a0d14; color: #e2e8f0; }
@@ -463,7 +463,10 @@ const UI = {
   ocrIss_o2: { zh: 'PaO₂ 與 SO₂ 對不起來（氧解離曲線），至少一個讀錯', en: 'PaO₂ and SO₂ do not fit the oxygen dissociation curve — at least one is misread', ja: 'PaO₂ と SO₂ が酸素解離曲線に合いません — 少なくとも 1 つが誤読' },
   ocrIss_lowconf: { zh: '這個數字辨識信心低，請對照報告', en: 'low recognition confidence — check against the report', ja: 'この数字は認識の信頼度が低い — 原本と照合してください' },
   ocrChecked: { zh: '✓ 互相吻合', en: '✓ consistent', ja: '✓ 整合' },
+  ocrZoomed: { zh: '✓ 放大核對', en: '✓ zoom-checked', ja: '✓ 拡大確認' },
+  ocrZoomedTip: { zh: '從原圖把這個數值單獨放大重讀，數字個數與小數點位置都相符', en: 'Re-read enlarged from the original image; digit count and decimal position both match', ja: '元画像から拡大して再読み取りし、桁数と小数点の位置が一致しました' },
   ocrCheckedTip: { zh: 'pH、PaCO₂、HCO₃⁻（以及 BE）彼此符合酸鹼公式，讀錯的機會很低', en: 'pH, PaCO₂, HCO₃⁻ (and BE) fit the acid–base equations together, so a misread is unlikely', ja: 'pH・PaCO₂・HCO₃⁻（および BE）が酸塩基の式で互いに整合しており、誤読の可能性は低い' },
+  ocrDiffer: { zh: '每次讀到的數字不同（{v}），請對照報告', en: 'Scans disagree ({v}) — check the report', ja: '読み取りごとに値が異なります（{v}）。報告書で確認してください' },
   ocrFix: { zh: '改成 {v}', en: 'Use {v}', ja: '{v} に修正' },
   ocrDerived_ph_pco2: { zh: '報告上沒讀到，由 pH、PaCO₂ 推算', en: 'not read — calculated from pH and PaCO₂', ja: '読み取れず、pH と PaCO₂ から計算' },
   ocrDerived_ph_hco3: { zh: '報告上沒讀到，由 pH、HCO₃⁻ 推算', en: 'not read — calculated from pH and HCO₃⁻', ja: '読み取れず、pH と HCO₃⁻ から計算' },
@@ -2466,13 +2469,13 @@ const LAB_ANALYTES = [
   // 因此只在找不到真正的 HCO₃⁻ 時才用 tCO₂ 當替代
   { key: 'hco3', re: /(?:^|[^A-Za-z])(?:[ce]?HC[O0]\s*[3sS]|HCO₃|BICARB(?:ONATE)?)|重碳酸(?:根|鹽)?|碳酸氫(?:根|鹽)|碳酸氫離子|重炭酸/i, alt: /(?:^|[^A-Za-z])[ce]?[tr]?C[O0]\s*[2z](?![A-Za-z0-9])|總二氧化碳/i, min: 1, max: 60, unit: 'mmol/L' },
   // 同一張報告常同時印 BE(ecf) 與 BE(b)；酸鹼卡的半定量分析用的是細胞外液 BE
+  // fuzzy：常見的誤認標籤（Na 讀成 Ne、pH 讀成 oH），讀到的值要能與其他項目互相吻合，否則請人確認
   // BE 標籤區分大小寫：模糊照片的亂碼裡常出現英文單字 be
   { key: 'be', re: /(?:^|[^A-Za-z])(?:ABE|SBE|cBase|BE\s*\(?\s*(?:[eE][cC][fFtT]|[bB])?\s*\)?|BASE\s*EXCESS|Base\s*[eE]xcess)(?![A-Za-z])|鹼(?:基)?(?:過剩|超量|過量)|剩餘鹼|鹼餘|塩基過剰/, prefer: /ecf|ect|SBE|細胞外/i, min: -45, max: 45, unit: 'mmol/L', signed: true },
   { key: 'pco2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*C\s*[O0]\s*2|PCO₂|二氧化碳分壓|炭酸ガス分圧/i, min: 5, max: 150, unit: 'mmHg' },
   { key: 'po2', re: /(?:^|[^A-Za-z])p\s*[av]?\s*[O0]\s*2|PO₂|氧分壓|酸素分圧/i, min: 10, max: 600, unit: 'mmHg' },
   { key: 'so2', re: /(?:^|[^A-Za-z])c?[s$]\s*a?\s*[O0]\s*2|SO₂|氧飽和度|酸素飽和度/i, min: 30, max: 100, unit: '%' },
-  { key: 'ph', re: /(?:^|[^A-Za-z])pH(?:(?![A-Za-z])|(?=[vw]en\)))|酸鹼值|酸鹼度|血液酸鹼|水素イオン/i, min: 6.5, max: 8.0, unit: '' },
-  // fuzzy：常見的誤認標籤（Na 讀成 Ne），讀到的值一律請人確認
+  { key: 'ph', re: /(?:^|[^A-Za-z])pH(?:(?![A-Za-z])|(?=[vw]en\)))|酸鹼值|酸鹼度|血液酸鹼|水素イオン/i, fuzzy: /(?:^|[^A-Za-z])[oO0]H(?![A-Za-z(\[])/, min: 6.5, max: 8.0, unit: '' },
   { key: 'na', re: /(?:^|[^A-Za-z])Na\s*\+?(?![A-Za-z])|鈉離子|鈉|ナトリウム/i, fuzzy: /(?:^|[^A-Za-z])Ne(?![A-Za-z])/, min: 90, max: 200, unit: 'mEq/L' },
   // K/uL、K/μL 是血球計數的單位，不是鉀
   { key: 'k', re: /(?:^|[^A-Za-z])K\s*\+?(?![A-Za-z]|\s*\/)|鉀離子|鉀|カリウム/i, min: 1, max: 12, unit: 'mEq/L' },
@@ -2649,13 +2652,14 @@ function labMeanConf(conf) {
 // 解析整段 OCR 文字 → [{ key, value, raw, line, inRange, from, lowConf }]
 // conf（選填）：與 text 逐行對應，每行為 [{ raw, c }]，c 為 Tesseract 的字詞信心
 function parseLabText(text, conf) {
-  const lines = [], lowAt = [];
+  const lines = [], lowAt = [], lineNo = [];
   const mean = labMeanConf(conf);
   const poor = mean !== null && mean < LAB_POOR_CONF;
   String(text || '').split(/\r?\n/).forEach((l, i) => {
     const t = l.trim();
     if (t.length <= 1) return;
     lines.push(t);
+    lineNo.push(i);
     lowAt.push(new Set(((conf && conf[i]) || []).filter(w => w.c < LAB_LOW_CONF).map(w => w.raw)));
   });
   const header = lines.map(l => LAB_HEADER_RE.test(l));
@@ -2680,6 +2684,7 @@ function parseLabText(text, conf) {
     found[a.key] = {
       key: a.key, value: v, raw: c.raw, line, label, inRange: v >= a.min && v <= a.max, min: a.min, max: a.max, unit: a.unit,
       from: isConv ? { value: c.v, unit: conv.unit } : null, alt: !!c.alt, before: !!c.before,
+      at: lineNo[idx], raws: c.parts || [c.raw], fuzzy: !!fuzzy,
       // 接回小數點的值看組成它的每一段數字的信心；補回小數或認錯標籤的也請人確認
       lowConf: poor || !!c.guess || !!fuzzy || (c.parts || [c.raw]).some(r => lowAt[idx].has(r))
     };
@@ -2868,6 +2873,11 @@ function mergeLabReads(reads) {
   reads.forEach((rows, pass) => rows.forEach(r => (byKey[r.key] = byKey[r.key] || []).push({ ...r, pass })));
   // 有一次讀到真正的 HCO₃⁻，另一次只讀到 tCO₂ 頂替時，不算兩次不一致
   for (const k in byKey) if (byKey[k].some(r => !r.alt)) byKey[k] = byKey[k].filter(r => !r.alt);
+  // 放大重讀已確定的項目：整頁掃描時少讀的小數點、少讀的數字不再拿來比較
+  for (const k in byKey) {
+    const z = byKey[k].find(r => r.sure);
+    if (z) byKey[k] = byKey[k].filter(r => r.value === z.value).map(r => ({ ...r, lowConf: false }));
+  }
   const pick = {}, settled = new Set();
   const distinct = k => [...new Map((byKey[k] || []).map(r => [r.value, r])).values()];
   // 先處理有生理關係可驗證的組合
@@ -2930,7 +2940,9 @@ function mergeLabReads(reads) {
       r = cands.slice().sort((x, y) => score(y) - score(x) || x.pass - y.pass)[0];
     }
     const agree = all.filter(x => x.value === r.value);
-    out.push({ ...r, lowConf: cands.length > 1 && !settled.has(a.key) ? true : agree.every(x => x.lowConf), passes: agree.length });
+    // others：各次讀到的其他合理數值（K 7.9 與 1.9），沒有佐證可以分辨時列給使用者選
+    const others = settled.has(a.key) ? [] : cands.filter(x => x.value !== r.value && x.inRange && !x.from).map(x => x.value).slice(0, 2);
+    out.push({ ...r, lowConf: cands.length > 1 && !settled.has(a.key) ? true : agree.every(x => x.lowConf), passes: agree.length, others });
   }
   return out;
 }
@@ -2957,10 +2969,11 @@ function preprocessImage(img, maxW, smooth) {
     gray[j] = g;
     sum += g;
   }
-  if (sum / N < 100) for (let j = 0; j < N; j++) gray[j] = 255 - gray[j];
+  c.inverted = sum / N < 100;
+  if (c.inverted) for (let j = 0; j < N; j++) gray[j] = 255 - gray[j];
   // 翻拍螢幕時，螢幕本身的像素格線會變成細密紋路，取背景時會被當成「亮點」而讓整格偏灰、
   // 辨識成一堆 i、l、|。先輕微模糊（約原圖 1 px）抹掉紋路，字的筆畫夠粗不受影響
-  const sm = smooth ? boxBlur(gray, W, H, Math.max(1, Math.round(scale))) : gray;
+  const sm = smooth ? boxBlur(gray, W, H, Math.max(1, Math.round(scale)) + (smooth === 2 ? 1 : 0)) : gray;
   // 背景亮度：先取局部最大值（把字抹掉），再做大範圍平均
   const r = Math.max(8, Math.round(Math.min(W, H) / 60));
   const bg = boxBlur(maxFilter(sm, W, H, r), W, H, r * 2);
@@ -3114,6 +3127,255 @@ function boxBlur(src, W, H, r) {
   return out;
 }
 
+// ── 放大重讀 ─────────────────────────────────────────────
+// 整頁一起辨識時，數字的小數點常只剩幾個淡淡的像素（3.9 → 39），並排的 1 也會少讀
+// （113 → 13）。因此整頁掃描找到每個數值的位置後，再從原圖把它單獨裁出、放大、
+// 各自調整對比，用兩種獨立的方法重讀：
+//   1. Tesseract 只認數字；
+//   2. 直接數筆畫（連通區塊）：有幾個數字、小數點在第幾個後面。
+// 兩者與第一輪互相印證才算確定（見 settleZoom）。
+
+const ZOOM_H = 44;   // 放大後的數字高度（px）
+// 裁出 box（原圖座標）→ { w, h, v: 0（墨）–255（底）}
+function zoomCrop(img, box, digitH, invert, smooth) {
+  const z = ZOOM_H / digitH, m = Math.round(ZOOM_H * 1.2);   // m：外圍多取一圈來估背景
+  const w = Math.round((box.x1 - box.x0) * z), h = Math.round((box.y1 - box.y0) * z);
+  const c = document.createElement('canvas');
+  c.width = w + 2 * m;
+  c.height = h + 2 * m;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.fillStyle = invert ? '#000' : '#fff';
+  g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(img, box.x0 - m / z, box.y0 - m / z, c.width / z, c.height / z, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let gray = new Float32Array(c.width * c.height);
+  for (let j = 0; j < gray.length; j++) {
+    const v = d[j * 4] * 0.299 + d[j * 4 + 1] * 0.587 + d[j * 4 + 2] * 0.114;
+    gray[j] = invert ? 255 - v : v;
+  }
+  if (smooth) gray = boxBlur(gray, c.width, c.height, 1);
+  const bg = boxBlur(maxFilter(gray, c.width, c.height, Math.round(ZOOM_H * 0.35)), c.width, c.height, Math.round(ZOOM_H * 0.7));
+  const q = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = (y + m) * c.width + x + m;
+    q[y * w + x] = Math.min(1, gray[j] / Math.max(1, bg[j]));
+  }
+  // 只看這一格的明暗：最深的筆畫對到黑，背景（過半的像素）對到白，淡色字也拉得開
+  const s = Float32Array.from(q).sort(), at = p => s[Math.floor(s.length * p)];
+  const lo = at(0.015), hi = at(0.6) - (at(0.9) - at(0.6)) * 0.5;
+  const v = new Uint8ClampedArray(w * h);
+  for (let j = 0; j < v.length; j++) v[j] = 255 * Math.max(0, Math.min(1, (q[j] - lo) / Math.max(0.02, hi - lo)));
+  return { w, h, v };
+}
+
+// 數筆畫 → { shapes, x0, x1, cuts }
+//   shapes：各種深淺門檻下的版型，D 數字、. 小數點、- 負號（例如 '-DD.D'）；兩個數字黏在一起的不列
+//   x0、x1：這個數值佔的範圍（間隔太大的雜點、旁邊的字不算）
+//   cuts：相鄰兩個數字之間的位置（小數點跟著前一個數字），給 zoomCanvas 把字距拉開用
+// seed：第一輪找到的範圍，由這裡往左右延伸
+function zoomShapes({ w, h, v }, seed) {
+  const shapes = [], spans = [], cutsOf = {};
+  for (const th of [85, 105, 125, 145, 165, 185]) {
+    const mark = new Uint8Array(w * h), comps = [], st = [];
+    for (let j = 0; j < v.length; j++) mark[j] = v[j] < th ? 1 : 0;
+    for (let j = 0; j < v.length; j++) {
+      if (mark[j] !== 1) continue;
+      const c = { x0: w, x1: 0, y0: h, y1: 0, n: 0 };
+      st.push(j);
+      mark[j] = 2;
+      while (st.length) {
+        const p = st.pop(), x = p % w, y = (p - x) / w;
+        c.n++;
+        c.x0 = Math.min(c.x0, x); c.x1 = Math.max(c.x1, x); c.y0 = Math.min(c.y0, y); c.y1 = Math.max(c.y1, y);
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
+          const k = yy * w + xx;
+          if (mark[k] === 1) { mark[k] = 2; st.push(k); }
+        }
+      }
+      comps.push(c);
+    }
+    const mid = (list, f) => list.map(f).sort((a, b) => a - b)[list.length >> 1];
+    const tall = comps.filter(c => c.y1 - c.y0 > ZOOM_H * 0.6 && c.y1 - c.y0 < ZOOM_H * 1.5 && c.x1 >= seed.x0 && c.x0 <= seed.x1);
+    if (!tall.length) continue;
+    const H = mid(tall, c => c.y1 - c.y0 + 1), base = mid(tall, c => c.y1), top = base - H;
+    const digits = [], small = [];
+    for (const c of comps) {
+      const cw = c.x1 - c.x0 + 1, ch = c.y1 - c.y0 + 1;
+      if (ch > H * 0.75 && ch < H * 1.3 && Math.abs(c.y1 - base) < H * 0.25) digits.push({ ...c, t: cw > H * 0.95 ? 'W' : 'D' });
+      else if (ch < H * 0.34 && cw < H * 0.4 && c.n >= H * H * 0.004 && c.y1 > base - H * 0.14 && c.y1 < base + H * 0.16) small.push({ ...c, t: '.' });
+      else if (ch < H * 0.3 && cw > H * 0.18 && cw < H * 0.65 && c.y0 > top + H * 0.35 && c.y1 < base - H * 0.15) small.push({ ...c, t: '-' });
+    }
+    digits.sort((a, b) => a.x0 - b.x0);
+    // 第一輪的範圍內全部要算（等寬字型的小數點前後很空，不能當成數字結束了），
+    // 再往兩側接：範圍外的字，間隔不超過半個字高才算同一個數值
+    const inSeed = digits.map((c, k) => (c.x0 + c.x1) / 2 >= seed.x0 && (c.x0 + c.x1) / 2 <= seed.x1 ? k : -1).filter(k => k >= 0);
+    if (!inSeed.length) continue;
+    const dotIn = (a, b) => small.find(c => c.t === '.' && c.x0 > a.x1 - 2 && c.x1 < b.x0 + 2);
+    const near = (a, b) => b.x0 - a.x1 < H * (dotIn(a, b) ? 0.75 : 0.55);
+    let i = inSeed[0], j = inSeed[inSeed.length - 1];
+    while (i > 0 && near(digits[i - 1], digits[i])) i--;
+    while (j + 1 < digits.length && near(digits[j], digits[j + 1])) j++;
+    const run = digits.slice(i, j + 1);
+    const minus = small.find(c => c.t === '-' && c.x1 < run[0].x0 && run[0].x0 - c.x1 < H * 0.45);
+    let shape = minus ? '-' : '';
+    run.forEach((c, k) => {
+      const n = run[k + 1];
+      // 空得放得下小數點、卻沒看到點：這個門檻看不清楚，記成 _，整個版型不採用
+      shape += c.t + (!n ? '' : dotIn(c, n) ? '.' : n.x0 - c.x1 > H * 0.6 ? '_' : '');
+    });
+    spans.push([minus ? minus.x0 : run[0].x0, run[run.length - 1].x1]);
+    if (!/^-?D+(?:\.D+)?$/.test(shape)) continue;
+    shapes.push(shape);
+    cutsOf[run.length] = run.slice(0, -1).map((c, k) => Math.round(((dotIn(c, run[k + 1]) || c).x1 + run[k + 1].x0) / 2));
+  }
+  if (!spans.length) return { shapes, x0: Math.floor(seed.x0), x1: Math.ceil(seed.x1), cuts: [] };
+  return { shapes, x0: Math.floor(Math.min(seed.x0, ...spans.map(p => p[0]))), x1: Math.ceil(Math.max(seed.x1, ...spans.map(p => p[1]))), cuts: cutsOf[Math.max(0, ...Object.keys(cutsOf).map(Number))] || [] };
+}
+
+// 給 Tesseract 看的圖：範圍外塗白、淡色加深（小數點才夠黑）、橫向拉寬。
+// gap：在每個 cuts 的位置多空出的寬度 — 並排的 1（113）太近時 Tesseract 會少讀一個，拉開就讀得到
+function zoomCanvas({ w, h, v }, { x0, x1, cuts }, gamma, stretch, gap) {
+  const pad = Math.round(ZOOM_H * 0.6), edge = Math.round(ZOOM_H * 0.12);
+  const a = Math.max(0, x0 - edge), b = Math.min(w, x1 + edge + 1);
+  const cols = [];   // 輸出的每一行取自原圖的哪一行，-1 為空白
+  for (let x = a; x < b; x++) {
+    if (gap && cuts.includes(x)) for (let k = 0; k < gap; k++) cols.push(-1);
+    cols.push(x);
+  }
+  const n = Math.max(1, cols.length);
+  const c = document.createElement('canvas');
+  c.width = n;
+  c.height = h;
+  const d = c.getContext('2d').createImageData(n, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = cols[x] < 0 ? 255 : 255 * Math.pow(v[y * w + cols[x]] / 255, gamma);
+    d.data[i + 3] = 255;
+  }
+  c.getContext('2d').putImageData(d, 0, 0);
+  const o = document.createElement('canvas');
+  o.width = Math.round(n * stretch) + 2 * pad;
+  o.height = h + 2 * pad;
+  const g = o.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, o.width, o.height);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(c, pad, pad, Math.round(n * stretch), h);
+  return o;
+}
+
+// 由重讀的文字、筆畫版型與第一輪的讀值定出數值 → { value, raw, sure } 或 null
+//   數字：個數要與筆畫相符，放大重讀的優先。只要有任何一次讀到不同的數字（K 7.2 與 1.2）就不算確定，
+//         不用多數決：同一種字型的 7 常每次都被看成 1。血氣三項之後還有 Henderson–Hasselbalch 可以分辨
+//         放大重讀沒有個數相符的（113 一直少讀一個 1）就用第一輪的，只當參考、不算確定
+//   小數點：辨識與筆畫都看到同一位置；只有一方看到時，要「沒有小數點就不合理」才算確定
+function settleZoom(a, texts, shapes, first) {
+  const clean = t => {
+    const m = String(t).replace(/\s+/g, '').replace(/[.\-]+$/, '').match(/^(-?)(\d{1,4})(?:\.(\d{1,3}))?$/);
+    return m ? { neg: !!m[1], d: m[2] + (m[3] || ''), p: m[3] ? m[2].length : 0 } : null;
+  };
+  const top = list => {
+    const n = new Map();
+    list.forEach(x => n.set(x, (n.get(x) || 0) + 1));
+    return [...n].sort((x, y) => y[1] - x[1])[0] || [null, 0];
+  };
+  const count = top(shapes.map(s => s.replace(/[^D]/g, '').length))[0];
+  const usable = list => list.map(clean).filter(x => x && (count === null || x.d.length === count));
+  const zoomed = usable(texts), all = [...zoomed, ...usable(first)];
+  if (!all.length) return null;
+  const d = top((zoomed.length ? zoomed : all).map(x => x.d))[0];
+  const same = all.filter(x => x.d === d), votes = same.length;
+  const rival = all.some(x => x.d !== d);
+  const seen = shapes.filter(s => s.replace(/[^D]/g, '').length === d.length);
+  const [ocrDot, ocrN] = top(same.filter(x => x.p).map(x => x.p));
+  const [inkDot, inkN] = top(seen.filter(s => s.includes('.')).map(s => s.replace('-', '').indexOf('.')));
+  const num = p => parseFloat(p ? d.slice(0, p) + '.' + d.slice(p) : d);
+  const fits = v => v >= a.min && v <= a.max;
+  const must = !fits(num(0)) || LAB_DECIMAL_KEYS[a.key] || a.key === 'ph';   // 沒有小數點就不合理
+  // 只有筆畫看到、而整數本身也合理（Na 142）：可能是雜點，不自作主張加小數點
+  const dot = ocrDot || (must ? inkDot : 0) || 0;
+  const dotSure = dot
+    ? (ocrDot && inkDot ? ocrDot === inkDot : (ocrN || inkN) >= 2 && must)
+    : !must && !inkN && !first.map(clean).some(x => x && x.p);   // 第一輪看過小數點就不能當作沒有
+  const neg = a.signed && (same.filter(x => x.neg).length * 2 >= same.length || seen.filter(s => s[0] === '-').length * 2 > seen.length);
+  const value = neg ? -num(dot) : num(dot);
+  return {
+    value, raw: dot ? d.slice(0, dot) + '.' + d.slice(dot) : d,
+    sure: count !== null && zoomed.length > 0 && votes >= 2 && !rival && dotSure && fits(value)
+  };
+}
+
+// 一個項目的重讀證據 → 與 parseLabText 相同格式的讀值；row 是第一輪的讀值
+function zoomRow(a, row, first, texts, shapes) {
+  const z = settleZoom(a, texts, shapes, first);
+  if (!z) return null;
+  // 標籤是猜的（Na 讀成 Ne）：數字再確定也請人確認
+  const sure = z.sure && !row.fuzzy;
+  // 放大後沒有新的證據、數值也和第一輪一樣：維持第一輪原本的判斷
+  if (!sure && !texts.some(x => /\d/.test(x)) && z.raw === row.raw) return null;
+  return {
+    ...row, value: z.value, raw: z.raw, raws: [z.raw], line: z.raw === row.raw ? row.line : row.line.replace(row.raws.join(' '), z.raw),
+    inRange: z.value >= a.min && z.value <= a.max, sure, lowConf: !sure
+  };
+}
+
+// 對每個讀到的項目做放大重讀，回傳與 parseLabText 相同格式的一組讀值
+// scans：[{ found, lines }]，lines 的字詞座標以縮放後的畫布為準（scale：畫布 / 原圖）
+async function rereadValues(worker, img, scans, scale, opts) {
+  const targets = [];
+  for (const a of LAB_ANALYTES) {
+    const boxes = [], first = [];
+    let row = null;
+    // 有真正的 HCO₃⁻ 時不看另一次掃描拿來頂替的 tCO₂（同一張報告上數值不同的另一列）
+    const hits = scans.map(s => [s, s.found.find(r => r.key === a.key)]).filter(([, f]) => f && !f.from);
+    for (const [s, f] of hits) {
+      if (f.alt && hits.some(([, x]) => !x.alt)) continue;
+      first.push((f.value < 0 ? '-' : '') + f.raw);
+      const words = (s.lines[f.at] || { words: [] }).words;
+      // 整個字只有數字才放大：黏著單位或高低旗標（7.21H）的放大後反而會把字母看成數字
+      const i = words.findIndex(w => w.b && f.raws.some(r => numberTokens(w.text, true).some(t => t.raw === r)));
+      if (i < 0 || !/^[-−–—~(\[|]*[\dOolIS|]+[.,]?[\dOolIS|]*[)\]|]*$/.test(words[i].text)) continue;
+      const last = f.raws.length > 1 && words[i + 1] ? words[i + 1] : words[i];
+      const next = words[words.indexOf(last) + 1], prev = words[i - 1];
+      const real = w => w && w.b && /[A-Za-z0-9\u4e00-\u9fff]{2}|%/.test(w.text);
+      boxes.push({ x0: words[i].b.x0, x1: last.b.x1, y0: words[i].b.y0, y1: words[i].b.y1, left: real(prev) ? prev.b.x1 : -Infinity, right: real(next) ? next.b.x0 : Infinity });
+      if (!row) row = f;
+    }
+    if (boxes.length) targets.push({ a, boxes, first, row });
+  }
+  if (!targets.length) return [];
+  const heights = targets.flatMap(t => t.boxes.map(b => b.y1 - b.y0)).sort((x, y) => x - y);
+  const H = heights[heights.length >> 1];
+  await worker.setParameters({ tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789.-' });
+  const out = [];
+  for (const [n, t] of targets.entries()) {
+    const texts = [];
+    let shapes = [];
+    let best = null;
+    // 高度離譜的框（黏到上下列）不用
+    const box = t.boxes.find(b => b.y1 - b.y0 > H * 0.6 && b.y1 - b.y0 < H * 1.6);
+    if (box) {
+      const cy = (box.y0 + box.y1) / 2;
+      const x0 = Math.max(box.x0 - H * 1.3, Math.min(box.x0, box.left + H * 0.15)), x1 = Math.min(box.x1 + H * 1.3, Math.max(box.x1, box.right - H * 0.15));
+      const area = { x0: x0 / scale, x1: x1 / scale, y0: (cy - H * 0.85) / scale, y1: (cy + H * 0.85) / scale };
+      const z = ZOOM_H / H;
+      const crop = zoomCrop(img, area, H / scale, opts.invert, opts.smooth);
+      const ink = zoomShapes(crop, { x0: (box.x0 - x0) * z, x1: (box.x1 - x0) * z });
+      shapes = ink.shapes;
+      for (const [gamma, stretch, gap] of [[1.8, 1.3, 0], [1.8, 1.3, Math.round(ZOOM_H * 0.2)], [1, 1, 0]]) {
+        const r = await worker.recognize(zoomCanvas(crop, ink, gamma, stretch, gap));
+        texts.push(r.data.text);
+        best = zoomRow(t.a, t.row, t.first, texts, shapes);
+        if (best && best.sure) break;
+      }
+    }
+    if (best) out.push(best);
+    if (opts.onProgress) opts.onProgress((n + 1) / targets.length);
+  }
+  return out;
+}
+
 // 辨識的各次掃描：前處理方式 × Tesseract 版面模式。不同照片適合的模式差很多
 // （整塊文字模式 PSM 6 對一般報告與螢幕最好；有格線的紙本表格常要靠零散文字模式 PSM 11
 // 再依座標重建各列），所以每張都掃兩次，再用 mergeLabReads 依生理關係與一致性挑選。
@@ -3123,16 +3385,26 @@ function boxBlur(src, W, H, r) {
 //   兩次都不抹；同樣讀得太少時才補一次抹過的（萬一是被誤判成截圖的照片）。
 // weight：進度條上各次掃描所佔的比例
 // 注意：去除框線但不先抹螢幕紋路、再用自動版面（PSM 3）會讓 Tesseract 在翻拍螢幕的照片上算不完
+// 是否需要補掃：reads 依掃描順序，逾時的那次是 null
+function labNeedFallback(reads) {
+  const n = i => (reads[i] ? reads[i].length : 0);
+  return n(1) < n(0) / 2 || n(0) + n(1) === 0;
+}
+// 每次都只讀到零星幾項：螢幕紋路比預期粗（拍得近、裁切過），加強抹掉紋路再掃一次
+function labNeedStrong(reads) {
+  return Math.max(...reads.map(r => (r ? r.length : 0))) < 5;
+}
 const LAB_PASSES = {
   photo: [
     { smooth: true, lines: true, psm: '6', rows: false, weight: 0.45 },
     { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
-    { smooth: true, lines: true, psm: '11', rows: true, weight: 0.1, fallback: true }
+    { smooth: true, lines: true, psm: '11', rows: true, weight: 0.05, fallback: labNeedFallback },
+    { smooth: 2, lines: true, psm: '6', rows: false, weight: 0.05, fallback: labNeedStrong }
   ],
   screenshot: [
     { smooth: false, lines: true, psm: '6', rows: false, weight: 0.45 },
     { smooth: false, lines: true, psm: '11', rows: true, weight: 0.45 },
-    { smooth: true, lines: true, psm: '6', rows: false, weight: 0.1, fallback: true }
+    { smooth: true, lines: true, psm: '6', rows: false, weight: 0.1, fallback: labNeedFallback }
   ]
 };
 
@@ -3159,31 +3431,28 @@ function labIsScreenshot(img) {
   }
   return best / (W * H) > LAB_SCREENSHOT_FLAT;
 }
-// 是否需要補掃：reads 依掃描順序，逾時的那次是 null
-const labNeedFallback = reads => {
-  const n = i => (reads[i] ? reads[i].length : 0);
-  return n(1) < n(0) / 2 || n(0) + n(1) === 0;
-};
 
 // 單次掃描的時間上限：少數照片會讓 Tesseract 的版面分析陷入極慢的計算，
 // 超過就放棄這一次、換下一種掃描，不讓整個畫面卡住
 const LAB_PASS_TIMEOUT = 40000;
+// 放大重讀在進度條上佔的比例
+const LAB_ZOOM_WEIGHT = 0.2;
 
 // 整個辨識流程 → { text, found, mean }
 //   text：各次掃描的文字（顯示「原始辨識文字」用），found：合併後的讀值，mean：數字的平均辨識信心
 async function recognizeReport(Tesseract, img, lang, onProgress) {
   const PASSES = LAB_PASSES[labIsScreenshot(img) ? 'screenshot' : 'photo'];
-  let pass = 0, worker = null;
+  let pass = 0, worker = null, zooming = false;
   const done = () => PASSES.slice(0, pass).reduce((t, P) => t + P.weight, 0);
   const newWorker = () => Tesseract.createWorker(lang, 1, {
-    logger: m => { if (m.status === 'recognizing text' && onProgress && PASSES[pass]) onProgress(Math.min(1, done() + PASSES[pass].weight * m.progress)); }
+    logger: m => { if (m.status === 'recognizing text' && onProgress && PASSES[pass] && !zooming) onProgress(Math.min(1, done() + PASSES[pass].weight * m.progress) * (1 - LAB_ZOOM_WEIGHT)); }
   });
   const canvases = {};
-  const texts = [], reads = [], means = [];
+  const texts = [], reads = [], means = [], scans = [];
   try {
     for (; pass < PASSES.length; pass++) {
       const P = PASSES[pass];
-      if (P.fallback && !labNeedFallback(reads)) break;
+      if (P.fallback && !P.fallback(reads)) continue;
       const ck = P.smooth + '/' + P.lines;
       if (!canvases[ck]) { const c = preprocessImage(img, 2000, P.smooth); canvases[ck] = P.lines ? removeTableLines(c) : c; }
       if (!worker) worker = await newWorker();
@@ -3205,14 +3474,28 @@ async function recognizeReport(Tesseract, img, lang, onProgress) {
         clearTimeout(timer);
       }
       let lines;
-      if (P.rows) lines = rowsFromWords(data.words || []).map(r => ({ text: r.map(w => w.text).join(' '), words: r.map(w => ({ text: w.text, c: w.c })) }));
-      else lines = (data.lines || []).map(l => ({ text: l.text.replace(/\s+$/, ''), words: (l.words || []).map(w => ({ text: w.text, c: w.confidence })) }));
+      if (P.rows) lines = rowsFromWords(data.words || []).map(r => ({ text: r.map(w => w.text).join(' '), words: r.map(w => ({ text: w.text, c: w.c, b: { x0: w.x0, x1: w.x1, y0: w.cy - w.h / 2, y1: w.cy + w.h / 2 } })) }));
+      else lines = (data.lines || []).map(l => ({ text: l.text.replace(/\s+$/, ''), words: (l.words || []).map(w => ({ text: w.text, c: w.confidence, b: w.bbox })) }));
       const text = lines.map(l => l.text).join('\n');
       const conf = lines.map(l => l.words.flatMap(w => numberTokens(w.text, true).map(t => ({ raw: t.raw, c: w.c }))));
       texts.push(text);
       reads.push(parseLabText(text, conf));
       means.push(labMeanConf(conf));
+      scans.push({ found: reads[reads.length - 1], lines });
     }
+    // 放大重讀出錯不影響整頁掃描的結果
+    if (scans.length) try {
+      zooming = true;
+      if (!worker) worker = await newWorker();
+      const cv = Object.values(canvases)[0];
+      const zoomed = await rereadValues(worker, img, scans, cv.width / img.naturalWidth, {
+        smooth: PASSES === LAB_PASSES.photo, invert: cv.inverted,
+        onProgress: p => onProgress && onProgress(1 - LAB_ZOOM_WEIGHT * (1 - p))
+      });
+      // 整張都讀不清楚時，放大重讀也一律請人確認
+      const poor = !(Math.max(...means.filter(m => m !== null)) >= LAB_POOR_CONF);
+      reads.push(zoomed.map(r => poor ? { ...r, sure: false, lowConf: true } : r));
+    } catch (_) {}
   } finally {
     if (worker) await worker.terminate();
   }
@@ -5225,20 +5508,25 @@ function LabImportCard() {
     const issue = issueOf(r);
     const suspect = suspectOf(r) && !edited;
     const toggle = () => setPicked(p => ({ ...p, [r.key]: !p[r.key] }));
-    const fix = r.flag && r.flag.suggest !== undefined && isFinite(r.flag.suggest) && parseFloat(valOf(r)) !== r.flag.suggest
-      ? E('button', {
-          onClick: () => setEdit(r.key, String(r.flag.suggest)),
-          className: 'px-2 py-0.5 rounded border border-amber-500/50 bg-amber-500/10 text-[10px] font-mono text-amber-200 hover:bg-amber-500/20'
-        }, fill(t('ocrFix'), { v: r.flag.suggest }))
-      : null;
+    const useBtn = v => E('button', {
+      key: 'use' + v,
+      onClick: () => setEdit(r.key, String(v)),
+      className: 'px-2 py-0.5 rounded border border-amber-500/50 bg-amber-500/10 text-[10px] font-mono text-amber-200 hover:bg-amber-500/20'
+    }, fill(t('ocrFix'), { v }));
+    const suggest = r.flag ? r.flag.suggest : undefined;
+    const fix = suggest !== undefined && isFinite(suggest) && parseFloat(valOf(r)) !== suggest ? useBtn(suggest) : null;
+    // 各次掃描讀到不同數字、又沒有其他項目可以佐證：把其他讀法也列出來
+    const others = !edited && suspect && !r.conflict && r.all.length < 2 ? (r.others || []).filter(v => v !== suggest) : [];
     const notes = [
       edited ? note('text-emerald-400', t('ocrEdited'), ' ', r.value) : null,
       r.via && !edited ? note('text-amber-300', '⚠ ', t('ocrDerived_' + r.via)) : null,
       r.from && !edited ? note('text-amber-300', '⚠ ', fill(t('ocrConverted'), { v: r.from.value, u: r.from.unit })) : null,
       ok ? null : note('text-amber-400', '⚠ ', fill(t('ocrOutOfRange'), { a: r.min, b: r.max })),
       r.conflict && !edited ? note('text-red-300', '⚠ ', t('ocrConflict'), ' ', r.all.map(x => x.value).join(' / ')) : null,
-      issue ? note('text-amber-300', '⚠ ', fill(t('ocrIss_' + issue), { v: r.flag.suggest })) : null,
-      fix
+      issue === 'lowconf' && others.length ? note('text-amber-300', '⚠ ', fill(t('ocrDiffer'), { v: [r.value, ...others].join(' / ') }))
+        : issue ? note('text-amber-300', '⚠ ', fill(t('ocrIss_' + issue), { v: r.flag.suggest })) : null,
+      fix,
+      ...others.map(v => useBtn(v))
     ].filter(Boolean);
     return E('div', {
       key: r.key,
@@ -5259,7 +5547,8 @@ function LabImportCard() {
           className: `w-20 shrink-0 bg-slate-950/70 border rounded px-1.5 py-1 font-mono text-sm font-bold outline-none transition-colors ${edited ? 'border-emerald-500/60 text-emerald-200' : r.conflict ? 'border-red-500/50 text-red-300' : ok && !suspect ? 'border-slate-700 text-indigo-200 focus:border-indigo-500/60' : 'border-amber-500/50 text-amber-300'}`
         }),
         E('span', { className: 'text-[10px] font-mono text-muted shrink-0' }, r.unit),
-        r.flag && r.flag.issue === 'ok' ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrCheckedTip') }, t('ocrChecked')) : null,
+        r.flag && r.flag.issue === 'ok' ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrCheckedTip') }, t('ocrChecked'))
+          : r.sure && !edited && !issue ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrZoomedTip') }, t('ocrZoomed')) : null,
         E('span', {
           className: 'ml-auto text-[10px] font-mono text-muted truncate max-w-[40%] text-right',
           title: r.all.map(x => x.src + '：' + x.line).join('\n')

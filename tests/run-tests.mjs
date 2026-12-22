@@ -49,7 +49,7 @@ vm.runInContext(engineCode, E);
 const a = src.indexOf('const LAB_ANALYTES = ['), b = src.indexOf('let __tessPromise = null;');
 const O = {};
 vm.createContext(O);
-vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads; globalThis.needFallback = labNeedFallback;', O);
+vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads; globalThis.needFallback = labNeedFallback; globalThis.settle = settleZoom; globalThis.zoomRow = zoomRow; globalThis.shapes = zoomShapes; globalThis.analytes = LAB_ANALYTES;', O);
 
 // ── 1. 酸鹼判讀 vs 手算答案 ───────────────────────────────
 const C = JSON.parse(fs.readFileSync(new URL('acidbase-cases.json', here), 'utf8'));
@@ -232,9 +232,15 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
   const RP = JSON.parse(fs.readFileSync(new URL('ocr-real.json', here), 'utf8'));
   let ok = 0, okq = 0, wrong = 0, miss = 0, tot = 0;
   for (const ph of RP.photos) {
-    // 與 recognizeReport 相同：第三種掃描只在第二種讀到的不到第一種一半時才用
+    // passes 是實跑時真正做過的掃描；第三種只在第二種讀到的不到第一種一半時才會有
     const reads = ph.passes.map(p => O.parse(p.text, p.conf));
-    const found = O.merge(O.needFallback(reads) ? reads : reads.slice(0, 2));
+    if (O.needFallback(reads.slice(0, 2)) !== reads.length > 2) fail(`${ph.id}：補掃的條件與紀錄不符`);
+    // 第二輪：每個數值放大重讀的證據（辨識文字、筆畫版型），由同一段程式定出數值
+    const zoomed = Object.entries(ph.zoom || {}).map(([k, z]) => {
+      const row = reads.map(r => r.find(x => x.key === k)).find(Boolean);
+      return row && O.zoomRow(O.analytes.find(a => a.key === k), row, z.first, z.texts, z.shapes);
+    }).filter(Boolean);
+    const found = O.merge([...reads, zoomed]);
     const { flags } = O.cross(found);
     const got = Object.fromEntries(found.map(r => [r.key, r]));
     for (const [k, v] of Object.entries(ph.truth)) {
@@ -250,7 +256,70 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
     }
   }
   console.log(`  直接可用 ${ok}/${tot}，讀對但需確認 ${okq}，讀錯已標示 ${wrong}，漏讀 ${miss}`);
-  if (ok + okq < tot * 0.85) fail(`實拍照片讀對的比例 ${(100 * (ok + okq) / tot).toFixed(0)}% 低於 85%`);
+  if (ok < tot * 0.85) fail(`實拍照片直接可用的比例 ${(100 * ok / tot).toFixed(0)}% 低於 85%`);
+}
+
+// ── 6b. 放大重讀：證據不一致時不可標成確定 ─────────────────
+{
+  console.log('6b. 拍照讀值：放大重讀的判定');
+  const A = k => O.analytes.find(a => a.key === k);
+  const D = (s, n = 6) => Array(n).fill(s);
+  const cases = [
+    // [說明, 項目, 放大辨識, 筆畫版型, 第一輪, 預期值, 是否確定]
+    ['小數點只有筆畫看到，整數不合理 → 採用', 'k', ['39'], ['D', 'D.D', 'D.D', 'D.D', 'DD'], ['39', '39'], 3.9, true],
+    ['並排的 1 少讀，個數不符的不採用', 'cl', ['13', '113'], D('DDD'), ['13', '113'], 113, true],
+    ['放大都少讀時，採第一輪個數相符的，但不算確定', 'cl', ['13', '13', '13'], D('DDD'), ['113', '113'], 113, false],
+    ['放大沒讀到東西 → 不算確定', 'na', ['', '', ''], D('DDD'), ['142', '142'], 142, false],
+    ['放大一次與第一輪兩次相反 → 不算確定', 'hco3', ['15.5'], D('DD.D'), ['19.5', '19.5'], 15.5, false],
+    ['放大三次一致、但第一輪不同 → 仍不算確定', 'hco3', ['15.5', '15.5', '15.5'], D('DD.D'), ['19.5', '19.5'], 15.5, false],
+    ['高血鉀 7.2 有一次讀成 1.2 → 絕不可標成確定', 'k', ['1.2', '1.2', '1.2'], D('D.D'), ['7.2', '1.2'], 1.2, false],
+    ['整數本身合理、只有筆畫看到小數點 → 不加也不算確定', 'na', ['142', '142'], D('DD.D', 2), ['142'], 142, false],
+    ['辨識有小數點、筆畫沒有，整數也合理 → 不算確定', 'pcv', ['4.3', '4.3'], D('DD'), ['43'], 4.3, false],
+    ['第一輪看過小數點、放大後少一截（20.2 → 20）→ 不算確定', 'pco2', ['20', '20'], D('DD'), ['20.2'], 20, false],
+    ['負號', 'be', ['-10.6'], D('-DD.D'), ['-10.6'], -10.6, true],
+    ['只讀到一次 → 不算確定', 'na', ['142'], D('DDD'), [], 142, false],
+    ['超出合理範圍 → 不算確定', 'cl', ['13', '13'], D('DD'), ['13'], 13, false],
+    ['個數都不符 → 沒有結果', 'cl', ['13', '13', '13'], D('DDD'), ['13', '13'], null, false]
+  ];
+  let ok = 0;
+  for (const [name, k, texts, shapes, first, want, sure] of cases) {
+    const r = O.settle(A(k), texts, shapes, first);
+    if ((r ? r.value : null) === want && !!(r && r.sure) === sure) ok++;
+    else fail(`${name}：預期 ${want}${sure ? '（確定）' : ''}，實際 ${r ? r.value + (r.sure ? '（確定）' : '') : null}`);
+  }
+  // 各次讀到不同數字：標成需確認，並列出其他讀法
+  {
+    const k = v => [{ key: 'k', value: v, raw: String(v), line: 'K ' + v, inRange: true, min: 1, max: 12, unit: 'mEq/L', lowConf: false }];
+    const [m] = O.merge([k(1.9), k(7.9)]);
+    const issue = (O.cross([m]).flags.k || {}).issue;
+    if (issue === 'lowconf' && [m.value, ...m.others].sort().join() === '1.9,7.9') ok++;
+    else fail(`K 讀到 1.9 與 7.9 應列出兩者並請人確認，實際 ${m.value}／${m.others}／${issue}`);
+  }
+  // 頂替用的 tCO₂ 即使放大核對過，也不可蓋掉真正的 HCO₃⁻
+  {
+    const h = (v, x) => ({ key: 'hco3', value: v, raw: String(v), line: '', inRange: true, min: 1, max: 60, unit: 'mmol/L', lowConf: false, alt: false, ...x });
+    const [m] = O.merge([[h(10.4, { alt: true })], [h(9.1)], [h(10.4, { alt: true, sure: true })]]);
+    if (m.value === 9.1 && !m.alt) ok++; else fail(`tCO₂ 不可取代 HCO₃⁻，實際 ${m.value}`);
+  }
+  // 數筆畫：畫出 3.9、113 的簡化點陣（方塊代替筆畫）
+  const draw = blocks => {
+    const w = 160, h = 75, v = new Uint8ClampedArray(w * h).fill(255);
+    for (const [x, y, bw, bh, c] of blocks) for (let yy = y; yy < y + bh; yy++) for (let xx = x; xx < x + bw; xx++) v[yy * w + xx] = c;
+    return { w, h, v };
+  };
+  const shape = (blocks, seed) => O.shapes(draw(blocks), seed).shapes;
+  const shapeCases = [
+    ['淡色小數點（3.9）', [[40, 15, 24, 44, 20], [70, 54, 6, 5, 120], [82, 15, 24, 44, 20]], { x0: 40, x1: 105 }, s => s.filter(x => x === 'D.D').length >= 2],
+    ['第一輪只框到後兩位的 113', [[30, 15, 8, 44, 20], [48, 15, 8, 44, 20], [62, 15, 24, 44, 20]], { x0: 48, x1: 85 }, s => s.length > 0 && s.every(x => x === 'DDD')],
+    ['等寬字型，小數點前後很空（20.2）', [[20, 15, 24, 44, 20], [50, 15, 24, 44, 20], [86, 53, 7, 6, 20], [108, 15, 24, 44, 20]], { x0: 20, x1: 132 }, s => s.length > 0 && s.every(x => x === 'DD.D')],
+    ['空隙很大卻看不到點 → 不給版型', [[20, 15, 24, 44, 20], [50, 15, 24, 44, 20], [108, 15, 24, 44, 20]], { x0: 20, x1: 132 }, s => s.length === 0],
+    ['遠處的雜點與別欄的字不算進來', [[60, 15, 24, 44, 20], [88, 15, 24, 44, 20], [6, 54, 5, 5, 20], [140, 15, 18, 44, 20]], { x0: 60, x1: 111 }, s => s.length > 0 && s.every(x => x === 'DD')]
+  ];
+  for (const [name, blocks, seed, good] of shapeCases) {
+    const s = shape(blocks, seed);
+    if (good(s)) ok++; else fail(`數筆畫：${name}，實際 ${JSON.stringify(s)}`);
+  }
+  console.log(`  ${ok}/${cases.length + shapeCases.length + 2} 項正確`);
 }
 
 // ── 7. CPR 紀錄：復原與給藥註記 ─────────────────────────────
