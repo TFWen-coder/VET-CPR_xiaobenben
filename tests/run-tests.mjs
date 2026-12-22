@@ -214,13 +214,19 @@ console.log('5. 拍照讀值：交叉檢查與 OCR 常見混淆');
   expect('pH 742＋HCO₃⁻ 231 → 建議 7.42 與 23.1', c.flags.ph && c.flags.ph.suggest === 7.42 && c.flags.hco3 && c.flags.hco3.suggest === 23.1);
   expect('同上：BE 0.1 以建議值驗證 → ok', c.flags.be && c.flags.be.issue === 'ok');
   expect('同上：PaO₂ 470 用建議的 pH 驗證 SO₂ → 建議 47', c.flags.po2 && c.flags.po2.suggest === 47);
+  // 兩次都把 HCO₃⁻ 23.1 讀成 231、pH 一次 742 一次 7.42：HCO₃⁻ 差一個小數點即吻合 → pH、PaCO₂ 確定
+  const m2 = Object.fromEntries(O.merge([O.parse('pH 742\nPCO2 38.0\nHCO3 231'), O.parse('pH 7.42\nPCO2 38.0\nHCO3 231')]).map(r => [r.key, r]));
+  expect('合併：HCO₃⁻ 差小數點時仍確定 pH 7.42（不標低信心）', m2.ph.value === 7.42 && !m2.ph.lowConf && m2.hco3.value === 231);
+  // 兩次讀到的 BE 分別是 BE(ecf) 與 BE(b)，都與計算值吻合 → 取 BE(ecf)
+  const m3 = Object.fromEntries(O.merge([O.parse('pH 7.329\npCO2 34.2\nHCO3- 18.0\nBE(ecf) -7.9'), O.parse('pH 7.329\npCO2 342\nHCO3- 18.0\nBE(b) -7.0')]).map(r => [r.key, r]));
+  expect('合併：BE 取 BE(ecf) −7.9', m3.be.value === -7.9);
   expect('只有 pH 742 → 建議 7.42', (f => f.ph && f.ph.suggest === 7.42)(chk('pH 742').flags));
   expect('補掃：第二次讀到的不到第一次一半才補', O.needFallback([[1, 2, 3, 4], [1]]) && !O.needFallback([[1, 2, 3, 4], [1, 2]]) && O.needFallback([[1, 2], null]));
   console.log(`  ${T.length - (failed - before)}/${T.length} 項正確`);
 }
 
 // ── 6. 實拍照片：多次掃描合併 ─────────────────────────────
-console.log('6. 拍照讀值：實拍報告（多次掃描合併）');
+console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
 {
   const RP = JSON.parse(fs.readFileSync(new URL('ocr-real.json', here), 'utf8'));
   let ok = 0, okq = 0, wrong = 0, miss = 0, tot = 0;

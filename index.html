@@ -2833,12 +2833,34 @@ function mergeLabReads(reads) {
         ['ph', 'pco2', 'hco3'].forEach(k => settled.add(k));
       }
     }
+    // 沒有直接吻合的組合時，容許其中一項只差一個小數點（兩次都把 23.1 讀成 231）：
+    // 另外兩項就此確定，差小數點的那項保留原讀值，由交叉檢查提出建議值
+    if (!settled.has('ph')) {
+      const inR = (k, v) => (a => v >= a.min && v <= a.max)(LAB_ANALYTES.find(x => x.key === k));
+      const shifts = [['hco3', [10, 0.1]], ['pco2', [10, 0.1]], ['ph', [1000, 100, 10]]];
+      search:
+      for (const a of trio[0]) for (const b of trio[1]) for (const c of trio[2]) {
+        if (a.alt || c.alt) continue;
+        for (const [k, fs] of shifts) for (const f of fs) {
+          const v = { ph: a.value, pco2: b.value, hco3: c.value };
+          v[k] = Math.round(v[k] / f * 1000) / 1000;
+          if (['ph', 'pco2', 'hco3'].every(x => inR(x, v[x])) && Math.abs(v.hco3 - hhHco3(v.ph, v.pco2)) <= Math.max(1.5, 0.08 * v.hco3)) {
+            pick.ph = a; pick.pco2 = b; pick.hco3 = c;
+            ['ph', 'pco2', 'hco3'].filter(x => x !== k).forEach(x => settled.add(x));
+            break search;
+          }
+        }
+      }
+    }
   }
   const be = distinct('be');
-  if (be.length > 1 && settled.has('ph')) {
+  if (be.length > 1 && settled.has('ph') && settled.has('hco3')) {
     const calc = vsBE(pick.ph.value, pick.hco3.value);
-    const best = be.slice().sort((x, y) => Math.abs(x.value - calc) - Math.abs(y.value - calc))[0];
-    if (Math.abs(best.value - calc) <= 2.5) { pick.be = best; settled.add('be'); }
+    // 吻合的值裡優先取 BE(ecf)：BE(b) 與 BE(ecf) 常只差 1–2，兩者都會落在容許範圍內
+    const pref = LAB_ANALYTES.find(a => a.key === 'be').prefer;
+    const fits = be.filter(x => Math.abs(x.value - calc) <= 2.5);
+    const best = fits.slice().sort((x, y) => (pref.test(y.label || '') - pref.test(x.label || '')) || Math.abs(x.value - calc) - Math.abs(y.value - calc))[0];
+    if (best) { pick.be = best; settled.add('be'); }
   }
   const po2 = distinct('po2'), so2 = distinct('so2');
   if (po2.length && so2.length && (po2.length > 1 || so2.length > 1)) {
