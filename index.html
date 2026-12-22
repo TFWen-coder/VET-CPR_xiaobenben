@@ -59,17 +59,42 @@
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     input[type=number] { -moz-appearance: textfield; }
+    /* 不能用 overflow-x: hidden，會讓裡面的 sticky 失效 */
+    .clip-x { overflow-x: clip; }
+    /* 手機橫放：高度不夠，物種／體重與分頁併成一列 */
+    @media (max-height: 500px) and (min-width: 560px) {
+      .topbar .topbar-row { display: flex; align-items: center; }
+      .topbar .topbar-row nav { flex: 1; min-width: 0; overflow-x: auto; padding-left: 0; }
+      .topbar .topbar-row nav > div { flex-wrap: nowrap; min-width: max-content; }
+    }
+    /* 劑量表在手機上：一種藥一格，體積（mL）固定在右上，不必橫向捲動 */
+    @media screen and (max-width: 639px) {
+      .dose-table, .dose-table tbody, .dose-table tr, .dose-table th { display: block; }
+      .dose-table thead { display: none; }
+      .dose-table .dose-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 8px 0; }
+      .dose-table .dose-row td { padding: 0; }
+      .dose-table .c-name { grid-area: 1 / 1; font-size: 13px; }
+      .dose-table .c-vol { grid-area: 1 / 2; font-size: 16px; text-align: right; }
+      .dose-table .c-use { grid-area: 2 / 1; }
+      .dose-table .c-dose { grid-area: 2 / 2; text-align: right; }
+      .dose-table .c-perkg { grid-area: 3 / 1; }
+      .dose-table .c-route { grid-area: 3 / 2; text-align: right; max-width: 45vw; }
+    }
     @media print {
       .no-print { display: none !important; }
-      body { background: white !important; color: black !important; }
+      html, body { background: white !important; color: black !important; }
+      .topbar { position: static !important; }
       .grid-bg { background-image: none !important; }
       /* 劑量表：只印表格本身，改成白底黑字 */
       @page { margin: 10mm; }
-      .sheet-mode header, .sheet-mode main > *:not(.print-sheet) { display: none !important; }
+      .sheet-mode header, .sheet-mode .topbar, .sheet-mode main > *:not(.print-sheet) { display: none !important; }
       .sheet-mode, .sheet-mode main { background: white !important; padding: 0 !important; }
       .print-sheet, .print-sheet * { color: #000 !important; background: transparent !important; border-color: #999 !important; text-shadow: none !important; box-shadow: none !important; }
       .print-sheet { border: none !important; padding: 0 !important; }
-      .print-sheet table { font-size: 9pt; }
+      .print-sheet table { font-size: 8.5pt; }
+      .print-sheet .dose-table td { padding-top: 2px; padding-bottom: 2px; }
+      .print-sheet .dose-table tbody th { padding-top: 6px; break-after: avoid; }
+      .print-sheet .overflow-x-auto { overflow: visible !important; }
       .print-sheet tr { break-inside: avoid; }
     }
     #loading {
@@ -128,6 +153,21 @@ function useL() {
   const lang = useLang();
   return v => L(v, lang);
 }
+
+// 病患輸入（檢驗值、覆寫量、評分…）集中放在最上層：
+// 切換分頁不會不見，同一個檢驗值（例如血鉀）在每張卡片都是同一個數字。
+// 沒動過的欄位不存在 inputs 裡，顯示各卡片自己的預設值；設成 undefined 即回到預設。
+const InputCtx = createContext({ inputs: {}, setInputs: () => {} });
+function useInput(key, init = '') {
+  const { inputs, setInputs } = useContext(InputCtx);
+  const read = o => o[key] !== undefined ? o[key] : init;
+  const set = v => setInputs(p => ({ ...p, [key]: typeof v === 'function' ? v(read(p)) : v }));
+  return [read(inputs), set];
+}
+// 院內固定的設定，跟是哪一隻病患無關：換病患時不必為了這些提醒
+const NEUTRAL_INPUTS = new Set(['fp.formula', 'en.density', 'en.unit', 'en.meals', 'k.bag', 'k.stock', 'hk.product', 'ab.product', 'ab.patm']);
+const hasPatientInputs = inputs => Object.entries(inputs).some(([k, v]) =>
+  !NEUTRAL_INPUTS.has(k) && v && (typeof v !== 'object' || Object.values(v).some(Boolean)));
 
 // 樣板代入：'{a} mL/kg' + {a: 20} → '20 mL/kg'
 const fill = (s, vals) => String(s).replace(/\{(\w+)\}/g, (_, k) => vals[k] !== undefined ? vals[k] : '');
@@ -442,6 +482,12 @@ const UI = {
   resetAll: { zh: '全部重設', en: 'Reset all', ja: 'すべてリセット' },
   step: { zh: 'Step', en: 'Step', ja: 'Step' },
   disclaimer: { zh: '本工具僅供臨床參考。劑量為一般參考範圍，實際使用須結合患者狀況、藥廠濃度與臨床判斷。', en: 'For clinical reference only. Doses are general ranges — always combine with patient status, the concentration of your own product, and clinical judgement.', ja: '本ツールは臨床参考用です。用量は一般的な範囲であり、実際の使用では患者の状態・製剤濃度・臨床判断を必ず併せて考慮してください。' },
+  weightLabel: { zh: '體重（kg）', en: 'Body weight (kg)', ja: '体重（kg）' },
+  newPatient: { zh: '新病患', en: 'New patient', ja: '新しい患者' },
+  newPatientAsk: { zh: '開始新病患？會清空體重、檢驗值與檢查清單（CPR 紀錄保留）。', en: 'Start a new patient? This clears the weight, lab values and checklist (the CPR log is kept).', ja: '新しい患者を開始しますか？体重・検査値・チェックリストを消去します（CPR 記録は残ります）。' },
+  staleInputs: { zh: '這裡的檢驗值與設定是「{who}」時填的，換病患了嗎？', en: 'The values here were entered for: {who}. Different patient now?', ja: 'ここの検査値と設定は「{who}」のときの入力です。患者が替わりましたか？' },
+  staleClear: { zh: '換了，清空', en: 'Yes, clear them', ja: '替わった・消去' },
+  staleKeep: { zh: '同一隻，保留', en: 'Same patient, keep', ja: '同じ患者・残す' },
   noStore: { zh: '輸入的病患數值不會上傳，重新開啟即清空．CPR 計時紀錄只存在這台裝置，按「清除」即刪除．僅匿名傳送一次「開啟次數」。', en: 'Patient values are never uploaded and clear on reload · the CPR log stays on this device until you clear it · only an anonymous open count is sent.', ja: '入力した患者データは送信されず、再読み込みで消去・CPR 記録はこの端末内のみに保存され「消去」で削除・匿名の起動回数のみ送信します。' },
   rabbitCaveat: { zh: '⚠ 兔的劑量主要外推自異寵文獻與臨床經驗，RECOVER 2024 僅涵蓋犬貓。兔的心肺復甦預後極差，且多數個體具 atropinesterase 使 atropine 效果不可靠 — 首選 glycopyrrolate。', en: '⚠ Rabbit doses are largely extrapolated from exotic-companion-mammal literature and clinical experience; RECOVER 2024 covers dogs and cats only. CPCR prognosis in rabbits is very poor, and many individuals carry atropinesterase making atropine unreliable — glycopyrrolate is preferred.', ja: '⚠ ウサギの用量はエキゾチック動物の文献と臨床経験からの外挿が中心で、RECOVER 2024 は犬猫のみを対象としています。ウサギの心肺蘇生の予後は極めて不良で、多くの個体がアトロピンエステラーゼを持つためアトロピンの効果は不確実 — グリコピロレートが第一選択です。' }
 };
@@ -3263,23 +3309,55 @@ const WEIGHT_MAX = {
   cat: 15,
   rabbit: 10
 };
+// 輸入檢驗值之後體重差超過這個比例，就當成可能換了一隻
+const WEIGHT_SWITCH_RATIO = 1.2;
+// 停止打字一段時間後的值：打「30」時不會先被當成 3 kg
+function useSettled(v, ms) {
+  const [out, setOut] = useState(v);
+  useEffect(() => {
+    const id = setTimeout(() => setOut(v), ms);
+    return () => clearTimeout(id);
+  }, [v, ms]);
+  return out;
+}
+// 數字欄取得焦點時，滑鼠滾輪會直接改掉數字（8.5 kg 捲一下變 8 kg）：
+// 一滾動就先放開焦點，讓頁面正常捲動
+function useWheelGuard() {
+  useEffect(() => {
+    const onWheel = e => {
+      const el = document.activeElement;
+      if (el && el === e.target && el.tagName === 'INPUT' && el.type === 'number') el.blur();
+    };
+    document.addEventListener('wheel', onWheel, { capture: true, passive: true });
+    return () => document.removeEventListener('wheel', onWheel, { capture: true });
+  }, []);
+}
 function VetShockCalculator() {
-  const [lang, setLang] = useState('zh');
-  const [species, setSpecies] = useState('dog');
-  const [weightInput, setWeightInput] = useState('');
-  const [tab, setTab] = useState('emergency');
-  const [checked, setChecked] = useState({});
-  const [views, setViews] = useState(null);
-  // 拍照辨識的結果放在最上層 — 報告單同時含電解質與血氣，
-  // 兩個分頁都要吃得到
-  const [imported, setImported] = useState(null);
   // CPR 計時放在最上層：切換分頁不中斷，提示音與節拍器照常
   const [cpr, setCpr] = useStoredState(CPR_KEY, null);
+  // CPR 進行中重新整理：物種、體重帶回計時當下的值，並直接回到計時畫面，
+  // 否則會退回預設的「犬」，貓只補體重就會看到犬的劑量
+  const [resumed] = useState(() => cprLive(cpr) ? cpr : null);
+  const [lang, setLang] = useState('zh');
+  const [species, setSpecies] = useState(resumed && resumed.sp ? resumed.sp : 'dog');
+  const [weightInput, setWeightInput] = useState(resumed && resumed.w > 0 ? String(resumed.w) : '');
+  const [tab, setTab] = useState(resumed ? 'flow' : 'emergency');
+  const [checked, setChecked] = useState({});
+  const [views, setViews] = useState(null);
+  // 檢驗值與各卡片的輸入（見 useInput）
+  const [inputs, setInputs] = useState({});
+  // 這些輸入是在哪一隻（物種、體重）的時候填的
+  const [inputsFor, setInputsFor] = useState(null);
+  // 換病患時加一，讓已載入的報告與流程一起重來
+  const [patientNo, setPatientNo] = useState(0);
   const [metro, setMetro] = useState(false);
+  const titleRef = useRef(null);
+  const navRef = useRef(null);
   const cprOn = cprRunning(cpr);
   useCprAlerts(cpr);
   useMetronome(metro && cprOn);
   useWakeLock(cprOn);
+  useWheelGuard();
   useEffect(() => {
     // 開啟次數（Abacus 免費計數 API，只送一個 +1，不含任何病患資料）
     // ・同一個分頁 session 只計一次：重新整理不重複累加
@@ -3335,6 +3413,53 @@ function VetShockCalculator() {
   const hasWeight = w > 0;
   // 兔常以公克秤重 — 1500 打進公斤欄，所有劑量會放大一千倍
   const weightOdd = w > WEIGHT_MAX[species];
+
+  // 計時中補體重或更正物種，紀錄跟著更新；結束後的紀錄不再變動
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    setCpr(c => cprLive(c) && (c.sp !== species || w > 0 && c.w !== w) ? { ...c, sp: species, w: w > 0 ? w : c.w } : c);
+  }, [species, w]);
+
+  // 換病患時，上一隻的檢驗值不能默默留著：物種或體重明顯不同就提醒
+  const dirty = hasPatientInputs(inputs);
+  const wSettled = useSettled(w, 1200);
+  useEffect(() => {
+    setInputsFor(o => !dirty ? null
+      : !o ? { sp: species, w: wSettled }
+      : !o.w && wSettled > 0 && o.sp === species ? { sp: species, w: wSettled }
+      : o);
+  }, [dirty, species, wSettled]);
+  const inputsStale = dirty && !!inputsFor && (inputsFor.sp !== species
+    || inputsFor.w > 0 && wSettled > 0 && Math.max(inputsFor.w, wSettled) / Math.min(inputsFor.w, wSettled) > WEIGHT_SWITCH_RATIO);
+  const clearInputs = () => {
+    setInputs({});
+    setInputsFor(null);
+    setPatientNo(n => n + 1);
+  };
+  const newPatient = () => {
+    if (!window.confirm(t('newPatientAsk'))) return;
+    clearInputs();
+    setWeightInput('');
+    setChecked({});
+  };
+  const changeSpecies = id => {
+    setSpecies(id);
+    // 目標值依物種而定，換物種就回到該物種的預設
+    setInputs(p => ({ ...p, 'tx.target': undefined, 'na.target': undefined }));
+  };
+
+  // 換分頁時從內容開頭看起（標題已捲走就維持捲走），並讓目前分頁的按鈕露出來
+  useEffect(() => {
+    const top = titleRef.current ? titleRef.current.offsetHeight : 0;
+    if (window.scrollY > top) window.scrollTo(0, top);
+    const nav = navRef.current;
+    const btn = nav && nav.querySelector('[aria-current="page"]');
+    if (btn) nav.scrollLeft = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+  }, [tab]);
   const toggleCheck = id => setChecked(p => ({
     ...p,
     [id]: !p[id]
@@ -3395,14 +3520,17 @@ function VetShockCalculator() {
   }];
   return /*#__PURE__*/React.createElement(LangCtx.Provider, {
     value: lang
+  }, /*#__PURE__*/React.createElement(InputCtx.Provider, {
+    value: { inputs, setInputs }
   }, /*#__PURE__*/React.createElement("div", {
-    className: `min-h-screen bg-[#0a0d14] text-slate-100 font-body relative overflow-x-hidden ${tab === 'sheet' ? 'sheet-mode' : ''}`
+    className: `min-h-screen bg-[#0a0d14] text-slate-100 font-body relative clip-x ${tab === 'sheet' ? 'sheet-mode' : ''}`
   }, /*#__PURE__*/React.createElement("div", {
     className: "absolute inset-0 grid-bg opacity-40 pointer-events-none"
   }), /*#__PURE__*/React.createElement("header", {
-    className: "relative border-b border-slate-800 bg-[#0a0d14]/80 backdrop-blur-xl sticky top-0 z-30"
+    ref: titleRef,
+    className: "relative"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-4"
+    className: "max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-3 text-[10px] font-mono uppercase tracking-[0.2em] text-slate-500 mb-2"
   }, /*#__PURE__*/React.createElement("div", {
@@ -3415,33 +3543,39 @@ function VetShockCalculator() {
     className: "text-slate-600 hidden sm:inline"
   }, t('viewsPre'), " ", /*#__PURE__*/React.createElement("span", {
     className: "text-slate-400"
-  }, views.toLocaleString()), " ", t('viewsPost')), /*#__PURE__*/React.createElement("div", {
+  }, views.toLocaleString()), " ", t('viewsPost')), !cprOn && (hasWeight || dirty || Object.values(checked).some(Boolean)) && /*#__PURE__*/React.createElement("button", {
+    onClick: newPatient,
+    className: "no-print px-2.5 py-1.5 rounded-lg border border-slate-600 text-[11px] font-bold tracking-normal text-slate-200 hover:border-red-500/60 hover:text-red-300 transition-all"
+  }, t('newPatient')), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-0.5 bg-slate-900/80 border border-slate-800 rounded-lg p-0.5"
   }, LANGS.map(o => /*#__PURE__*/React.createElement("button", {
     key: o.id,
     onClick: () => setLang(o.id),
     "aria-label": o.id,
     className: `px-2 py-1 rounded-md text-[11px] font-mono font-bold tracking-normal transition-all ${lang === o.id ? 'bg-slate-700/70 text-slate-100' : 'text-slate-500 hover:text-slate-300'}`
-  }, o.label))))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center justify-between gap-4 flex-wrap"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
+  }, o.label))))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", {
     className: "font-display text-3xl sm:text-4xl font-bold leading-none"
   }, t('appTitle')), t('appSlogan') && /*#__PURE__*/React.createElement("p", {
     className: "slogan text-[13px] font-semibold tracking-[0.08em] mt-1 select-none"
   }, t('appSlogan')), /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-400 mt-1 font-mono"
-  }, t('appSub'))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2 sm:gap-3 flex-wrap"
+  }, t('appSub'))))), /*#__PURE__*/React.createElement("div", {
+    className: "topbar sticky top-0 z-30 border-b border-slate-800 bg-[#0a0d14]/90 backdrop-blur-xl"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-1 bg-slate-900/80 border border-slate-800 rounded-lg p-1"
+    className: "topbar-row max-w-6xl mx-auto"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-1.5 sm:py-2 shrink-0"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-1 bg-slate-900/80 border border-slate-800 rounded-lg p-1 shrink-0"
   }, speciesBtns.map(s => /*#__PURE__*/React.createElement("button", {
     key: s.id,
-    onClick: () => setSpecies(s.id),
+    onClick: () => changeSpecies(s.id),
+    "aria-pressed": species === s.id,
     className: `flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-md text-sm font-medium transition-all border ${species === s.id ? s.on : 'text-slate-400 hover:text-slate-200 border-transparent'}`
   }, /*#__PURE__*/React.createElement(s.icon, {
-    className: "w-4 h-4"
+    className: "w-4 h-4 hidden sm:block"
   }), t(s.key)))), /*#__PURE__*/React.createElement("div", {
-    className: `flex items-center gap-3 rounded-xl border-2 px-4 py-2 transition-all ${hasWeight ? 'bg-emerald-500/10 border-emerald-500/50 shadow-lg shadow-emerald-500/10' : 'bg-red-500/10 border-red-500/60 shadow-lg shadow-red-500/20'}`
+    className: `flex items-center gap-2 sm:gap-3 rounded-xl border-2 px-3 sm:px-4 py-1 transition-all min-w-0 ${hasWeight ? 'bg-emerald-500/10 border-emerald-500/50 shadow-lg shadow-emerald-500/10' : 'bg-red-500/10 border-red-500/60 shadow-lg shadow-red-500/20'}`
   }, /*#__PURE__*/React.createElement("span", {
     className: `text-xs font-mono uppercase tracking-widest font-bold ${hasWeight ? 'text-emerald-400' : 'text-red-400'}`
   }, "BW"), /*#__PURE__*/React.createElement("input", {
@@ -3452,11 +3586,13 @@ function VetShockCalculator() {
     value: weightInput,
     onChange: e => setWeightInput(e.target.value),
     placeholder: "—",
-    className: `w-24 sm:w-28 bg-transparent text-right text-3xl sm:text-4xl font-mono font-bold num-glow outline-none ${hasWeight ? 'text-emerald-300' : 'text-red-300 placeholder-red-500/40'}`
+    "aria-label": t('weightLabel'),
+    className: `w-20 sm:w-28 min-w-0 bg-transparent text-right text-2xl sm:text-3xl font-mono font-bold num-glow outline-none ${hasWeight ? 'text-emerald-300' : 'text-red-300 placeholder-red-500/40'}`
   }), /*#__PURE__*/React.createElement("span", {
     className: "text-base text-slate-300 font-mono font-semibold"
-  }, "kg"))))), /*#__PURE__*/React.createElement("nav", {
-    className: "max-w-6xl mx-auto px-2 sm:px-6 overflow-x-auto no-scrollbar sm:overflow-x-visible"
+  }, "kg"))), /*#__PURE__*/React.createElement("nav", {
+    ref: navRef,
+    className: "relative px-2 sm:px-6 overflow-x-auto no-scrollbar sm:overflow-x-visible"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex gap-x-1 gap-y-0.5 min-w-max sm:min-w-0 sm:flex-wrap"
   }, tabs.map(({
@@ -3466,13 +3602,32 @@ function VetShockCalculator() {
   }) => /*#__PURE__*/React.createElement("button", {
     key: id,
     onClick: () => setTab(id),
+    "aria-current": tab === id ? 'page' : undefined,
     className: `flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[13px] sm:text-sm font-medium border-b-2 transition-all whitespace-nowrap ${tab === id ? 'border-red-400 text-red-300' : 'border-transparent text-slate-500 hover:text-slate-300'}`
   }, /*#__PURE__*/React.createElement(Icon, {
     className: "w-4 h-4"
-  }), t(key))))), cprOn && tab !== 'flow' && /*#__PURE__*/React.createElement(CprBar, {
+  }), t(key)))))), cprOn && tab !== 'flow' && /*#__PURE__*/React.createElement(CprBar, {
     cpr: cpr,
     onOpen: () => setTab('flow')
-  })), /*#__PURE__*/React.createElement("main", {
+  }), inputsStale && (tab === 'fluid' || tab === 'acidbase') && /*#__PURE__*/React.createElement("div", {
+    role: "alert",
+    className: "no-print border-t border-amber-500/50 bg-amber-500/15"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "max-w-6xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-amber-100"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "font-semibold"
+  }, "⚠ ", fill(t('staleInputs'), {
+    who: t(inputsFor.sp) + (inputsFor.w > 0 ? ` ${inputsFor.w} kg` : '')
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "flex gap-2"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: clearInputs,
+    className: "px-3 py-1.5 rounded-lg border-2 border-amber-400/70 bg-amber-500/20 font-semibold text-amber-50 hover:bg-amber-500/30"
+  }, t('staleClear')), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setInputsFor({ sp: species, w: wSettled }),
+    className: "px-3 py-1.5 rounded-lg border border-slate-500 text-slate-200 hover:border-slate-300"
+  }, t('staleKeep')))))), /*#__PURE__*/React.createElement("main", {
+    key: patientNo,
     className: "relative max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8"
   }, !hasWeight && /*#__PURE__*/React.createElement("div", {
     className: "mb-6 flex items-start gap-3 px-4 py-3 rounded-lg border border-amber-500/30 bg-amber-500/5"
@@ -3496,14 +3651,10 @@ function VetShockCalculator() {
     species: species
   }), tab === 'fluid' && /*#__PURE__*/React.createElement(FluidsDefibView, {
     w: w,
-    species: species,
-    imported: imported,
-    setImported: setImported
+    species: species
   }), tab === 'acidbase' && /*#__PURE__*/React.createElement(AcidBaseView, {
     w: w,
-    species: species,
-    imported: imported,
-    setImported: setImported
+    species: species
   }), tab === 'seizure' && /*#__PURE__*/React.createElement(SeizureView, {
     w: w,
     species: species
@@ -3530,7 +3681,7 @@ function VetShockCalculator() {
     className: "text-amber-400 font-semibold"
   }, "⚠ "), t('disclaimer')), /*#__PURE__*/React.createElement("p", {
     className: "font-mono text-slate-600"
-  }, t('noStore'))))));
+  }, t('noStore')))))));
 }
 
 // ───────────────────────────────────────────────────────────────
@@ -3835,9 +3986,7 @@ function VasopressorCard({
 }
 function FluidsDefibView({
   w,
-  species,
-  imported,
-  setImported
+  species
 }) {
   const f = FLUID_PROTOCOLS[species];
   const t = useT();
@@ -3942,9 +4091,7 @@ function FluidsDefibView({
     className: "font-display text-xl font-semibold"
   }, t('tabLytes'))), /*#__PURE__*/React.createElement(ElectrolyteView, {
     w: w,
-    species: species,
-    imported: imported,
-    setImported: setImported
+    species: species
   })), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-3 mb-3"
   }, /*#__PURE__*/React.createElement("span", {
@@ -4113,10 +4260,10 @@ function FluidPlanCard({
   const lang = useLang();
   const S = FP_S[lang] || FP_S.zh;
   const list = MAINT_FORMULAS[species] || MAINT_FORMULAS.dog;
-  const [fid, setFid] = useState('allo');
-  const [pct, setPct] = useState('0');
-  const [hrs, setHrs] = useState('24');
-  const [loss, setLoss] = useState('');
+  const [fid, setFid] = useInput('fp.formula', 'allo');
+  const [pct, setPct] = useInput('fp.dehydration', '0');
+  const [hrs, setHrs] = useInput('fp.hours', '24');
+  const [loss, setLoss] = useInput('fp.loss');
   // 換到兔時沒有 allo 公式，退回該物種的第一個
   const f = list.find(x => x.id === fid) || list[0];
   const ok = w > 0;
@@ -4338,16 +4485,16 @@ function EnergyCard({
   const S = EN_S[lang] || EN_S.zh;
   const rabbit = species === 'rabbit';
   const stages = LIFE_STAGES[species] || [];
-  const [stage, setStage] = useState('neut');
-  const [risk, setRisk] = useState('std');
-  const [dens, setDens] = useState('');
-  const [unit, setUnit] = useState('ml');
-  const [meals, setMeals] = useState('4');
+  const [stage, setStage] = useInput('en.stage', 'neut');
+  const [risk, setRisk] = useInput('en.risk', 'std');
+  const [dens, setDens] = useInput('en.density');
+  const [unit, setUnit] = useInput('en.unit', 'ml');
+  const [meals, setMeals] = useInput('en.meals', '4');
   // BCS 9 分制：偏離理想每 1 分 ≈ 體重偏離理想約 10%（WSAVA / AAHA 的臨床估算，
   // 不是精確測量）。有健康時體重就直接填 ibwIn，優先於 BCS 回推。
-  const [bcs, setBcs] = useState('5');
-  const [ibwIn, setIbwIn] = useState('');
-  const [basis, setBasis] = useState('auto');
+  const [bcs, setBcs] = useInput('en.bcs', '5');
+  const [ibwIn, setIbwIn] = useInput('en.ideal');
+  const [basis, setBasis] = useInput('en.basis', 'auto');
   const bcsN = Math.min(9, Math.max(1, parseInt(bcs, 10) || 5));
   const ibwManual = ibwIn !== '' ? Math.max(0, parseFloat(ibwIn) || 0) : 0;
   const ibwAuto = w > 0 ? w / (1 + (bcsN - 5) * 0.1) : 0;
@@ -4621,7 +4768,7 @@ function HeadTraumaSection({
   const S = TBI_S[lang] || TBI_S.zh;
   const E = React.createElement;
   const f = FLUID_PROTOCOLS[species];
-  const [sc, setSc] = useState({ motor: '', brainstem: '', conscious: '' });
+  const [sc, setSc] = useInput('mgcs', { motor: '', brainstem: '', conscious: '' });
   const keys = ['motor', 'brainstem', 'conscious'];
   const done = keys.every(k => sc[k] !== '');
   const total = keys.reduce((a, k) => a + (parseInt(sc[k], 10) || 0), 0);
@@ -4858,10 +5005,9 @@ function CalcCard({
 // 1. 輸血預測 Hct / PCV
 // ───────────────────────────────────────────────────────────────
 
-function LabImportCard({
-  onApply
-}) {
+function LabImportCard() {
   const t = useT();
+  const { setInputs } = useContext(InputCtx);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState('');
@@ -5007,9 +5153,10 @@ function LabImportCard({
     rows.forEach(r => {
       if (!picked[r.key]) return;
       const v = numOf(r);
-      if (isFinite(v)) out[r.key] = v;   // 欄位被清空時略過，不寫入 NaN
+      if (isFinite(v)) out[r.key] = String(v);   // 欄位被清空時略過，不寫入 NaN
     });
-    if (Object.keys(out).length) onApply({ ...out, __t: Date.now() });
+    // 只在按下套用時寫入一次：之後手動改過的數字不會再被報告上的值蓋回去
+    if (Object.keys(out).length) setInputs(p => ({ ...p, ...out }));
   };
   const chosen = rows.filter(r => picked[r.key] && isFinite(numOf(r))).length;
 
@@ -5218,26 +5365,18 @@ const TX_S = {
 };
 function TransfusionCard({
   w,
-  species,
-  imported
+  species
 }) {
   const lang = useLang();
   const t = useT();
   const S = TX_S[lang] || TX_S.zh;
   const BV = BLOOD_VOLUME[species];
-  const [product, setProduct] = useState('prbc');
-  const [pcvNow, setPcvNow] = useState('');
-  const [pcvTarget, setPcvTarget] = useState('25');
-  const [pcvDonor, setPcvDonor] = useState('70');
-  const [volInput, setVolInput] = useState('');
-  const [hours, setHours] = useState('4');
-  useImported(imported, { pcv: setPcvNow });
-  useEffect(() => {
-    setPcvDonor(product === 'whole' ? '40' : '70');
-  }, [product]);
-  useEffect(() => {
-    setPcvTarget(species === 'dog' ? '25' : '20');
-  }, [species]);
+  const [product, setProduct] = useInput('tx.product', 'prbc');
+  const [pcvNow, setPcvNow] = useInput('pcv');
+  const [pcvTarget, setPcvTarget] = useInput('tx.target', species === 'dog' ? '25' : '20');
+  const [pcvDonor, setPcvDonor] = useInput('tx.donor', product === 'whole' ? '40' : '70');
+  const [volInput, setVolInput] = useInput('tx.volume');
+  const [hours, setHours] = useInput('tx.hours', '4');
   const now = parseFloat(pcvNow) || 0;
   const tgt = parseFloat(pcvTarget) || 0;
   const don = parseFloat(pcvDonor) || 0;
@@ -5291,7 +5430,11 @@ function TransfusionCard({
   }, /*#__PURE__*/React.createElement(SelectField, {
     label: S.product,
     value: product,
-    onChange: setProduct,
+    // 換血品就回到該血品的常用 PCV
+    onChange: v => {
+      setProduct(v);
+      setPcvDonor(undefined);
+    },
     options: [{ value: 'prbc', label: S.prbc }, { value: 'whole', label: S.whole }]
   }), /*#__PURE__*/React.createElement(NumField, {
     label: S.pcvNow, value: pcvNow, onChange: setPcvNow, unit: "%", step: "0.5", hint: S.req
@@ -5397,18 +5540,16 @@ const FFP_MONITOR = {
 };
 function FFPCard({
   w,
-  species,
-  imported
+  species
 }) {
   const lang = useLang();
   const S = FFP_S[lang] || FFP_S.zh;
   const f = FLUID_PROTOCOLS[species];
-  const [dose, setDose] = useState('10');
-  const [albNow, setAlbNow] = useState('');
-  const [albTarget, setAlbTarget] = useState('2');
-  const [albFFP, setAlbFFP] = useState('2.5');
-  useImported(imported, { alb: setAlbNow });
-  const [hours, setHours] = useState('4');
+  const [dose, setDose] = useInput('ffp.dose', '10');
+  const [albNow, setAlbNow] = useInput('alb');
+  const [albTarget, setAlbTarget] = useInput('ffp.target', '2');
+  const [albFFP, setAlbFFP] = useInput('ffp.conc', '2.5');
+  const [hours, setHours] = useInput('ffp.hours', '4');
   const d = parseFloat(dose) || 0;
   const aNow = parseFloat(albNow) || 0;
   const aTgt = parseFloat(albTarget) || 0;
@@ -5584,22 +5725,17 @@ const NA_S = {
 };
 function SodiumCard({
   w,
-  species,
-  imported
+  species
 }) {
   const lang = useLang();
   const t = useT();
   const l = useL();
   const S = NA_S[lang] || NA_S.zh;
-  const [naNow, setNaNow] = useState('');
-  const [naTarget, setNaTarget] = useState(String(NA_NORMAL[species]));
-  const [fluidId, setFluidId] = useState('nacl09');
-  const [kAdd, setKAdd] = useState('0');
-  const [pace, setPace] = useState('chronic');
-  useImported(imported, { na: setNaNow });
-  useEffect(() => {
-    setNaTarget(String(NA_NORMAL[species]));
-  }, [species]);
+  const [naNow, setNaNow] = useInput('na');
+  const [naTarget, setNaTarget] = useInput('na.target', String(NA_NORMAL[species]));
+  const [fluidId, setFluidId] = useInput('na.fluid', 'nacl09');
+  const [kAdd, setKAdd] = useInput('na.kcl', '0');
+  const [pace, setPace] = useInput('na.pace', 'chronic');
   const f = NA_FLUIDS.find(x => x.value === fluidId);
   const fLabel = l(f.label);
   const now = parseFloat(naNow) || 0;
@@ -5779,17 +5915,15 @@ const K_S = {
   }
 };
 function PotassiumCard({
-  w,
-  imported
+  w
 }) {
   const lang = useLang();
   const S = K_S[lang] || K_S.zh;
-  const [kNow, setKNow] = useState('');
-  const [bagVol, setBagVol] = useState('500');
-  const [stock, setStock] = useState('2');
-  const [maxK, setMaxK] = useState('0.5');
-  const [addOverride, setAddOverride] = useState('');
-  useImported(imported, { k: setKNow });
+  const [kNow, setKNow] = useInput('k');
+  const [bagVol, setBagVol] = useInput('k.bag', '500');
+  const [stock, setStock] = useInput('k.stock', '2');
+  const [maxK, setMaxK] = useInput('k.max', '0.5');
+  const [addOverride, setAddOverride] = useInput('k.add');
   const kv = parseFloat(kNow) || 0;
   const tier = kv > 0 ? K_SCALE.find(t => kv < t.max) : null;
   const hyperK = kv >= 5.5;
@@ -5955,9 +6089,9 @@ function PhosphateCard({
   const lang = useLang();
   const S = P_S[lang] || P_S.zh;
   // 預設為嚴重低血磷的速率；輕中度改選 0.03
-  const [dose, setDose] = useState('0.12');
-  const [hours, setHours] = useState('6');
-  const [carrier, setCarrier] = useState('');
+  const [dose, setDose] = useInput('p.dose', '0.12');
+  const [hours, setHours] = useInput('p.hours', '6');
+  const [carrier, setCarrier] = useInput('p.carrier');
   const maint = FLUID_PROTOCOLS[species].maintenancePerHr;
   const maintTxt = +maint.toFixed(2);
   const d = parseFloat(dose) || 0;
@@ -6138,17 +6272,15 @@ const HK_S = {
   }
 };
 function HyperKCard({
-  w,
-  imported
+  w
 }) {
   const lang = useLang();
   const S = HK_S[lang] || HK_S.zh;
   const E = React.createElement;
-  const [kNow, setKNow] = useState('');
-  const [ecg, setEcg] = useState('no');
-  const [ins, setIns] = useState(HK.insulin[0]);
-  const [prod, setProd] = useState('0.83');
-  useImported(imported, { k: setKNow });
+  const [kNow, setKNow] = useInput('k');
+  const [ecg, setEcg] = useInput('hk.ecg', 'no');
+  const [ins, setIns] = useInput('hk.insulin', HK.insulin[0]);
+  const [prod, setProd] = useInput('hk.product', '0.83');
   const kv = parseFloat(kNow) || 0;
   const conc = parseFloat(prod) || 0.83;
   const insKg = parseFloat(ins);
@@ -6641,14 +6773,6 @@ const AB_MONITOR = {
   ja: ['投与 20–30 分後に血液ガスを再検（pH、PaCO₂、HCO₃⁻）し、結果をみて追加投与を判断する', 'イオン化カルシウム：pH 上昇によりイオン化カルシウムが低下 — 痙攣や不整脈を誘発しうる', 'カリウム：アシドーシスの補正でカリウムが細胞内へ移動し、正常値でも急激に低下しうる', 'ナトリウム：NaHCO₃ 1 mEq ごとに Na⁺ も 1 mEq 入るため、大量投与で高ナトリウム血症と高浸透圧に', 'PaCO₂ と呼吸様式：産生された CO₂ を排出できているか確認', 'カルシウム含有輸液やカテコラミンと同一ラインで投与しない（沈殿・失活）', '血管外漏出で組織壊死 — 高濃度製剤は必ず希釈し太い血管を使う', '原疾患の指標も並行して追跡：乳酸、ケトン、腎機能、電解質']
 };
 // 把拍照辨識套用到欄位：只覆寫這次有勾選的項目
-function useImported(imported, map) {
-  useEffect(() => {
-    if (!imported) return;
-    for (const [key, setter] of Object.entries(map)) {
-      if (imported[key] !== undefined) setter(String(imported[key]));
-    }
-  }, [imported]);
-}
 // 算式列中的短標籤（算式本身不翻譯，只換掉夾在裡面的文字）
 const AB_X = {
   zh: { derived: ' ← BE 反推', agOver: 'AG 超出上限', lacExplains: '乳酸可解釋', clNormal: '{v} 附近為正常', ref: '參考', fw: '自由水', cl: '氯', alb: '白蛋白', phos: '磷', lac: '乳酸', uma: '未測定', beMeas: 'BE實測', beSum: '各成分總和' },
@@ -6657,30 +6781,29 @@ const AB_X = {
 };
 function AcidBaseCard({
   w,
-  species,
-  imported
+  species
 }) {
   const lang = useLang();
   const t = useT();
   const S = AB_S[lang] || AB_S.zh;
   const X = AB_X[lang] || AB_X.zh;
   const R = AB_REF[species];
-  const [pH, setPH] = useState('');
-  const [paco2, setPaco2] = useState('');
-  const [hco3In, setHco3In] = useState('');
-  const [beIn, setBeIn] = useState('');
-  const [na, setNa] = useState('');
-  const [k, setK] = useState('');
-  const [cl, setCl] = useState('');
-  const [alb, setAlb] = useState('');
-  const [lac, setLac] = useState('');
-  const [phos, setPhos] = useState('');
-  const [po2, setPo2] = useState('');
-  const [so2, setSo2] = useState('');
-  const [fio2, setFio2] = useState('0.21');
-  const [patm, setPatm] = useState('760');
-  const [course, setCourse] = useState('auto');
-  const [sample, setSample] = useState('art');
+  const [pH, setPH] = useInput('ph');
+  const [paco2, setPaco2] = useInput('pco2');
+  const [hco3In, setHco3In] = useInput('hco3');
+  const [beIn, setBeIn] = useInput('be');
+  const [na, setNa] = useInput('na');
+  const [k, setK] = useInput('k');
+  const [cl, setCl] = useInput('cl');
+  const [alb, setAlb] = useInput('alb');
+  const [lac, setLac] = useInput('lac');
+  const [phos, setPhos] = useInput('phos');
+  const [po2, setPo2] = useInput('po2');
+  const [so2, setSo2] = useInput('so2');
+  const [fio2, setFio2] = useInput('ab.fio2', '0.21');
+  const [patm, setPatm] = useInput('ab.patm', '760');
+  const [course, setCourse] = useInput('ab.course', 'auto');
+  const [sample, setSample] = useInput('ab.sample', 'art');
   // 靜脈血相對動脈血的位移（犬貓相近）：pH 低約 0.03、PCO₂ 高約 5、HCO₃⁻ 高約 1。
   // 灌流不良時靜動脈 CO₂ 差會遠大於 5，此時換算最不可靠 —— 病人越重越不準。
   const isVen = sample === 'ven';
@@ -6693,13 +6816,8 @@ function AcidBaseCard({
     paco2N: isVen ? R.paco2N + VEN.co2 : R.paco2N,
     hco3N: isVen ? R.hco3N + VEN.hco3 : R.hco3N
   };
-  useImported(imported, {
-    ph: setPH, pco2: setPaco2, hco3: setHco3In, be: setBeIn,
-    na: setNa, k: setK, cl: setCl, alb: setAlb, lac: setLac, phos: setPhos,
-    po2: setPo2, so2: setSo2
-  });
-  const [target, setTarget] = useState('15');
-  const [prod, setProd] = useState('0.83');
+  const [target, setTarget] = useInput('ab.target', '15');
+  const [prod, setProd] = useInput('ab.product', '0.83');
 
   const nPH = parseFloat(pH) || 0;
   const nCO2 = parseFloat(paco2) || 0;
@@ -7233,27 +7351,23 @@ function AcidBaseCard({
 }
 function ElectrolyteView({
   w,
-  species,
-  imported,
-  setImported
+  species
 }) {
   const t = useT();
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-3 bg-slate-900/40"
-  }, /*#__PURE__*/React.createElement("p", null, t('lytesIntro'))), /*#__PURE__*/React.createElement(LabImportCard, {
-    onApply: setImported
-  }), /*#__PURE__*/React.createElement(TransfusionCard, {
-    w: w, species: species, imported: imported
+  }, /*#__PURE__*/React.createElement("p", null, t('lytesIntro'))), /*#__PURE__*/React.createElement(LabImportCard, null), /*#__PURE__*/React.createElement(TransfusionCard, {
+    w: w, species: species
   }), /*#__PURE__*/React.createElement(FFPCard, {
-    w: w, species: species, imported: imported
+    w: w, species: species
   }), /*#__PURE__*/React.createElement(SodiumCard, {
-    w: w, species: species, imported: imported
+    w: w, species: species
   }), /*#__PURE__*/React.createElement(PotassiumCard, {
-    w: w, imported: imported
+    w: w
   }), /*#__PURE__*/React.createElement(HyperKCard, {
-    w: w, imported: imported
+    w: w
   }), /*#__PURE__*/React.createElement(PhosphateCard, {
     w: w, species: species
   }));
@@ -7265,19 +7379,15 @@ function ElectrolyteView({
 
 function AcidBaseView({
   w,
-  species,
-  imported,
-  setImported
+  species
 }) {
   const t = useT();
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-3 bg-slate-900/40"
-  }, /*#__PURE__*/React.createElement("p", null, t('acidIntro'))), /*#__PURE__*/React.createElement(LabImportCard, {
-    onApply: setImported
-  }), /*#__PURE__*/React.createElement(AcidBaseCard, {
-    w: w, species: species, imported: imported
+  }, /*#__PURE__*/React.createElement("p", null, t('acidIntro'))), /*#__PURE__*/React.createElement(LabImportCard, null), /*#__PURE__*/React.createElement(AcidBaseCard, {
+    w: w, species: species
   }));
 }
 // ───────────────────────────────────────────────────────────────
@@ -7707,7 +7817,7 @@ const CPR_S = {
     sinceEpi: '距上次 Epi', noEpi: '尚未給', epiWait: '未滿 3 分鐘', epiOk: '可給下一劑', epiDue: '已超過 5 分鐘',
     drugs: '給藥', procs: '處置', end: '結束',
     metronome: '節拍器 {r}/min', undo: '復原上一筆', clear: '清除紀錄', copy: '複製紀錄', download: '下載 .txt', copied: '已複製',
-    confirmClear: '確定要清除這次 CPR 紀錄？', resume: '再次心停，繼續計時', ended: '已結束', log: '時間軸', noWeight: '未輸入體重 — 只記錄時間，不帶劑量',
+    confirmClear: '確定要清除這次 CPR 紀錄？', resume: '再次心停，繼續計時', doseFor: '以 {sp} {w} kg 計算', ended: '已結束', log: '時間軸', noWeight: '未輸入體重 — 只記錄時間，不帶劑量',
     bar: 'CPR 進行中', barTap: '點此回到計時',
     exTitle: '急救小本本 CPR 紀錄', exInfo: '日期 {d}　物種 {sp}　體重 {w} kg', exSpan: '開始 {a}　結束 {b}　總時間 {t}', exRunning: '進行中',
     ev: { start: '開始 CPR', epi: 'Epinephrine', vaso: 'Vasopressin', atro: 'Atropine', glyco: 'Glycopyrrolate', amio: 'Amiodarone', lido: 'Lidocaine', bicarb: 'NaHCO₃', shock: '電擊', intubate: '插管', ivio: '建立 IV / IO', rhythm: '心律檢查／換手', rosc: 'ROSC', stop: '停止 CPR', resume: '再次心停，繼續 CPR' }
@@ -7718,7 +7828,7 @@ const CPR_S = {
     sinceEpi: 'Since epi', noEpi: 'not given', epiWait: 'under 3 min', epiOk: 'next dose may be given', epiDue: 'over 5 min',
     drugs: 'Drugs', procs: 'Procedures', end: 'End',
     metronome: 'Metronome {r}/min', undo: 'Undo last', clear: 'Clear log', copy: 'Copy log', download: 'Download .txt', copied: 'Copied',
-    confirmClear: 'Clear this CPR log?', resume: 'Re-arrest — resume timing', ended: 'Ended', log: 'Timeline', noWeight: 'No weight entered — times are logged without doses',
+    confirmClear: 'Clear this CPR log?', resume: 'Re-arrest — resume timing', doseFor: 'calculated for {sp} {w} kg', ended: 'Ended', log: 'Timeline', noWeight: 'No weight entered — times are logged without doses',
     bar: 'CPR in progress', barTap: 'tap to open the timer',
     exTitle: 'Vet Emergency Pocketbook — CPR log', exInfo: 'Date {d}  Species {sp}  Weight {w} kg', exSpan: 'Start {a}  End {b}  Total {t}', exRunning: 'in progress',
     ev: { start: 'CPR started', epi: 'Epinephrine', vaso: 'Vasopressin', atro: 'Atropine', glyco: 'Glycopyrrolate', amio: 'Amiodarone', lido: 'Lidocaine', bicarb: 'NaHCO₃', shock: 'Shock', intubate: 'Intubated', ivio: 'IV / IO placed', rhythm: 'Rhythm check / swap', rosc: 'ROSC', stop: 'CPR stopped', resume: 'Re-arrest, CPR resumed' }
@@ -7729,7 +7839,7 @@ const CPR_S = {
     sinceEpi: '前回 Epi から', noEpi: '未投与', epiWait: '3 分未満', epiOk: '次回投与可', epiDue: '5 分超過',
     drugs: '投薬', procs: '処置', end: '終了',
     metronome: 'メトロノーム {r}/分', undo: '直前を取り消し', clear: '記録を消去', copy: '記録をコピー', download: '.txt をダウンロード', copied: 'コピーしました',
-    confirmClear: 'この CPR 記録を消去しますか？', resume: '再心停止 — 計時を再開', ended: '終了', log: 'タイムライン', noWeight: '体重未入力 — 時刻のみ記録し用量は付きません',
+    confirmClear: 'この CPR 記録を消去しますか？', resume: '再心停止 — 計時を再開', doseFor: '{sp} {w} kg で計算', ended: '終了', log: 'タイムライン', noWeight: '体重未入力 — 時刻のみ記録し用量は付きません',
     bar: 'CPR 実施中', barTap: 'タップでタイマーへ',
     exTitle: '救急ハンドブック CPR 記録', exInfo: '日付 {d}　動物種 {sp}　体重 {w} kg', exSpan: '開始 {a}　終了 {b}　合計 {t}', exRunning: '実施中',
     ev: { start: 'CPR 開始', epi: 'アドレナリン', vaso: 'バソプレシン', atro: 'アトロピン', glyco: 'グリコピロレート', amio: 'アミオダロン', lido: 'リドカイン', bicarb: 'NaHCO₃', shock: '除細動', intubate: '挿管', ivio: 'IV / IO 確保', rhythm: '調律確認／交代', rosc: 'ROSC', stop: 'CPR 中止', resume: '再心停止、CPR 再開' }
@@ -7771,6 +7881,18 @@ const lastEvent = (cpr, k) => {
   return null;
 };
 const cprRunning = cpr => !!(cpr && cpr.start && !cpr.end);
+// 忘了按結束的舊紀錄不算進行中：不可把昨天那隻的物種、體重帶到今天，也不可被今天的蓋掉
+const CPR_LIVE_MS = 3600000;
+const cprLive = cpr => cprRunning(cpr) && Date.now() - cpr.events[cpr.events.length - 1].t < CPR_LIVE_MS;
+// cycle 起點與結束時間都由事件推算，復原任何一筆都會回到按下之前的狀態
+const cprFromEvents = (cpr, events) => {
+  const anchor = events.reduce((a, e) => e.k === 'start' || e.k === 'rhythm' || e.k === 'resume' ? e.t : a, cpr.start);
+  const last = events[events.length - 1];
+  return { ...cpr, events, anchor, end: last.k === 'rosc' || last.k === 'stop' ? last.t : null };
+};
+// 該筆劑量不是用紀錄上最後的物種、體重算的就註明（給藥後才更正體重）
+const cprDoseText = (cpr, e, S, spName) => !e.d ? ''
+  : e.d + (e.w > 0 && (e.w !== cpr.w || e.sp !== cpr.sp) ? `（${fill(S.doseFor, { sp: spName(e.sp), w: e.w })}）` : '');
 
 // localStorage 不可用（私密瀏覽等）時仍可正常運作，只是不保存
 function useStoredState(key, init) {
@@ -7895,16 +8017,17 @@ function cprStatus(cpr, now) {
 const EPI_TONE = { none: 'text-slate-400', wait: 'text-slate-300', ok: 'text-amber-300', due: 'text-red-300' };
 
 function cprExportText(cpr, S, spName) {
+  const sp = spName(cpr.sp);
   const lines = [S.exTitle, fill(S.exInfo, {
     d: new Date(cpr.start).toLocaleDateString('sv-SE'),
-    sp: spName,
-    w: cpr.w ? nf(cpr.w, 1) : '—'
+    sp,
+    w: cpr.w || '—'
   }), fill(S.exSpan, {
     a: clock(cpr.start),
     b: cpr.end ? clock(cpr.end) : S.exRunning,
     t: mmss((cpr.end || Date.now()) - cpr.start)
   }), '---'];
-  cpr.events.forEach(e => lines.push(`${mmss(e.t - cpr.start).padStart(6)}  ${clock(e.t)}  ${S.ev[e.k] || e.k}${e.d ? '  ' + e.d : ''}`));
+  cpr.events.forEach(e => lines.push(`${mmss(e.t - cpr.start).padStart(6)}  ${clock(e.t)}  ${S.ev[e.k] || e.k}${e.d ? '  ' + cprDoseText(cpr, e, S, spName) : ''}`));
   return lines.join('\n');
 }
 
@@ -7950,33 +8073,28 @@ function CprTimer({
   const [copied, setCopied] = useState(false);
   const acts = cprActions(species, w);
   const add = (k, dose) => setCpr(c => {
-    const ts = Date.now();
-    const ev = { t: ts, k, d: dose || '' };
-    // 心律檢查＝下一個 cycle 從現在開始
-    return { ...c, anchor: k === 'rhythm' ? ts : c.anchor, events: [...c.events, ev] };
+    // 心律檢查＝下一個 cycle 從現在開始（見 cprFromEvents）
+    const ev = { t: Date.now(), k, d: dose || '' };
+    return cprFromEvents(c, [...c.events, dose ? { ...ev, sp: species, w } : ev]);
   });
   const start = () => {
     audioCtx();
     const ts = Date.now();
     setCpr({ start: ts, anchor: ts, end: null, sp: species, w, events: [{ t: ts, k: 'start', d: '' }] });
   };
-  const finish = k => setCpr(c => {
-    const ts = Date.now();
-    return { ...c, end: ts, events: [...c.events, { t: ts, k, d: '' }] };
-  });
-  const resume = () => setCpr(c => {
-    const ts = Date.now();
+  const finish = k => setCpr(c => cprFromEvents(c, [...c.events, { t: Date.now(), k, d: '' }]));
+  const resume = () => {
     audioCtx();
-    return { ...c, end: null, anchor: ts, events: [...c.events, { t: ts, k: 'resume', d: '' }] };
-  });
-  const undo = () => setCpr(c => c.events.length > 1 ? { ...c, end: null, events: c.events.slice(0, -1) } : c);
+    finish('resume');
+  };
+  const undo = () => setCpr(c => c.events.length > 1 ? cprFromEvents(c, c.events.slice(0, -1)) : c);
   const clear = () => {
     if (window.confirm(S.confirmClear)) {
       setCpr(null);
       setMetro(false);
     }
   };
-  const text = () => cprExportText(cpr, S, t(cpr.sp || species));
+  const text = () => cprExportText(cpr, S, sp => t(sp || species));
   const copy = () => {
     const done = () => {
       setCopied(true);
@@ -8082,7 +8200,7 @@ function CprTimer({
             E('span', { className: 'font-mono text-red-300 w-12 shrink-0 text-right' }, mmss(e.t - cpr.start)),
             E('span', { className: 'font-mono text-slate-600 shrink-0' }, clock(e.t)),
             E('span', { className: 'text-slate-200' }, S.ev[e.k] || e.k),
-            e.d && E('span', { className: 'font-mono text-[11px] text-slate-400' }, e.d)))))));
+            e.d && E('span', { className: 'font-mono text-[11px] text-slate-400' }, cprDoseText(cpr, e, S, t))))))));
 }
 function CPRFlowView({
   cpr,
@@ -8360,15 +8478,22 @@ function DoseSheet({
   const E = React.createElement;
   const f = FLUID_PROTOCOLS[species];
   const has = w > 0;
+  // 括號內的濃度、換算自成一段，欄位不夠寬時從括號前換行，不把單位拆開
+  const split = (v, nowrap) => {
+    const i = String(v).indexOf('（');
+    const head = i < 1 ? String(v) : String(v).slice(0, i).trim();
+    return [E('span', { key: 'h', className: nowrap ? 'whitespace-nowrap' : '' }, head),
+      i < 1 ? null : E('span', { key: 'p', className: 'inline-block' }, String(v).slice(i))];
+  };
   const sec = (title, rows) => rows.length ? [
     E('tr', { key: title }, E('th', { colSpan: 6, className: 'text-left pt-4 pb-1 font-display text-base font-semibold text-red-300' }, title)),
-    ...rows.map((r, i) => E('tr', { key: title + i, className: 'border-t border-slate-800 align-top' },
-      E('td', { className: 'py-1.5 pr-2 font-semibold text-slate-100 whitespace-nowrap' }, r[0]),
-      E('td', { className: 'py-1.5 pr-2 text-slate-400' }, r[1]),
-      E('td', { className: 'py-1.5 pr-2 font-mono text-slate-400 whitespace-nowrap' }, r[2]),
-      E('td', { className: 'py-1.5 pr-2 font-mono text-slate-300 whitespace-nowrap' }, r[3]),
-      E('td', { className: 'py-1.5 pr-2 font-mono font-bold text-emerald-300 whitespace-nowrap' }, r[4]),
-      E('td', { className: 'py-1.5 font-mono text-slate-400' }, r[5])))
+    ...rows.map((r, i) => E('tr', { key: title + i, className: 'dose-row border-t border-slate-800 align-top' },
+      E('td', { className: 'c-name py-1.5 pr-2 font-semibold text-slate-100' }, split(r[0])),
+      E('td', { className: 'c-use py-1.5 pr-2 text-slate-400' }, r[1]),
+      E('td', { className: 'c-perkg py-1.5 pr-2 font-mono text-slate-400' }, split(r[2])),
+      E('td', { className: 'c-dose py-1.5 pr-2 font-mono text-slate-300' }, split(r[3], true)),
+      E('td', { className: 'c-vol py-1.5 pr-2 font-mono font-bold text-emerald-300 whitespace-nowrap' }, r[4]),
+      E('td', { className: 'c-route py-1.5 font-mono text-slate-400' }, r[5])))
   ] : [];
   const drugRows = [];
   ['red', 'amber', 'cyan', 'indigo', 'emerald'].forEach(col => EMERGENCY_DRUGS.filter(d => d.color === col).forEach(drug => {
@@ -8415,7 +8540,7 @@ function DoseSheet({
         className: 'no-print px-4 py-2 rounded-lg border-2 border-emerald-500/50 bg-emerald-500/10 text-emerald-200 font-semibold text-sm hover:bg-emerald-500/20'
       }, '🖨 ', S.print)),
     !has ? E('p', { className: 'mt-4 text-sm text-amber-300' }, S.noWeight) : E('div', { className: 'mt-2 overflow-x-auto' },
-      E('table', { className: 'w-full text-[12px] leading-snug' },
+      E('table', { className: 'dose-table w-full text-[12px] leading-snug' },
         E('thead', null, E('tr', { className: 'text-[10px] font-mono uppercase tracking-wider text-slate-500 text-left' }, head.map(k => E('th', { key: k, className: 'py-1 pr-2 font-normal' }, S[k])))),
         E('tbody', null, sec(S.drugs, drugRows), sec(S.cri, criRows), sec(S.defib, defibRows), sec(S.fluids, fluidRows), sec(S.seizure, szRows)))),
     has && E('p', { className: 'mt-4 text-[10px] text-slate-500' }, S.foot));

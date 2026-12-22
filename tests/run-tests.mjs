@@ -24,7 +24,7 @@ function between(from, a, b) {
   return { text: src.slice(i, j), end: j };
 }
 const fnStart = src.indexOf('function AcidBaseCard(');
-const blockA = between(fnStart, "  const isVen = sample === 'ven';", '  useImported(imported, {');
+const blockA = between(fnStart, "  const isVen = sample === 'ven';", "  const [target, setTarget] = useInput(");
 const blockB = between(blockA.end, '  const nPH = parseFloat(pH) || 0;', '  return /*#__PURE__*/React.createElement(CalcCard, {');
 const helpers = [src.match(/\nconst nf = [^\n]+\n/)[0], src.match(/\nconst fill = [^\n]+\n/)[0]].join('');
 const engineCode = `${helpers}
@@ -250,6 +250,35 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
   }
   console.log(`  直接可用 ${ok}/${tot}，讀對但需確認 ${okq}，讀錯已標示 ${wrong}，漏讀 ${miss}`);
   if (ok + okq < tot * 0.85) fail(`實拍照片讀對的比例 ${(100 * (ok + okq) / tot).toFixed(0)}% 低於 85%`);
+}
+
+// ── 7. CPR 紀錄：復原與給藥註記 ─────────────────────────────
+{
+  console.log('7. CPR 紀錄：復原與給藥註記');
+  const P = {};
+  vm.createContext(P);
+  vm.runInContext(helpers + between(0, 'const cprRunning = ', '// localStorage 不可用').text
+    + ';globalThis.from = cprFromEvents; globalThis.dose = cprDoseText; globalThis.live = cprLive;', P);
+  const base = { start: 0, anchor: 0, end: null, sp: 'cat', w: 4.5 };
+  const ev = (...a) => a.map(([k, t]) => ({ k, t, d: '' }));
+  const S = { doseFor: '以 {sp} {w} kg 計算' };
+  const now = Date.now();
+  const cases = [
+    ['心律檢查開始新 cycle', P.from(base, ev(['start', 0], ['rhythm', 60])).anchor, 60],
+    ['復原心律檢查，倒數回到原本的起點', P.from({ ...base, anchor: 60 }, ev(['start', 0])).anchor, 0],
+    ['給藥不影響 cycle', P.from(base, ev(['start', 0], ['rhythm', 60], ['epi', 90])).anchor, 60],
+    ['ROSC 結束計時', P.from(base, ev(['start', 0], ['rosc', 200])).end, 200],
+    ['復原 ROSC 後繼續計時', P.from({ ...base, end: 200 }, ev(['start', 0])).end, null],
+    ['復原「再次心停」回到已結束', P.from(base, ev(['start', 0], ['rosc', 200])).end, 200],
+    ['體重相同不註明', P.dose(base, { d: '1 mL', w: 4.5, sp: 'cat' }, S, x => x), '1 mL'],
+    ['更正體重前的劑量要註明', P.dose(base, { d: '1 mL', w: 4, sp: 'cat' }, S, x => x), '1 mL（以 cat 4 kg 計算）'],
+    ['舊版紀錄沒有體重欄位也能顯示', P.dose(base, { d: '1 mL' }, S, x => x), '1 mL'],
+    ['剛剛的紀錄視為進行中', P.live({ start: now, end: null, events: [{ k: 'start', t: now }] }), true],
+    ['昨天沒按結束的不算', P.live({ start: now - 9e7, end: null, events: [{ k: 'start', t: now - 9e7 }] }), false]
+  ];
+  let ok = 0;
+  for (const [name, got, want] of cases) got === want ? ok++ : fail(`${name}：預期 ${want}，實際 ${got}`);
+  console.log(`  ${ok}/${cases.length} 項正確`);
 }
 
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');
