@@ -11,7 +11,7 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'vendor/tailwind.css?v=b2644fda',
+  'vendor/tailwind.css?v=e084d719',
   'vendor/react.production.min.js',
   'vendor/react-dom.production.min.js',
   'favicon.png',

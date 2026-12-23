@@ -49,7 +49,7 @@ vm.runInContext(engineCode, E);
 const a = src.indexOf('const LAB_ANALYTES = ['), b = src.indexOf('let __tessPromise = null;');
 const O = {};
 vm.createContext(O);
-vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads; globalThis.needFallback = labNeedFallback; globalThis.settle = settleZoom; globalThis.zoomRow = zoomRow; globalThis.shapes = zoomShapes; globalThis.analytes = LAB_ANALYTES;', O);
+vm.runInContext(src.slice(a, b) + ';globalThis.parse = parseLabText; globalThis.extract = extractNumber; globalThis.cross = crossCheckLab; globalThis.merge = mergeLabReads; globalThis.needFallback = labNeedFallback; globalThis.settle = settleZoom; globalThis.zoomRow = zoomRow; globalThis.shapes = zoomShapes; globalThis.analytes = LAB_ANALYTES; globalThis.across = pickAcrossReports; globalThis.dropNoise = dropNoise;', O);
 
 // ── 1. 酸鹼判讀 vs 手算答案 ───────────────────────────────
 const C = JSON.parse(fs.readFileSync(new URL('acidbase-cases.json', here), 'utf8'));
@@ -320,6 +320,48 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
     if (good(s)) ok++; else fail(`數筆畫：${name}，實際 ${JSON.stringify(s)}`);
   }
   console.log(`  ${ok}/${cases.length + shapeCases.length + 2} 項正確`);
+}
+
+// ── 6c. 多張一起讀（EPOC 手持機的 Gases／Chem／Meta 分頁）──────
+{
+  console.log('6c. 拍照讀值：多份報告合併與雜訊');
+  const A = k => O.analytes.find(a => a.key === k);
+  const R = (k, v, x) => { const a = A(k); return { key: k, value: v, raw: String(v), line: '', label: '', inRange: v >= a.min && v <= a.max, lowConf: false, alt: false, ...x }; };
+  const cases = [
+    ['有真正的 HCO₃⁻ 就不用另一頁的 tCO₂', 'hco3', [R('hco3', 17.7), R('hco3', 17, { alt: true }), R('hco3', 17, { alt: true })], 17.7, false],
+    ['有 BE(ecf) 就不用另一頁的 BE(b)', 'be', [R('be', -7.2, { label: 'BE(ecf)' }), R('be', -6.3, { label: 'BE(b)' })], -7.2, false],
+    ['不合理的 pH 4 是雜訊', 'ph', [R('ph', 7.392), R('ph', 4, { lowConf: true })], 7.392, false],
+    ['不合理的 Na 3、23、1 是雜訊', 'na', [R('na', 3), R('na', 144), R('na', 23), R('na', 1)], 144, false],
+    ['K 39 可能是漏了小數點的 3.9：仍列為不一致', 'k', [R('k', 2.8), R('k', 39)], 2.8, true],
+    ['兩份都合理但不同：取放大核對過的，並標示不一致', 'k', [R('k', 2.8, { sure: true }), R('k', 5.1, { lowConf: true })], 2.8, true],
+    ['兩份相同不算不一致', 'cl', [R('cl', 113), R('cl', 113)], 113, false],
+    ['只有 tCO₂ 時照用', 'hco3', [R('hco3', 17, { alt: true })], 17, false]
+  ];
+  let ok = 0;
+  for (const [name, k, list, want, conflict] of cases) {
+    const r = O.across(A(k), list);
+    if (r.value === want && r.conflict === conflict) ok++; else fail(`${name}：預期 ${want}${conflict ? '（不一致）' : ''}，實際 ${r.value}${r.conflict ? '（不一致）' : ''}`);
+  }
+  const value = (text, k) => (O.parse(text).find(r => r.key === k) || {}).value;
+  const lines = [
+    ['AGapK 不是鉀', 'K+ 2.8 mmol/L\nAGapK 18 mmol/L', 'k', 2.8],
+    ['只有 AGapK 時沒有鉀', 'AGap 15 mmol/L\nAGapK 18 mmol/L', 'k', undefined],
+    ['AGap K（被拆開）也不是鉀', 'AGap K 18 mmol/L', 'k', undefined],
+    ['圖示雜訊不是鉀', 'iE | hc 1 = | K', 'k', undefined],
+    ['pH 讀不清楚時，不可借上一行的 FIO2 21%', 'Temp 37.0C FIO2 21%\\npH 1:939', 'ph', undefined],
+    ['數值在括號標籤前面的版面照讀', '38.4 mmol/L (HCO3(art))', 'hco3', 38.4]
+  ];
+  for (const [name, text, k, want] of lines) { const v = value(text, k); if (v === want) ok++; else fail(`${name}：預期 ${want}，實際 ${v}`); }
+  // 兩種讀法都吻合公式時仍要請人確認；換成另一個就對不起來的，才可以放行
+  const gas = be => [R('ph', 7.392), R('pco2', 29.2), R('hco3', 17.7), R('be', be, { label: 'BE(ecf)' })];
+  for (const [name, x, y, want] of [['BE −7.2 與 −7.7 都吻合 → 確認', -7.2, -7.7, 'lowconf'], ['BE −7.2 與 −1.2 只有一個吻合 → 放行', -7.2, -1.2, 'ok']]) {
+    const issue = (O.cross(O.merge([gas(x), gas(y)])).flags.be || {}).issue;
+    if (issue === want) ok++; else fail(`${name}，實際 ${issue}`);
+  }
+  const noise = [R('k', 2, { passes: 1, conf: 17 }), R('na', 144, { passes: 2, conf: 30 }), R('cl', 113, { passes: 1, conf: 92 }), R('lac', 1.2, { passes: 1, conf: 30, sure: true })];
+  const kept = O.dropNoise(noise).map(r => r.key).join();
+  if (kept === 'na,cl,lac') ok++; else fail(`只讀到一次又極低信心的應丟掉，實際留下 ${kept}`);
+  console.log(`  ${ok}/${cases.length + lines.length + 3} 項正確`);
 }
 
 // ── 7. CPR 紀錄：復原與給藥註記 ─────────────────────────────
