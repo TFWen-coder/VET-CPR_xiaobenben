@@ -464,6 +464,14 @@ const UI = {
   ocrIss_lowconf: { zh: '這個數字辨識信心低，請對照報告', en: 'low recognition confidence — check against the report', ja: 'この数字は認識の信頼度が低い — 原本と照合してください' },
   ocrChecked: { zh: '✓ 互相吻合', en: '✓ consistent', ja: '✓ 整合' },
   ocrZoomed: { zh: '✓ 放大核對', en: '✓ zoom-checked', ja: '✓ 拡大確認' },
+  abRefOn: { zh: '判讀使用報告上印的參考值：{v}。其餘項目、AG、代償與 BE 拆解的正常值用內建值。', en: 'Interpreting with the reference ranges printed on the report: {v}. Other items, the anion gap and the normal values for compensation and BE partitioning are built-in.', ja: '報告書に印字された基準範囲で判定しています：{v}。その他の項目、AG、代償式と BE 分解の正常値は内蔵の値を使用します。' },
+  abRefOff: { zh: '目前用內建參考值判讀（報告上有印參考值）。', en: 'Using the built-in ranges (the report has its own).', ja: '内蔵の基準値を使用中（報告書に基準範囲の印字あり）。' },
+  abRefShift: { zh: '報告印的是動脈參考值，檢體是靜脈血，pH、PCO₂、HCO₃⁻ 已換算成靜脈。', en: 'The report prints arterial ranges but the sample is venous; pH, PCO₂ and HCO₃⁻ ranges were shifted to venous.', ja: '報告書は動脈の基準範囲ですが検体は静脈血のため、pH・PCO₂・HCO₃⁻ を静脈用に換算しました。' },
+  abRefOdd: { zh: '{v} 的參考值與{sp}的內建值差很多，請確認機器設定的物種與採檢部位。確認無誤再改用報告的。', en: 'The printed ranges for {v} differ a lot from the built-in values for this species ({sp}). Check the species and sample type set on the analyser.', ja: '{v} の基準範囲が内蔵値（{sp}）と大きく異なります。測定機の動物種と採血部位の設定を確認してください。' },
+  abRefBuiltin: { zh: '改用內建參考值', en: 'Use built-in ranges', ja: '内蔵の基準値を使う' },
+  abRefUse: { zh: '改用報告參考值', en: 'Use the report’s ranges', ja: '報告書の基準範囲を使う' },
+  ocrRef: { zh: '參考 {a}–{b}', en: 'ref {a}–{b}', ja: '基準 {a}–{b}' },
+  ocrRefTip: { zh: '報告上印的參考值，套用後酸鹼判讀會改用它', en: 'Reference range printed on the report; used for the acid-base interpretation once applied', ja: '報告書に印字された基準範囲。適用後は酸塩基判定に使用します' },
   ocrZoomedTip: { zh: '從原圖把這個數值單獨放大重讀，數字個數與小數點位置都相符', en: 'Re-read enlarged from the original image; digit count and decimal position both match', ja: '元画像から拡大して再読み取りし、桁数と小数点の位置が一致しました' },
   ocrCheckedTip: { zh: 'pH、PaCO₂、HCO₃⁻（以及 BE）彼此符合酸鹼公式，讀錯的機會很低', en: 'pH, PaCO₂, HCO₃⁻ (and BE) fit the acid–base equations together, so a misread is unlikely', ja: 'pH・PaCO₂・HCO₃⁻（および BE）が酸塩基の式で互いに整合しており、誤読の可能性は低い' },
   ocrDiffer: { zh: '每次讀到的數字不同（{v}），請對照報告', en: 'Scans disagree ({v}) — check the report', ja: '読み取りごとに値が異なります（{v}）。報告書で確認してください' },
@@ -2689,6 +2697,7 @@ function parseLabText(text, conf) {
     found[a.key] = {
       key: a.key, value: v, raw: c.raw, line, label, inRange: v >= a.min && v <= a.max, min: a.min, max: a.max, unit: a.unit,
       from: isConv ? { value: c.v, unit: conv.unit } : null, alt: !!c.alt, before: !!c.before,
+      ref: c.alt ? null : refAfterValue(a.key, c, isConv ? conv.f : 0),
       at: lineNo[idx], raws: c.parts || [c.raw], fuzzy: !!fuzzy,
       conf: Math.min(...(c.parts || [c.raw]).map(r => confAt[idx].has(r) ? confAt[idx].get(r) : 100)),
       // 接回小數點的值看組成它的每一段數字的信心；補回小數或認錯標籤的也請人確認
@@ -2754,6 +2763,57 @@ function parseLabText(text, conf) {
   });
 
   return LAB_ANALYTES.map(a => found[a.key]).filter(Boolean);
+}
+
+// ── 報告上印的參考值 ─────────────────────────────────────
+// 每台機器的參考值不同。印在數值後面的區間讀得到就拿來判讀，讀不到或不合理就用內建值。
+// [下限的合理範圍, 上限的合理範圍]：涵蓋犬、貓、兔與分析儀常見的預設（動脈與靜脈）
+const LAB_REF_SANE = {
+  ph: [[7.15, 7.42], [7.33, 7.6]], pco2: [[18, 46], [30, 62]], po2: [[15, 100], [35, 130]],
+  hco3: [[11, 26], [17, 35]], be: [[-12, 0], [-3, 8]],
+  na: [[130, 156], [142, 170]], k: [[2.4, 4.6], [4, 6.8]], cl: [[88, 121], [98, 135]],
+  alb: [[1.6, 3.6], [2.8, 5.2]], phos: [[1, 4.5], [3.5, 11]]
+};
+// 區間最小寬度：太窄的多半是讀錯；PCO₂ 印 35–38 這種（EPOC 犬）比健康動物的正常變動還窄，
+// 拿來判讀會把許多健康動物判成異常，也不採用
+const LAB_REF_WIDTH = { ph: 0.05, pco2: 6, po2: 5, hco3: 3, be: 2, na: 5, k: 0.8, cl: 5, alb: 0.5, phos: 1 };
+// 「35~38」「7.31-7.42」「-5.0~0」→ [35, 38]；factor：報告用別的單位時換算
+// 漏掉的小數點（K 34~49、pH 7350-745）只在恰好有一種補法合理時才補回
+function parseLabRef(key, text, factor) {
+  const sane = LAB_REF_SANE[key];
+  if (!sane) return null;
+  const s = String(text || '').replace(/[−–—～〜]/g, m => /[～〜]/.test(m) ? '~' : '-').replace(/(\d),(\d)/g, '$1.$2');
+  const fit = (raw, [lo, hi]) => {
+    const v = parseFloat(raw) * (factor || 1);
+    if (v >= lo && v <= hi) return v;
+    if (/\./.test(raw) || factor) return null;
+    const c = [10, 100, 1000].map(f => v / f).filter(x => x >= lo && x <= hi);
+    return c.length === 1 && (key === 'ph' || LAB_REF_DECIMAL[key]) ? c[0] : null;
+  };
+  const round = v => Math.round(v * 100) / 100;
+  for (const m of s.matchAll(/(^|[^\d.])(-?\d+(?:\.\d+)?)\s*[~-]\s*(-?\d+(?:\.\d+)?)(?![\d.]*\d)/g)) {
+    // 這幾項一定印到小數：上下限是個位整數（「3.6-5 6」），多半是小數沒讀到，不用
+    if ((key === 'ph' || LAB_REF_DECIMAL[key]) && [m[2], m[3]].some(x => /^-?\d$/.test(x))) continue;
+    // 只有 BE 的下限會是負的
+    const lo = fit(key === 'be' ? m[2] : m[2].replace('-', ''), sane[0]), hi = fit(m[3], sane[1]);
+    if (lo !== null && hi !== null && round(hi - lo) >= LAB_REF_WIDTH[key]) return [round(lo), round(hi)];
+  }
+  return null;
+}
+const LAB_REF_DECIMAL = { k: 1, alb: 1, phos: 1 };
+// 數值後面的那一段文字裡的參考區間
+function refAfterValue(key, c, factor) {
+  const seg = String(c.seg || '');
+  const raw = String((c.parts || [c.raw])[(c.parts || [c.raw]).length - 1]);
+  const i = seg.indexOf(raw);
+  return c.before || i < 0 ? null : parseLabRef(key, seg.slice(i + raw.length), factor);
+}
+// 好幾次掃描讀到的區間：取最多次的那個；同票但不同就不用
+function voteRef(rows) {
+  const n = new Map();
+  rows.forEach(r => { if (r.ref && !r.alt) { const k = r.ref.join('~'); n.set(k, { ref: r.ref, c: (n.get(k) || { c: 0 }).c + 1 }); } });
+  const v = [...n.values()].sort((x, y) => y.c - x.c);
+  return !v.length || (v[1] && v[1].c === v[0].c) ? null : v[0].ref;
 }
 
 // ── 生理交叉檢查 ─────────────────────────────────────────
@@ -2884,6 +2944,9 @@ const onlyPreferred = (a, list) => {
 function mergeLabReads(reads) {
   const byKey = {};
   reads.forEach((rows, pass) => rows.forEach(r => (byKey[r.key] = byKey[r.key] || []).push({ ...r, pass })));
+  // 參考區間每次掃描都可能讀到；放大重讀只重讀數值，沿用原本那次的區間，不重複計票
+  const refs = {};
+  for (const k in byKey) refs[k] = voteRef(byKey[k].filter(r => !r.zoomed));
   // 有一次讀到真正的 HCO₃⁻，另一次只讀到 tCO₂ 頂替時，不算兩次不一致
   for (const k in byKey) if (byKey[k].some(r => !r.alt)) byKey[k] = byKey[k].filter(r => !r.alt);
   // 報告上同時印 BE(ecf) 與 BE(b) 時，各次掃描可能讀到不同的那一列：讀到 BE(ecf) 就只看它
@@ -2964,7 +3027,7 @@ function mergeLabReads(reads) {
     // others：各次讀到的其他合理數值（K 7.9 與 1.9），沒有佐證可以分辨時列給使用者選。
     // 靠生理關係選定的，只排除「換成它就對不起來」的：公式有容許誤差，BE 17.5 與 17.9 兩個都吻合
     const others = cands.filter(x => x.value !== r.value && x.inRange && !x.from && (!settled.has(a.key) || alsoFits(a.key, x.value))).map(x => x.value).slice(0, 2);
-    out.push({ ...r, lowConf: cands.length > 1 && !settled.has(a.key) ? true : agree.every(x => x.lowConf), passes: agree.filter(x => !x.zoomed).length, others });
+    out.push({ ...r, ref: refs[a.key] || null, lowConf: cands.length > 1 && !settled.has(a.key) ? true : agree.every(x => x.lowConf), passes: agree.filter(x => !x.zoomed).length, others });
   }
   return out;
 }
@@ -2980,7 +3043,7 @@ function pickAcrossReports(a, list) {
   if (all.some(r => r.inRange)) all = all.filter(r => r.inRange || [10, 100, 1000].some(f => inR(r.value / f)));
   const rank = r => (r.inRange ? 4 : 0) + (r.sure ? 2 : 0) + (r.lowConf ? 0 : 1);
   const best = all.map((r, i) => [r, i]).sort((x, y) => rank(y[0]) - rank(x[0]) || y[1] - x[1])[0][0];
-  return { ...best, all, conflict: new Set(all.map(x => x.value)).size > 1 };
+  return { ...best, ref: best.ref || voteRef(all), all, conflict: new Set(all.map(x => x.value)).size > 1 };
 }
 
 // 影像前處理：縮放到適合辨識的大小 → 灰階 → 扣除背景光（陰影、反光、斜拍的明暗不均）
@@ -5504,7 +5567,7 @@ function CalcCard({
 // 1. 輸血預測 Hct / PCV
 // ───────────────────────────────────────────────────────────────
 
-function LabImportCard() {
+function LabImportCard({ species }) {
   const t = useT();
   const { setInputs } = useContext(InputCtx);
   const [busy, setBusy] = useState(false);
@@ -5651,7 +5714,13 @@ function LabImportCard() {
       if (isFinite(v)) out[r.key] = String(v);   // 欄位被清空時略過，不寫入 NaN
     });
     // 只在按下套用時寫入一次：之後手動改過的數字不會再被報告上的值蓋回去
-    if (Object.keys(out).length) setInputs(p => ({ ...p, ...out }));
+    // 報告上印的參考值跟著套用；同一項這次沒有印的，回到內建值
+    if (Object.keys(out).length) setInputs(p => {
+      const old = p['ab.ref'] && p['ab.ref'].species === species ? p['ab.ref'].ranges : {};
+      const ranges = { ...old };
+      rows.forEach(r => { if (out[r.key] !== undefined) { if (r.ref) ranges[r.key] = r.ref; else delete ranges[r.key]; } });
+      return { ...p, ...out, 'ab.ref': Object.keys(ranges).length ? { species, ranges } : undefined, 'ab.refOff': undefined };
+    });
   };
   const chosen = rows.filter(r => picked[r.key] && isFinite(numOf(r))).length;
 
@@ -5760,6 +5829,7 @@ function LabImportCard() {
         E('span', { className: 'text-[10px] font-mono text-muted shrink-0' }, r.unit),
         r.flag && r.flag.issue === 'ok' ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrCheckedTip') }, t('ocrChecked'))
           : r.sure && !edited && !issue ? E('span', { className: 'text-[10px] font-mono text-emerald-400 shrink-0', title: t('ocrZoomedTip') }, t('ocrZoomed')) : null,
+        r.ref ? E('span', { className: 'text-[10px] font-mono text-cyan-300 shrink-0', title: t('ocrRefTip') }, fill(t('ocrRef'), { a: r.ref[0], b: r.ref[1] })) : null,
         E('span', {
           className: 'ml-auto text-[10px] font-mono text-muted truncate max-w-[40%] text-right',
           title: r.all.map(x => x.src + '：' + x.line).join('\n')
@@ -6858,6 +6928,49 @@ const AB_REF = {
   rabbit: { pH: [7.35, 7.45], paco2: [32, 42], paco2N: 37, hco3: [20, 25], hco3N: 22, ag: [12, 24], na: 142, cl: 102, albN: 3.0, naclN: 40, fwK: 0.25, phosN: 4.3 }
 };
 
+// 判讀用的參考值：報告上有印就用報告的，沒印的項目用內建值。
+// ranges：{ ph: [7.31, 7.42], … }；沒有 ranges 時結果與內建值完全相同
+//   used    用到的項目
+//   shifted 報告印的是動脈參考值（PO₂ 下限 ≥ 70）但檢體是靜脈：仍要做靜脈位移
+//   odd     與這個物種的內建值差太多：機器可能設成別的物種（或人），預設不採用
+function abRanges(R0, isVen, ranges) {
+  const P = ranges || {};
+  // 靜脈血相對動脈血的位移（犬貓相近）：pH 低約 0.03、PCO₂ 高約 5、HCO₃⁻ 高約 1。
+  // 灌流不良時靜動脈 CO₂ 差會遠大於 5，此時換算最不可靠 —— 病人越重越不準。
+  const VEN = { ph: -0.03, pco2: 5, hco3: 1 };
+  const artRef = !!(P.po2 && P.po2[0] >= 70);
+  // 位移後要收斂小數，否則 7.35 − 0.03 會顯示成 7.319999999999999
+  const r2 = v => Math.round(v * 100) / 100;
+  const mid = r => r2((r[0] + r[1]) / 2);
+  const sh = (r, d) => [r2(r[0] + d), r2(r[1] + d)];
+  const std = { ph: R0.pH, pco2: R0.paco2, hco3: R0.hco3 };
+  const pick = k => sh(P[k] || std[k], isVen && (!P[k] || artRef) ? VEN[k] : 0);
+  // 代償公式的正常值是族群平均（犬 PaCO₂ 37、HCO₃⁻ 22），不是參考區間的中點：
+  // 印 35–45 時中點是 40，會把單純性代謝性酸中毒誤判成混合型。只有內建值落在報告區間外才改用中點
+  const n = (k, v0) => {
+    const v = isVen ? v0 + VEN[k] : v0, r = pick(k);
+    return P[k] && (v < r[0] || v > r[1]) ? mid(r) : v;
+  };
+  // BE 拆解的正常值同理：Cl 印 106–127 時中點 116.5，會把正常的 Cl 110 當成偏低
+  const keep = (k, v) => P[k] && (v < P[k][0] || v > P[k][1]) ? mid(P[k]) : v;
+  const R = {
+    ...R0, na: keep('na', R0.na), cl: keep('cl', R0.cl), albN: keep('alb', R0.albN), phosN: keep('phos', R0.phosN),
+    kLow: P.k ? P.k[0] : 3.5
+  };
+  if (R.na !== R0.na || R.cl !== R0.cl) R.naclN = r2(R.na - R.cl);
+  const RG = { pH: pick('ph'), paco2: pick('pco2'), hco3: pick('hco3'), paco2N: n('pco2', R0.paco2N), hco3N: n('hco3', R0.hco3N) };
+  // BE 由 pH 與 HCO₃⁻ 算出，門檻跟著這兩項走，不另外用報告的 BE 區間
+  const used = ['ph', 'pco2', 'hco3', 'na', 'k', 'cl', 'alb', 'phos'].filter(k => P[k] && ({ na: R.na !== R0.na, cl: R.cl !== R0.cl, alb: R.albN !== R0.albN, phos: R.phosN !== R0.phosN }[k] ?? true));
+  const far = (a, b, d) => Math.abs(a - b) > d;
+  const odd = [];
+  if (P.ph && far(mid(RG.pH), mid(sh(R0.pH, isVen ? VEN.ph : 0)), 0.04)) odd.push('ph');
+  if (P.pco2 && far(mid(RG.paco2), mid(sh(R0.paco2, isVen ? VEN.pco2 : 0)), 6)) odd.push('pco2');
+  if (P.hco3 && far(mid(RG.hco3), mid(sh(R0.hco3, isVen ? VEN.hco3 : 0)), 3)) odd.push('hco3');
+  if (P.na && far(mid(P.na), R0.na, 7)) odd.push('na');
+  if (P.cl && far(mid(P.cl), R0.cl, 7)) odd.push('cl');
+  return { R, RG, used, shifted: isVen && artRef && !!(P.ph || P.pco2 || P.hco3), odd };
+}
+
 // NaHCO₃ 製劑（mEq/mL）
 const BICARB_PRODUCTS = [
   { value: '0.83', label: '7% (0.83 mEq/mL)' },
@@ -7288,7 +7401,16 @@ function AcidBaseCard({
   const t = useT();
   const S = AB_S[lang] || AB_S.zh;
   const X = AB_X[lang] || AB_X.zh;
-  const R = AB_REF[species];
+  const [sample, setSample] = useInput('ab.sample', 'art');
+  const R0 = AB_REF[species];
+  // 拍照讀到的報告參考值；換了物種就不再適用
+  const [refIn] = useInput('ab.ref', null);
+  // null＝自動：參考值與物種差太多時用內建，否則用報告的；按過按鈕後照獸醫選的
+  const [refSet, setRefOff] = useInput('ab.refOff', null);
+  const hasRef = !!(refIn && refIn.species === species);
+  const refAsk = hasRef ? abRanges(R0, sample === 'ven', refIn.ranges) : null;
+  const refOff = refSet === null || refSet === undefined ? !!(refAsk && refAsk.odd.length) : refSet;
+  const labRef = hasRef && !refOff ? refIn.ranges : null;
   const [pH, setPH] = useInput('ph');
   const [paco2, setPaco2] = useInput('pco2');
   const [hco3In, setHco3In] = useInput('hco3');
@@ -7304,19 +7426,8 @@ function AcidBaseCard({
   const [fio2, setFio2] = useInput('ab.fio2', '0.21');
   const [patm, setPatm] = useInput('ab.patm', '760');
   const [course, setCourse] = useInput('ab.course', 'auto');
-  const [sample, setSample] = useInput('ab.sample', 'art');
-  // 靜脈血相對動脈血的位移（犬貓相近）：pH 低約 0.03、PCO₂ 高約 5、HCO₃⁻ 高約 1。
-  // 灌流不良時靜動脈 CO₂ 差會遠大於 5，此時換算最不可靠 —— 病人越重越不準。
   const isVen = sample === 'ven';
-  const VEN = { ph: -0.03, co2: 5, hco3: 1 };
-  const RG = {
-    // pH 位移後要收斂小數，否則 7.35 − 0.03 會顯示成 7.319999999999999
-    pH: isVen ? [Math.round((R.pH[0] + VEN.ph) * 100) / 100, Math.round((R.pH[1] + VEN.ph) * 100) / 100] : R.pH,
-    paco2: isVen ? [R.paco2[0] + VEN.co2, R.paco2[1] + VEN.co2] : R.paco2,
-    hco3: isVen ? [R.hco3[0] + VEN.hco3, R.hco3[1] + VEN.hco3] : R.hco3,
-    paco2N: isVen ? R.paco2N + VEN.co2 : R.paco2N,
-    hco3N: isVen ? R.hco3N + VEN.hco3 : R.hco3N
-  };
+  const { R, RG, used: refUsed, shifted: refShifted, odd: refOdd } = abRanges(R0, isVen, labRef);
   const [target, setTarget] = useInput('ab.target', '15');
   const [prod, setProd] = useInput('ab.product', '0.83');
 
@@ -7554,7 +7665,7 @@ function AcidBaseCard({
     else if (pfModerate) recs.push(S.rec_pfModerate);
   }
   if (needStewart) recs.push(S.rec_stewart);
-  if (nK > 0 && nK < 3.5) recs.push(S.rec_hypoK);
+  if (nK > 0 && nK < R.kLow) recs.push(S.rec_hypoK);
   if (nK >= 6) recs.push(S.rec_hyperK);
   if (nLac >= 3) recs.push(S.rec_lactate);
   recs.push(S.rec_recheck);
@@ -7728,7 +7839,16 @@ function AcidBaseCard({
       label: S.course, value: course, onChange: setCourse, color: "cyan",
       options: [{ value: 'auto', label: S.courseAuto }, { value: 'acute', label: S.acute }, { value: 'chronic', label: S.chronic }]
     }))
-  ), /*#__PURE__*/React.createElement("div", {
+  ), hasRef && refAsk.used.length ? React.createElement(Warn, { tone: refAsk.odd.length ? 'amber' : 'slate' },
+    React.createElement('div', null, refOff ? t('abRefOff') : fill(t('abRefOn'), {
+      v: refUsed.map(k => `${t('ocrf_' + k)} ${(k === 'ph' ? RG.pH : k === 'pco2' ? RG.paco2 : k === 'hco3' ? RG.hco3 : refIn.ranges[k]).join('–')}`).join('、')
+    })),
+    refShifted ? React.createElement('div', { className: 'mt-1' }, t('abRefShift')) : null,
+    refAsk.odd.length ? React.createElement('div', { className: 'mt-1' }, '⚠ ', fill(t('abRefOdd'), { v: refAsk.odd.map(k => t('ocrf_' + k)).join('、'), sp: t(species) })) : null,
+    React.createElement('button', {
+      onClick: () => setRefOff(!refOff),
+      className: 'mt-2 px-3 py-2 rounded-lg border border-slate-700 text-xs font-mono text-slate-400 hover:text-slate-300'
+    }, refOff ? t('abRefUse') : t('abRefBuiltin'))) : null, /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
   }, /*#__PURE__*/React.createElement(BigStat, {
     label: S.primaryLabel,
@@ -7859,7 +7979,7 @@ function ElectrolyteView({
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-3 bg-slate-900/40"
-  }, /*#__PURE__*/React.createElement("p", null, t('lytesIntro'))), /*#__PURE__*/React.createElement(LabImportCard, null), /*#__PURE__*/React.createElement(TransfusionCard, {
+  }, /*#__PURE__*/React.createElement("p", null, t('lytesIntro'))), /*#__PURE__*/React.createElement(LabImportCard, { species: species }), /*#__PURE__*/React.createElement(TransfusionCard, {
     w: w, species: species
   }), /*#__PURE__*/React.createElement(FFPCard, {
     w: w, species: species
@@ -7887,7 +8007,7 @@ function AcidBaseView({
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-400 leading-relaxed border border-slate-800 rounded-lg p-3 bg-slate-900/40"
-  }, /*#__PURE__*/React.createElement("p", null, t('acidIntro'))), /*#__PURE__*/React.createElement(LabImportCard, null), /*#__PURE__*/React.createElement(AcidBaseCard, {
+  }, /*#__PURE__*/React.createElement("p", null, t('acidIntro'))), /*#__PURE__*/React.createElement(LabImportCard, { species: species }), /*#__PURE__*/React.createElement(AcidBaseCard, {
     w: w, species: species
   }));
 }

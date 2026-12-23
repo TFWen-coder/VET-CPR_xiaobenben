@@ -19,6 +19,11 @@ function grabConst(name) {
   const m = end.exec(src);
   return src.slice(start + 1, m.index + m[0].length - 1);
 }
+function grabFn(name) {
+  const i = src.indexOf(`\nfunction ${name}(`), j = src.indexOf('\n}\n', i);
+  if (i < 0 || j < 0) throw new Error('找不到函式 ' + name);
+  return src.slice(i + 1, j + 3);
+}
 function between(from, a, b) {
   const i = src.indexOf(a, from), j = src.indexOf(b, i);
   if (i < 0 || j < 0) throw new Error('找不到區段：' + a);
@@ -32,15 +37,16 @@ const engineCode = `${helpers}
 ${grabConst('AB_REF')}
 ${grabConst('AB_S')}
 ${grabConst('AB_X')}
+${grabFn('abRanges')}
 globalThis.abEngine = function (inp) {
   const str = v => v === undefined || v === null || v === '' ? '' : String(v);
   const w = +inp.w || 0, species = inp.species || 'dog';
   const pH = str(inp.ph), paco2 = str(inp.pco2), hco3In = str(inp.hco3), beIn = str(inp.be);
   const na = str(inp.na), k = str(inp.k), cl = str(inp.cl), alb = str(inp.alb), lac = str(inp.lac), phos = str(inp.phos);
   const po2 = str(inp.po2), so2 = '', fio2 = '0.21', patm = '760', course = 'auto', sample = inp.sample || 'art', target = '15', prod = '0.83';
-  const S = AB_S.zh, X = AB_X.zh, R = AB_REF[species];
+  const S = AB_S.zh, X = AB_X.zh, R0 = AB_REF[species], labRef = inp.ref || null;
   const t = key => ({ dog: '犬', cat: '貓', rabbit: '兔' })[key] || key;
-${blockA.text}${blockB.text}  return { primary, compVerdict, effCourse, acidType, hasDelta, deltaRatio, verdict, why, needStewart, S };
+${blockA.text}${blockB.text}  return { RG, R, refUsed, refShifted, refOdd, expVal, hasMetAcid, primary, compVerdict, effCourse, acidType, hasDelta, deltaRatio, verdict, why, needStewart, S };
 };`;
 const E = {};
 vm.createContext(E);
@@ -454,6 +460,59 @@ console.log('6. 拍照讀值：實拍照片與截圖（多次掃描合併）');
   if (used.size < 150) fail(`只找到 ${used.size} 個 class，擷取方式可能失效`);
   if (missing.length) fail(`${missing.length} 個 class 沒有樣式，${hint}：${missing.slice(0, 12).join(' ')}`);
   console.log(`  檢查 ${used.size} 個 class`);
+}
+
+// ── 報告上印的參考值 ─────────────────────────────────────
+console.log('10. 報告上印的參考值');
+{
+  let g = 0, m = 0;
+  const eq = (name, got, want) => { m++; JSON.stringify(got) === JSON.stringify(want) ? g++ : fail(`${name}：預期 ${JSON.stringify(want)}，實際 ${JSON.stringify(got)}`); };
+  const refOf = (line, key) => { const r = O.parse(line).find(x => x.key === key); return r ? [r.value, r.ref] : null; };
+  // 單行：數值照舊，區間另外讀出
+  eq('pH ~', refOf('pH(ven) 7.42 7.31~7.42', 'ph'), [7.42, [7.31, 7.42]]);
+  eq('PCO2 單位在前', refOf('pCO2 34.2 mmHg 32~49 3a', 'pco2'), [34.2, [32, 49]]);
+  eq('PCO2 35~38 太窄', refOf('pCO2 34.2 mmHg 35~38 3a', 'pco2'), [34.2, null]);
+  eq('HCO3 黏 H', refOf('HCO3- 34.0 mmol/L 20-24 H', 'hco3'), [34, [20, 24]]);
+  eq('BE 負下限', refOf('BE(ecf) -7.9 mmol /L -5.0~0', 'be'), [-7.9, [-5, 0]]);
+  eq('BE 連字號', refOf('BE (ecf) +10.0 mmol/L -2-2 H', 'be'), [10, [-2, 2]]);
+  eq('K 漏小數點', refOf('K+ 4.8 mmol/L 34~49 1', 'k'), [4.8, [3.4, 4.9]]);
+  eq('pH 漏小數點', refOf('pH 7.329 7350-745 1816', 'ph'), [7.329, [7.35, 7.45]]);
+  eq('Alb 漏小數點', refOf('ALB 3.4 g/dL 23-39', 'alb'), [3.4, [2.3, 3.9]]);
+  eq('Alb g/L 一起換算', refOf('ALB 34 g/L 23-39', 'alb'), [3.4, [2.3, 3.9]]);
+  // 不合理的不用
+  eq('pH 上限讀錯', refOf('pH 7.192 7.27-1.37 L', 'ph'), [7.192, null]);
+  eq('區間太窄', refOf('Na+ 142 mmol/L 145-146', 'na'), [142, null]);
+  eq('沒印', refOf('Na 144 mmol/L', 'na'), [144, null]);
+  eq('tCO2 的區間不給 HCO3', refOf('cTCO2 17.4 mmol/L 17~25', 'hco3'), [17.4, null]);
+  // 多次掃描：多數決，平手不用
+  const rd = l => O.parse(l);
+  const mr = (...ls) => O.merge(ls.map(rd)).find(r => r.key === 'na').ref;
+  eq('多數', mr('Na 142 139~150', 'Na 142 139~150', 'Na 142 130~150'), [139, 150]);
+  eq('平手', mr('Na 142 139~150', 'Na 142 130~150'), null);
+
+  // 判讀：沒有參考值時與內建完全相同（上面第 1 節已驗證答案不變）
+  const base = { species: 'dog', sample: 'art', ph: 7.36, pco2: 34, hco3: 18.5, na: 145, k: 4, cl: 112 };
+  eq('內建：HCO3 偏低', E.abEngine(base).primary, 'compensated');
+  eq('報告 15–23、PCO2 30–40：正常', E.abEngine({ ...base, ref: { hco3: [15, 23], pco2: [30, 40] } }).primary, 'normal');
+  const r1 = E.abEngine({ ...base, ph: 7.2, hco3: 12, ref: { hco3: [15, 23], pco2: [35, 38] } });
+  eq('代償仍用生理正常值', Math.round(r1.expVal * 100) / 100, 30);
+  // 印 35–45（中點 40）不可以把單純性代謝性酸中毒變成混合型
+  const simple = { species: 'dog', sample: 'art', ph: 7.27, pco2: 31, hco3: 14, na: 146, k: 3.6, cl: 110 };
+  eq('單純性不變混合', E.abEngine({ ...simple, ref: { ph: [7.35, 7.45], pco2: [35, 45], hco3: [20, 24] } }).compVerdict, E.abEngine(simple).compVerdict);
+  // 靜脈：報告印的是靜脈參考值就不再位移；印的是動脈參考值（PO₂ 85–100）仍要位移
+  eq('靜脈參考值不位移', E.abEngine({ ...base, sample: 'ven', ref: { ph: [7.31, 7.42], po2: [24, 48] } }).RG.pH, [7.31, 7.42]);
+  const v = E.abEngine({ ...base, sample: 'ven', ref: { ph: [7.35, 7.45], pco2: [35, 38], po2: [85, 100] } });
+  eq('動脈參考值位移', [v.RG.pH, v.RG.paco2, v.refShifted], [[7.32, 7.42], [40, 43], true]);
+  // 沒印的項目：內建值照舊位移
+  eq('沒印的項目', v.RG.hco3, [21, 25]);
+  // 貓用到人的參考值時提醒
+  eq('物種可能設錯', E.abEngine({ ...base, species: 'cat', ref: { hco3: [21, 28], cl: [98, 107] } }).refOdd, ['hco3', 'cl']);
+  eq('犬的報告不誤報', E.abEngine({ ...base, ref: { ph: [7.35, 7.45], pco2: [35, 38], hco3: [15, 23], na: [139, 150], cl: [106, 127] } }).refOdd, []);
+  // Cl 印 106–127、正常犬 Cl 110：不可變成假的低氯性鹼化
+  const nd = { species: 'dog', sample: 'art', ph: 7.39, pco2: 37, hco3: 22, na: 145, k: 4.3, cl: 110 };
+  eq('寬的 Cl 區間不移動正常值', E.abEngine({ ...nd, ref: { na: [139, 150], cl: [106, 127] } }).needStewart, E.abEngine(nd).needStewart);
+  eq('人的 Cl 區間提醒', E.abEngine({ ...nd, ref: { cl: [98, 107] } }).refOdd, ['cl']);
+  console.log(`  ${g}/${m} 項正確`);
 }
 
 console.log(failed ? `\n${failed} 項失敗` : '\n全部通過');
