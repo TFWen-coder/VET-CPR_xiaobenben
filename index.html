@@ -464,7 +464,7 @@ const UI = {
   ocrIss_lowconf: { zh: '這個數字辨識信心低，請對照報告', en: 'low recognition confidence — check against the report', ja: 'この数字は認識の信頼度が低い — 原本と照合してください' },
   ocrChecked: { zh: '✓ 互相吻合', en: '✓ consistent', ja: '✓ 整合' },
   ocrZoomed: { zh: '✓ 放大核對', en: '✓ zoom-checked', ja: '✓ 拡大確認' },
-  abRefOn: { zh: '判讀使用報告上印的參考值：{v}。其餘項目與 AG 用內建參考值；代償與 BE 拆解的正常值取區間中點。', en: 'Interpreting with the reference ranges printed on the report: {v}. Other items and the anion gap use the built-in ranges; normal values for compensation and BE partitioning are the range midpoints.', ja: '報告書に印字された基準範囲で判定しています：{v}。その他の項目と AG は内蔵の基準値、代償と BE 分解の正常値は範囲の中点を使用します。' },
+  abRefOn: { zh: '判讀使用報告上印的參考值：{v}。其餘項目、AG 與代償公式的正常值用內建值。', en: 'Interpreting with the reference ranges printed on the report: {v}. Other items, the anion gap and the normal values in the compensation formulas are built-in.', ja: '報告書に印字された基準範囲で判定しています：{v}。その他の項目、AG、代償式の正常値は内蔵の値を使用します。' },
   abRefOff: { zh: '已改用內建參考值（報告上有印參考值）。', en: 'Using the built-in ranges (the report has its own).', ja: '内蔵の基準値を使用中（報告書に基準範囲の印字あり）。' },
   abRefShift: { zh: '報告印的是動脈參考值，檢體是靜脈血，pH、PCO₂、HCO₃⁻ 已換算成靜脈。', en: 'The report prints arterial ranges but the sample is venous; pH, PCO₂ and HCO₃⁻ ranges were shifted to venous.', ja: '報告書は動脈の基準範囲ですが検体は静脈血のため、pH・PCO₂・HCO₃⁻ を静脈用に換算しました。' },
   abRefOdd: { zh: '{v} 的參考值與{sp}的內建值差很多，請確認機器設定的物種與採檢部位。', en: 'The printed ranges for {v} differ a lot from the built-in values for this species ({sp}). Check the species and sample type set on the analyser.', ja: '{v} の基準範囲が内蔵値（{sp}）と大きく異なります。測定機の動物種と採血部位の設定を確認してください。' },
@@ -6944,15 +6944,21 @@ function abRanges(R0, isVen, ranges) {
   const sh = (r, d) => [r2(r[0] + d), r2(r[1] + d)];
   const std = { ph: R0.pH, pco2: R0.paco2, hco3: R0.hco3 };
   const pick = k => sh(P[k] || std[k], isVen && (!P[k] || artRef) ? VEN[k] : 0);
-  const n = (k, v) => P[k] ? mid(pick(k)) : isVen ? v + VEN[k] : v;
+  // 代償公式的正常值是族群平均（犬 PaCO₂ 37、HCO₃⁻ 22），不是參考區間的中點：
+  // 印 35–45 時中點是 40，會把單純性代謝性酸中毒誤判成混合型。只有內建值落在報告區間外才改用中點
+  const n = (k, v0) => {
+    const v = isVen ? v0 + VEN[k] : v0, r = pick(k);
+    return P[k] && (v < r[0] || v > r[1]) ? mid(r) : v;
+  };
   const R = {
     ...R0, na: P.na ? mid(P.na) : R0.na, cl: P.cl ? mid(P.cl) : R0.cl,
     albN: P.alb ? mid(P.alb) : R0.albN, phosN: P.phos ? mid(P.phos) : R0.phosN,
-    kLow: P.k ? P.k[0] : 3.5, beLow: P.be ? P.be[0] - (isVen && artRef ? 1 : 0) : null
+    kLow: P.k ? P.k[0] : 3.5
   };
   if (P.na && P.cl) R.naclN = r2(R.na - R.cl);
   const RG = { pH: pick('ph'), paco2: pick('pco2'), hco3: pick('hco3'), paco2N: n('pco2', R0.paco2N), hco3N: n('hco3', R0.hco3N) };
-  const used = ['ph', 'pco2', 'hco3', 'be', 'na', 'k', 'cl', 'alb', 'phos'].filter(k => P[k]);
+  // BE 由 pH 與 HCO₃⁻ 算出，門檻跟著這兩項走，不另外用報告的 BE 區間
+  const used = ['ph', 'pco2', 'hco3', 'na', 'k', 'cl', 'alb', 'phos'].filter(k => P[k]);
   const far = (a, b, d) => Math.abs(a - b) > d;
   const odd = [];
   if (P.ph && far(mid(RG.pH), mid(sh(R0.pH, isVen ? VEN.ph : 0)), 0.04)) odd.push('ph');
@@ -7504,7 +7510,7 @@ function AcidBaseCard({
   const beBase = 0.9287 * (RG.hco3N - 24.4 + 14.83 * ((RG.pH[0] + RG.pH[1]) / 2 - 7.4));
   const hasMetAcid = hco3 > 0 && (primary === 'respAcid' || primary === 'respAlk'
     ? compVerdict === S.s3loM
-    : hco3 < RG.hco3[0] || isFinite(be) && (R.beLow !== null ? be < R.beLow : be <= beBase - 3));
+    : hco3 < RG.hco3[0] || isFinite(be) && be <= beBase - 3);
   const acidType = !hasMetAcid || !hasAG ? null : agHigh ? 'high' : agLow ? 'low' : 'normal';
 
   // ── 半定量 BE 拆解（簡化強離子模型）─────────────────────

@@ -494,7 +494,10 @@ console.log('10. 報告上印的參考值');
   eq('內建：HCO3 偏低', E.abEngine(base).primary, 'compensated');
   eq('報告 15–23、PCO2 30–40：正常', E.abEngine({ ...base, ref: { hco3: [15, 23], pco2: [30, 40] } }).primary, 'normal');
   const r1 = E.abEngine({ ...base, ph: 7.2, hco3: 12, ref: { hco3: [15, 23], pco2: [35, 38] } });
-  eq('代償用區間中點', Math.round(r1.expVal * 100) / 100, Math.round((36.5 + 0.7 * (12 - 19)) * 100) / 100);
+  eq('代償仍用生理正常值', Math.round(r1.expVal * 100) / 100, 30);
+  // 印 35–45（中點 40）不可以把單純性代謝性酸中毒變成混合型
+  const simple = { species: 'dog', sample: 'art', ph: 7.27, pco2: 31, hco3: 14, na: 146, k: 3.6, cl: 110 };
+  eq('單純性不變混合', E.abEngine({ ...simple, ref: { ph: [7.35, 7.45], pco2: [35, 45], hco3: [20, 24] } }).compVerdict, E.abEngine(simple).compVerdict);
   // 靜脈：報告印的是靜脈參考值就不再位移；印的是動脈參考值（PO₂ 85–100）仍要位移
   eq('靜脈參考值不位移', E.abEngine({ ...base, sample: 'ven', ref: { ph: [7.31, 7.42], po2: [24, 48] } }).RG.pH, [7.31, 7.42]);
   const v = E.abEngine({ ...base, sample: 'ven', ref: { ph: [7.35, 7.45], pco2: [35, 38], po2: [85, 100] } });
