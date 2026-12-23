@@ -470,7 +470,8 @@ console.log('10. 報告上印的參考值');
   const refOf = (line, key) => { const r = O.parse(line).find(x => x.key === key); return r ? [r.value, r.ref] : null; };
   // 單行：數值照舊，區間另外讀出
   eq('pH ~', refOf('pH(ven) 7.42 7.31~7.42', 'ph'), [7.42, [7.31, 7.42]]);
-  eq('PCO2 單位在前', refOf('pCO2 34.2 mmHg 35~38 3a', 'pco2'), [34.2, [35, 38]]);
+  eq('PCO2 單位在前', refOf('pCO2 34.2 mmHg 32~49 3a', 'pco2'), [34.2, [32, 49]]);
+  eq('PCO2 35~38 太窄', refOf('pCO2 34.2 mmHg 35~38 3a', 'pco2'), [34.2, null]);
   eq('HCO3 黏 H', refOf('HCO3- 34.0 mmol/L 20-24 H', 'hco3'), [34, [20, 24]]);
   eq('BE 負下限', refOf('BE(ecf) -7.9 mmol /L -5.0~0', 'be'), [-7.9, [-5, 0]]);
   eq('BE 連字號', refOf('BE (ecf) +10.0 mmol/L -2-2 H', 'be'), [10, [-2, 2]]);
@@ -507,6 +508,10 @@ console.log('10. 報告上印的參考值');
   // 貓用到人的參考值時提醒
   eq('物種可能設錯', E.abEngine({ ...base, species: 'cat', ref: { hco3: [21, 28], cl: [98, 107] } }).refOdd, ['hco3', 'cl']);
   eq('犬的報告不誤報', E.abEngine({ ...base, ref: { ph: [7.35, 7.45], pco2: [35, 38], hco3: [15, 23], na: [139, 150], cl: [106, 127] } }).refOdd, []);
+  // Cl 印 106–127、正常犬 Cl 110：不可變成假的低氯性鹼化
+  const nd = { species: 'dog', sample: 'art', ph: 7.39, pco2: 37, hco3: 22, na: 145, k: 4.3, cl: 110 };
+  eq('寬的 Cl 區間不移動正常值', E.abEngine({ ...nd, ref: { na: [139, 150], cl: [106, 127] } }).needStewart, E.abEngine(nd).needStewart);
+  eq('人的 Cl 區間提醒', E.abEngine({ ...nd, ref: { cl: [98, 107] } }).refOdd, ['cl']);
   console.log(`  ${g}/${m} 項正確`);
 }
 
