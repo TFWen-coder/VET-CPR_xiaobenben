@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>犬貓神經學檢查</title>
+<meta name="claude:search" content="犬貓神經學檢查的中文臨床參考頁：可點選的狗神經系統定位圖、腦神經與脊髓反射的做法和對應神經、容易混淆的徵象、幼犬幼貓神經發育時間軸、疾病病程，以及癲癇、前庭、脊髓、神經肌肉疾病的鑑別診斷表，附編號參考文獻。白底配普魯士藍與洋紅。Veterinary neurologic exam cheat sheet for dogs and cats.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c141c);--ink:light-dark(#10202e,#e6edf3);--soft:light-dark(#4a5b69,#a9b8c5);--line:light-dark(#c3ced7,#2f4152);--blue:light-dark(#0b4f8a,#8fc4f2);--field:light-dark(#0b4f8a,#0a3357);--red:light-dark(#b5121f,#ff8a8f);--tint:light-dark(#e9f1f8,#14222f);--rose:light-dark(#fcebec,#301a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.tint{background:var(--tint)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.1;font-weight:900;margin:0 0 14px}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.25;font-weight:900;margin:0 0 10px;color:var(--blue)}
+h3{font-size:20px;line-height:1.4;font-weight:700;margin:34px 0 8px}
+p{max-width:44em;margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:1.4em}li{margin:4px 0;max-width:46em}
+a{color:var(--blue)}.r{font-size:13px;white-space:nowrap;text-decoration:none}.r:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hero{background:var(--field);color:#fff}.hero .r,.hero a{color:#cfe6fb}
+.lead{font-size:17px}
+.loc{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:center}
+.loc svg{width:100%;height:auto;display:block}
+.seg{cursor:pointer;fill:none;stroke:#fff;stroke-width:26;transition:stroke .15s}
+.seg.f{fill:#fff;stroke:none}.seg.n{stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.seg:hover{opacity:.8}.on.seg{stroke:#ff5a64}.on.seg.f{fill:#ff5a64;stroke:none}
+.loc text{fill:#fff;font-size:22px;font-weight:700;pointer-events:none}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.pick button{min-height:44px;padding:6px 14px;border:1.5px solid #ffffff90;border-radius:4px;background:none;color:#fff;font-weight:500}
+.pick [aria-pressed=true]{background:#fff;color:#0b4f8a;border-color:#fff;font-weight:700}
+.read h3{margin:0 0 8px;font-size:26px}.read dl{margin:0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:7px 12px}
+.read dt{font-weight:700;color:#cfe6fb}.read dd{margin:0}
+nav{background:var(--bg);border-bottom:1px solid var(--line);z-index:3}
+nav div{display:flex;gap:4px;overflow-x:auto;padding:0 calc(max(5vw,16px,(100vw - 1240px)/2) - 10px)}
+nav a{flex:none;padding:12px 10px;min-height:44px;text-decoration:none;font-weight:500;color:var(--ink)}
+@media(min-width:901px){nav{position:sticky;top:0}}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:8px 0 14px}
+th{text-align:left;font-weight:700;color:var(--blue);border-bottom:2px solid var(--blue);padding:8px 14px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:10px 14px 10px 0;vertical-align:top}
+td:first-child{font-weight:700;width:15%}
+.note{background:var(--rose);padding:16px 20px;margin:18px 0;border-radius:4px}.note p:last-child,.note ul:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 40px}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:2px;counter-reset:s}
+.steps li{background:var(--field);color:#fff;padding:16px;margin:0;font-size:15px}.steps b{display:block;font-size:18px}
+.gantt{margin:18px 0}.g{display:grid;grid-template-columns:13em minmax(0,1fr);gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--line)}
+.g>b{line-height:1.45}.g small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.t{display:grid;grid-template-columns:2.4em minmax(0,1fr);align-items:center;font-size:14px}
+.t i{font-style:normal;color:var(--soft)}.bar{position:relative;height:24px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/calc(100%/6) 100%}
+.bar u{position:absolute;top:4px;height:16px;min-width:6px;background:var(--blue);border-radius:2px}.k .bar u{background:var(--red)}
+.bar span{position:absolute;top:0;white-space:nowrap;padding:0 7px;line-height:24px}
+.ax{color:var(--soft);font-size:13px;display:flex;justify-content:space-between;padding-left:2.4em}
+.curve{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 32px;margin-top:18px}
+.curve svg{width:100%;height:92px;display:block;border-left:1.5px solid var(--soft);border-bottom:1.5px solid var(--soft)}
+.curve path{fill:none;stroke:var(--red);stroke-width:4;vector-effect:non-scaling-stroke}
+.curve h3{margin:10px 0 2px;font-size:18px}.curve p{font-size:15px;margin:0}
+.big{font-size:34px;font-weight:900;line-height:1.1;color:var(--red)}
+.pro{display:grid;gap:8px;margin:14px 0}.pro div{display:grid;grid-template-columns:12em minmax(0,1fr);gap:2px 14px;align-items:center;font-size:15px}
+.pro span{display:block;background:var(--line);margin:2px 0}.pro em{display:block;font-style:normal;padding:2px 8px;white-space:nowrap;color:#fff;background:#0b4f8a;font-size:14px}.pro em.m{background:#5c6b78}
+#ddxt table{table-layout:fixed}#ddxt th:nth-child(1){width:15%}#ddxt th:nth-child(4){width:25%}#ddxt th:nth-child(5){width:26%}
+#ref ol{padding-left:2.2em;font-size:15px}#ref li{max-width:none;margin:8px 0;overflow-wrap:anywhere}#ref li:target{background:var(--rose)}
+.tag{font-size:13px;color:var(--soft)}
+@media(max-width:820px){.loc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.loc text{display:none}.g{grid-template-columns:minmax(0,1fr)}.pro div{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;width:auto}.stack td:first-child{font-size:18px;color:var(--blue);width:auto}.stack td:not(:first-child)::before{content:attr(data-l) "：";font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{nav,.pick{display:none}.hero,.steps li{background:none;color:#000}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+<h1>犬貓神經學檢查</h1>
+<p class="lead">檢查只為了依序回答三個問題：是不是神經問題、病灶在哪裡、可能是什麼病。先定位，再依發作速度、病程、疼痛與左右對稱性列鑑別診斷。點選下圖的部位，看該處病灶會出現哪些徵象。</p>
+<div class="loc">
+<div><svg viewBox="40 78 940 470" role="img" aria-label="狗側面圖，標示八個神經定位區">
+<g fill="#ffffff20"><path d="M430 350L425 395 400 512 405 530H352L352 514 380 400 372 320Z"/><path d="M735 340C720 380 735 410 762 436L745 515 748 530H700L698 514 715 440 672 340Z"/></g>
+<path fill="#ffffff38" d="M66 208C58 192 72 176 100 170L166 150C182 112 222 95 262 100 302 108 330 142 370 175 420 203 470 211 540 209 640 206 720 203 790 213 818 217 838 225 850 235 900 215 932 172 943 124 948 108 962 112 962 128 958 192 922 252 872 277 886 312 880 345 860 372L882 432 862 512 872 530H812L810 514 828 437C798 412 768 388 752 350 700 346 600 372 520 376L508 402 497 512 504 530H444L446 514 450 402C430 372 402 342 384 302 350 272 304 256 266 252 232 258 192 252 160 242 118 242 78 232 66 208Z"/>
+<path fill="#ffffff45" d="M262 104C300 112 318 150 312 206 308 236 284 240 272 214 260 184 250 140 262 104Z"/><circle cx="172" cy="172" r="7" fill="#fff"/>
+<g id="map">
+<path class="seg f" data-r="fore" d="M190 158C188 126 214 110 240 113 256 115 264 128 262 146 258 164 230 172 210 170 198 169 191 166 190 158Z"/>
+<path class="seg f" data-r="cereb" d="M269 129C284 126 299 138 298 152 288 160 274 158 267 151Z"/>
+<path class="seg" data-r="stem" style="stroke-width:17" d="M240 178Q275 168 303 178"/>
+<path class="seg" data-r="c1" d="M309 181Q350 212 402 228"/>
+<path class="seg" data-r="c6" d="M409 230Q445 239 492 240"/>
+<path class="seg" data-r="t3" d="M499 240Q600 242 694 236"/>
+<path class="seg" data-r="l4" d="M701 236Q750 233 800 243"/>
+<path class="seg n" data-r="nm" d="M448 258L474 330 472 400 468 500M748 254L792 330 852 420 836 500"/>
+</g>
+<g><text x="176" y="98">前腦</text><text x="300" y="118">小腦</text><text x="196" y="222">腦幹</text><text x="352" y="166">C1–C5</text><text x="424" y="196">C6–T2</text><text x="566" y="196">T3–L3</text><text x="712" y="196">L4–S3</text><text x="560" y="440">周邊神經・肌肉</text></g>
+</svg>
+<div class="pick" id="pick"></div></div>
+<div class="read" id="read" aria-live="polite"></div>
+</div></div></header>
+<nav aria-label="章節"><div><a href="#order">檢查順序</a><a href="#look">觀察</a><a href="#cn">腦神經</a><a href="#post">姿勢反應</a><a href="#spine">脊髓反射</a><a href="#pain">痛覺與膀胱</a><a href="#vs">要區別的點</a><a href="#dev">神經發育</a><a href="#course">病程</a><a href="#ddx">鑑別診斷</a><a href="#ref">參考文獻</a></div></nav>
+<main>
+<section class="band" id="order"><div class="in">
+<h2>先看再摸，會痛的最後做</h2>
+<ol class="steps">
+<li><b>病史與理學檢查</b>發作時間、惡化或改善、疼痛、用藥與毒物；先排除骨科、心血管與代謝問題</li>
+<li><b>遠距觀察</b>意識、姿勢、步態。讓動物在止滑地面自由走動</li>
+<li><b>姿勢反應</b>最能抓到輕微缺損</li>
+<li><b>腦神經</b>由前往後、左右比較</li>
+<li><b>脊髓反射</b>側躺、放鬆後做</li>
+<li><b>觸診與痛覺</b>脊椎壓痛、深層痛覺放最後</li>
+</ol>
+<p>貓不必照固定順序：安靜趴著的貓可先做腦神經，緊張的貓先放開看步態與姿勢反應。{4}</p>
+<div class="note"><p><b>動手前先確認</b></p><ul>
+<li>疑似脊椎骨折或脫位：固定在硬板上，不做跳躍、手推車、頸部活動。只評估意識、腦神經、反射與痛覺。{5}</li>
+<li>有急性行為改變、吞嚥困難或快速惡化，且疫苗史不明：先考慮狂犬病暴露風險，戴手套，不徒手進口腔。</li>
+<li>先完成檢查再給鎮靜或止痛。鎮靜會影響意識、步態與姿勢反應的判讀；在健康犬，鎮靜不影響回縮反射，且使膝反射更容易看出來。{41}</li>
+<li>癲癇發作後的缺損可能是暫時的，恢復後要重做一次。{23}</li></ul></div>
+</div></section>
+
+<section class="band tint" id="look"><div class="in">
+<h2>觀察：意識、姿勢、步態</h2>
+<h3>意識</h3><div id="ment"></div>
+<h3>姿勢</h3><div id="posture"></div>
+<h3>步態：三種共濟失調</h3><p>先問「弱」還是「不協調」。共濟失調分三型，各指向不同位置。{1,40}</p><div id="atax"></div>
+</div></section>
+
+<section class="band" id="cn"><div class="in">
+<h2>腦神經：每個測試都有「進」和「出」</h2>
+<p>一個反應消失，可能壞在傳入、中樞或傳出。用共用同一條路徑的另一個測試交叉比對，就能分出來。{1,2,6}</p>
+<div id="cnt"></div>
+<h3>十二對腦神經速查</h3><div id="cn12"></div>
+</div></section>
+
+<section class="band tint" id="post"><div class="in">
+<h2>姿勢反應：很敏感，但不能單獨定位</h2>
+<p>整條路徑為：肢端感覺 → 同側脊髓 → 腦幹（多數在此交叉）→ 對側大腦運動感覺皮質，再下行回到肢體。因此前腦病灶的缺損在<b>對側</b>，腦幹尾段與脊髓病灶在<b>同側</b>。{1,2}</p>
+<div id="postt"></div>
+</div></section>
+
+<section class="band" id="spine"><div class="in">
+<h2>脊髓反射：分辨 UMN 與 LMN</h2>
+<p>反射只需要局部的反射弧，不需要大腦。減弱或消失代表反射弧（LMN）受損；正常或亢進而肢體無力，代表病灶在更前方（UMN）。各教科書列出的脊髓節段略有出入，下表取常用範圍。{1,2,3,6}</p>
+<div id="ref1"></div>
+<div class="two"><div><h3>UMN 與 LMN</h3><div id="umn"></div></div><div><h3>四個脊髓區段</h3><div id="fourseg"></div></div></div>
+<div class="note"><p><b>反射會騙人的四種情況</b></p><ul>
+<li><b>前肢回縮減弱不等於 C6–T2。</b>35 隻單點頸椎椎間盤突出的犬中，有 11 隻因前肢回縮減弱被定位在 C6–T2，MRI 卻只有 C1–C5 病灶。{7}</li>
+<li><b>脊髓休克。</b>急性 T3–L3 病灶可暫時使後肢回縮減弱或消失，看起來像 L4–S3。實驗犬的膝反射約 30 分鐘至 2 小時恢復，回縮反射最慢，為 12 小時至 6 週。{8} 發作不到 24 小時、體重低於 10 kg、截癱的犬較常見。{9}</li>
+<li><b>交叉伸肌反射不代表慢性或預後差。</b>側躺測一腳回縮時對側腳伸直，在成年動物屬異常，常見於 UMN 病灶，但急性病灶也會出現。{8}</li>
+<li><b>膝反射單獨消失。</b>老犬可能沒有神經病灶也測不到，要看其他檢查是否一致。{42} 坐骨神經受損時膝反射反而看似亢進，因為失去屈肌拮抗（假性亢進）。{1}</li></ul></div>
+</div></section>
+
+<section class="band tint" id="pain"><div class="in">
+<h2>觸診、痛覺與膀胱</h2><div id="paint"></div>
+</div></section>
+
+<section class="band" id="vs"><div class="in">
+<h2>最容易混淆的徵象</h2><div id="vst"></div>
+<h3>犬與貓的差別</h3><div id="dc"></div>
+</div></section>
+
+<section class="band tint" id="dev"><div class="in">
+<h2>幼犬幼貓的神經發育：同樣的結果，年齡不同意義不同</h2>
+<p>成年型的反應約 6–8 週才齊全，此前測不到不一定異常；反過來，新生兒反射過期未消失才是警訊。橫軸為出生後 0 至 12 週，藍色為幼犬、紅色為幼貓。</p>
+<div class="gantt" id="gantt"></div>
+<p><b>文獻不一致之處：</b>威嚇反應的時間差異最大。有的記為 10 天至 4 週開始出現{20}，也有的認為 10–12 週才穩定{21}，因此 12 週齡以前沒有威嚇反應，不宜單獨判為失明。交叉伸肌反射的消失時間，各來源由 14 天到 21 天不等。{21}</p>
+<h3>發病年齡指向的疾病</h3><div id="juv"></div>
+</div></section>
+
+<section class="band" id="course"><div class="in">
+<h2>疾病怎麼發展：病程曲線先縮小範圍</h2>
+<p>同一個位置的病灶，靠發作速度與走向就能排除一大半。下圖為示意，橫軸是時間，縱軸是嚴重度，並非實測數據。{1,2,43}</p>
+<div class="curve" id="curves"></div>
+</div></section>
+
+<section class="band tint" id="ddx"><div class="in">
+<h2>特定疾病的鑑別診斷</h2>
+<div id="ddxt"></div>
+<h3>急性胸腰椎間盤突出：痛覺決定預後</h3>
+<p>ACVIM 共識彙整的成功率，藍色為手術、灰色為內科。{28}</p><div class="pro" id="pro"></div>
+<p>急性期不建議例行使用類固醇。深層痛覺消失的犬是進行性脊髓軟化的最高風險群：反射由後往前消失、皮肌反射切線往前移、前肢開始無力時，應立即想到它。{28,8}</p>
+<h3>頭部外傷：改良版格拉斯哥昏迷指數</h3><p>三項相加，總分 3–18，重點是同一人連續評估看趨勢。{39}</p><div id="mgcs"></div>
+<p>原始研究（38 隻犬）建議 3–8 分預後極差、9–14 分謹慎、15–18 分良好；8 分時 48 小時存活率約 50%。樣本小，只當趨勢參考，不應單獨作為安樂死依據。{38}</p>
+<div class="note"><p><b>這些情況要當急診處理</b></p><ul>
+<li>發作持續超過 5 分鐘，或兩次發作之間意識未恢復（癲癇重積狀態）。{24}</li>
+<li>意識持續變差、瞳孔由小變大且無反應、去大腦僵直：懷疑顱內壓升高或腦疝。</li>
+<li>截癱，或數小時內由能走變不能走；深層痛覺消失。</li>
+<li>四肢 LMN 無力合併呼吸變淺、聲音改變或吞嚥困難。</li>
+<li>貓突然後肢癱軟、劇痛、腳冰冷且摸不到股動脈脈搏。</li></ul></div>
+</div></section>
+
+<section class="band" id="ref"><div class="in">
+<h2>參考文獻</h2>
+<p>標示說明：<b>全文</b>＝撰寫時讀過公開全文；<b>摘要</b>＝核對過摘要或檢索摘錄；<b>教科書</b>＝標準教科書，內容依通行知識整理，未逐頁核對。檢查手法與神經節段多屬最後一類，臨床使用前請對照手邊的版本。</p>
+<ol id="refs"></ol>
+<p class="tag">供獸醫專業人員學習與查閱，不取代個別病患的臨床判斷。整理日期：2026 年 12 月。</p>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const cite=s=>s.replace(/\{([\d,]+)\}/g,(m,a)=>'<span>'+a.split(',').map(n=>`<a class="r" href="#r${n}">[${n}]</a>`).join('')+'</span>');
+const tbl=(id,head,rows)=>$(id).innerHTML=table(head,rows);
+const table=(head,rows)=>`<table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${head[i]}">${cite(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+
+const R={
+fore:['前腦（大腦與間腦）',{意識:'行為改變、迷失、遲鈍；癲癇發作',步態:'接近正常，可朝病灶側轉圈',腦神經:'對側威嚇反應消失但瞳孔光反射正常；對側臉部感覺減退',姿勢反應:'對側缺損',脊髓反射:'正常或亢進',先想到:'特發性癲癇、腦瘤、腦炎、肝腦病變、低血糖、水腦、腦梗塞'}],
+cereb:['小腦',{意識:'正常',步態:'過度伸展（鵝步）、寬站、軀幹搖晃，力氣正常',腦神經:'同側威嚇反應可消失，但看得見、會眨眼',姿勢反應:'起始慢、動作過大',關鍵徵象:'意向性顫抖；急性重症可見去小腦僵直',先想到:'小腦發育不全、小腦皮質退化、腦炎、梗塞、腫瘤'}],
+stem:['腦幹（中腦至延髓）',{意識:'嗜睡至昏迷',步態:'同側偏癱或四肢癱，可合併前庭性失調',腦神經:'同側第三至十二對多條缺損',姿勢反應:'多為同側缺損',關鍵徵象:'呼吸與心律異常',先想到:'腦炎、腫瘤、梗塞、頭部外傷、中耳炎向顱內延伸'}],
+c1:['C1–C5',{意識:'正常',前肢:'UMN：反射正常或亢進，步伐長而僵',後肢:'UMN',姿勢反應:'四肢缺損，或同側前後肢缺損',關鍵徵象:'頸痛；重症影響呼吸；可有同側 Horner',先想到:'椎間盤突出、寰樞椎不穩、SRMA、脊髓空洞、頸椎脊髓病'}],
+c6:['C6–T2',{意識:'正常',前肢:'LMN：步伐短、無力、肌肉萎縮',後肢:'UMN：步伐長、失調',姿勢反應:'四肢缺損',關鍵徵象:'前後肢步態不一致；同側 Horner；同側皮肌反射可消失',先想到:'椎間盤突出、大型犬頸椎脊髓病、缺血性脊髓病變、臂神經叢撕裂或腫瘤'}],
+t3:['T3–L3',{意識:'正常',前肢:'正常',後肢:'UMN：反射正常或亢進，張力高',膀胱:'脹大且難以擠壓',關鍵徵象:'皮肌反射切線；急性重症可見 Schiff-Sherrington',先想到:'椎間盤突出、缺血性脊髓病變、ANNPE、退化性脊髓病、腫瘤、骨折'}],
+l4:['L4–S3',{意識:'正常',前肢:'正常',後肢:'LMN：反射減弱、鬆弛、快速萎縮',膀胱:'S1–S3 受損時鬆弛、滴尿、易擠壓',關鍵徵象:'尾巴無力、會陰反射減弱、蹠行',先想到:'椎間盤突出、馬尾症候群、腫瘤、骨折、FIP 或淋巴瘤（貓）'}],
+nm:['周邊神經、神經肌肉接合處、肌肉',{意識:'正常',步態:'步伐短、易累、鬆弛無力，但不失調',脊髓反射:'神經病變時減弱；肌肉病與重症肌無力多正常',姿勢反應:'撐住體重後通常正常',關鍵徵象:'可有顏面癱、發聲改變、巨食道',先想到:'多發性神經根神經炎、重症肌無力、蜱癱瘓、肉毒桿菌、糖尿病神經病變、低血鉀'}]};
+const short={fore:'前腦',cereb:'小腦',stem:'腦幹',c1:'C1–C5',c6:'C6–T2',t3:'T3–L3',l4:'L4–S3',nm:'周邊神經・肌肉'};
+$('pick').innerHTML=Object.keys(R).map(k=>`<button type="button" id="b-${k}" data-r="${k}">${short[k]}</button>`).join('');
+const show=k=>{$('read').innerHTML=`<h3>${R[k][0]}</h3><dl>${Object.entries(R[k][1]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+document.querySelectorAll('.seg').forEach(e=>e.classList.toggle('on',e.dataset.r===k));document.querySelectorAll('#pick button').forEach(e=>e.setAttribute('aria-pressed',e.dataset.r===k))};
+for(const id of['map','pick'])$(id).addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(t)show(t.dataset.r)});
+show('t3');
+
+tbl('ment',['程度','表現','定位'],[
+['警醒','對環境主動且適當反應','正常'],
+['遲鈍（obtunded）','清醒但反應減少','前腦、腦幹或全身性疾病'],
+['木僵（stupor）','只對強烈或疼痛刺激有反應','腦幹上行網狀系統，或廣泛大腦'],
+['昏迷（coma）','任何刺激都叫不醒，但反射可存在','同上，更嚴重'],
+['行為改變、迷失','頂牆、無目的踱步、忽略一側空間','前腦（忽略病灶對側）']]);
+tbl('posture',['姿勢','看起來','對應位置'],[
+['頭傾斜（head tilt）','一耳低於另一耳，沿長軸旋轉','前庭系統；低側通常為病灶側，反常性前庭除外'],
+['轉頭（head turn）','兩耳等高，鼻子轉向一側','前腦，多轉向病灶側'],
+['去大腦僵直','四肢伸直、角弓反張、昏迷','中腦吻側'],
+['去小腦僵直','前肢伸直、後肢可屈曲、<b>意識正常</b>{5}','小腦'],
+['Schiff-Sherrington','前肢伸直、後肢癱軟；<b>前肢自主動作與姿勢反應正常</b>','急性重度 T3–L3；不等於預後差'],
+['低頭、頸部腹屈','頭抬不起來','貓：低血鉀、重症肌無力、硫胺缺乏、有機磷；犬：頸痛或神經肌肉疾病']]);
+tbl('atax',['類型','特徵','合併徵象','位置'],[
+['本體感覺性','腳拖地、翻腳背、交叉、步伐過長','多合併無力，頭部正常','脊髓（或腦幹）'],
+['前庭性','向一側傾倒、滾倒、靠牆走','頭傾斜、眼震、斜視；兩側性時頭大幅擺動、無眼震','內耳、第八對腦神經、腦幹、小腦'],
+['小腦性','步幅忽大忽小、過度伸展','意向性顫抖，<b>沒有無力</b>','小腦']]);
+
+tbl('cnt',['測試','做法','傳入 → 中樞 → 傳出','異常時怎麼分'],[
+['威嚇反應','遮一眼，手快速靠近另一眼。不要搧出風、不碰鬚毛。先輕拍一兩次讓動物注意','CN II → 對側視覺皮質、同側小腦 → CN VII','這是學習而來的反應，不是反射。看得見又會眨眼而威嚇消失：同側小腦。不會眨眼：CN VII'],
+['瞳孔光反射','暗室用強光照一眼，看同側（直接）與對側（間接）縮瞳','CN II → 中腦 → CN III 副交感','看不見但反射正常：視交叉之後，即前腦。照患眼兩側都不縮：CN II 或視網膜。患側始終散大：CN III、虹膜萎縮或散瞳劑'],
+['晃動光源測試','光線在兩眼間來回','CN II','光照到時該眼反而放大：該側視網膜或視神經（Marcus Gunn）'],
+['視覺追蹤、障礙路','丟棉球；明暗光下走障礙。貓可用雷射點或放在桌邊','CN II → 對側視覺皮質','棉球無聲無味，可排除聽覺與嗅覺'],
+['眼瞼反射','輕觸內眼角與外眼角','CN V（內側眼支、外側上頜支）→ 腦幹 → CN VII','內外側都不眨、但威嚇會眨：CN V。兩者都不眨：CN VII'],
+['角膜反射','沾濕棉花輕觸角膜邊緣','CN V 眼支 → 腦幹 → CN VII 眨眼、CN VI 眼球後縮','眼球會後縮但不眨眼：CN VII'],
+['鼻黏膜刺激','止血鉗輕觸鼻中隔，左右比較','CN V → 對側前腦','無反應但眼瞼反射正常：<b>對側前腦</b>'],
+['生理性眼震（頭眼反射）','左右、上下轉頭，看快相。頸椎不穩禁做','CN VIII → 腦幹內側縱束 → CN III、IV、VI','兩側消失且昏迷：重度腦幹病灶'],
+['病理性眼震與斜視','先看靜止時，再把頭抬高或翻成仰躺','CN VIII、腦幹、小腦','垂直、隨頭位改變方向：偏向中樞。周邊的快相朝病灶對側'],
+['嚼肌與下顎張力','觸摸顳肌與咬肌、輕開口','CN V 運動支','下顎下垂閉不起：兩側 CN V。單側萎縮：同側 CN V，要想到神經鞘瘤。張不開：咀嚼肌炎或破傷風'],
+['臉部對稱','看耳、唇、鼻翼、流涎，做 Schirmer 淚液試驗','CN VII','中耳炎同時傷及 CN VII、VIII 與交感神經'],
+['嘔吐反射、吞嚥','外部輕壓舌骨或觸碰咽部。狂犬病風險者不做','CN IX、X → 延髓 → CN IX、X','吞嚥困難、聲音改變、喉癱、返流'],
+['舌頭','看對稱、舔鼻、輕拉測力','CN XII','慢性偏向病灶側並萎縮']]);
+tbl('cn12',['神經','功能','受損表現'],[
+['I 嗅','嗅覺','少單獨檢查。用食物或肉味，不用氨水或酒精，它們刺激的是 CN V{5}'],
+['II 視','視覺、光反射傳入','失明、瞳孔散大'],
+['III 動眼','縮瞳、提上眼瞼、多數眼外肌','散瞳、眼瞼下垂、外下斜視'],
+['IV 滑車','上斜肌','貓：瞳孔上端外轉；犬要靠眼底血管判斷'],
+['V 三叉','臉部感覺、咀嚼','臉部麻木、咀嚼肌萎縮、下顎下垂'],
+['VI 外展','外直肌、眼球後縮肌','內斜視、眼球不能後縮'],
+['VII 顏面','表情肌、淚腺、舌前三分之二味覺','不能眨眼、耳唇下垂、乾眼'],
+['VIII 前庭耳蝸','平衡、聽覺','頭傾斜、眼震、失聰（確診用 BAER）'],
+['IX 舌咽、X 迷走','咽喉運動感覺、內臟','吞嚥困難、喉癱、巨食道'],
+['XI 副','斜方肌等頸部肌肉','頸肌萎縮，少見'],
+['XII 舌下','舌運動','舌萎縮、偏斜']]);
+tbl('postt',['測試','做法','正常','注意'],[
+['本體定位（翻腳背）','一手撐住身體，將腳背朝下放','立刻翻正','不撐體重會假陽性。貓不喜歡被碰腳，結果較不可靠'],
+['單腳跳（hopping）','只留一腳著地，往外側移動重心','平順、快速跳步跟上','起跳慢：感覺缺損；跳不動或塌下：運動無力。貓最實用的一項'],
+['放置反應','抱起，讓腳背碰桌緣；先遮眼（觸覺）再開眼（視覺）','馬上把腳放上桌','小型犬與貓適用。被抱住的那側可能受抑制，要換邊再做'],
+['手推車','托起腹部只用前肢走，可再把頭抬高','左右交替、對稱','抬頭後變差：輕微頸部病灶。勿用於不穩定頸椎'],
+['半側走（hemiwalking）','抬起同側前後肢，往側邊推','跟上移動','適合大型犬，左右比較'],
+['伸肌推進','托住胸部，讓後肢碰地','後退數步','看後肢強度與對稱']]);
+tbl('ref1',['反射','做法','神經','脊髓節段','可靠度'],[
+['膝反射','側躺，膝微彎放鬆，敲膝直韌帶','股神經','L4–L6','後肢最可靠的腱反射'],
+['後肢回縮','捏趾，看髖、膝、跗關節是否都彎。內側趾由股神經（隱神經）傳入，外側趾由坐骨神經傳入','坐骨神經為主，髖屈曲靠腰神經與股神經','L6–S1（髖屈曲 L4 起）','可靠。跗關節不彎而髖會彎：坐骨神經'],
+['腓腸肌、脛前肌反射','敲跟腱；敲脛前肌肌腹','坐骨神經（脛、腓分支）','L6–S1','輔助用'],
+['前肢回縮','捏趾，看肩、肘、腕是否都彎','腋、肌皮、正中、尺、橈神經','C6–T2','可靠引出，但定位有陷阱{7}'],
+['肱二頭肌反射','手指壓肘前肌腱，敲手指','肌皮神經','C6–C8','難引出，正常動物也可能沒有'],
+['肱三頭肌反射','肘微彎，敲鷹嘴上方肌腱','橈神經','C7–T1（T2）','同上'],
+['橈側伸腕肌反射','敲前臂近端肌腹','橈神經','C7–T1（T2）','前肢較容易引出'],
+['會陰反射','輕碰會陰左右側，看肛門收縮與尾巴下壓','陰部神經（尾巴為尾神經）','S1–S3','可靠，也反映膀胱括約肌'],
+['皮肌反射（panniculus）','由腸骨翼往前，沿脊椎兩側逐節輕夾皮膚，看兩側皮膚抽動','傳入：各節背側皮神經；傳出：外側胸神經','傳出 C8–T1','切線位在病灶後方 0–4 個椎體{10}；研究中正常犬皆可引出{11}，但臨床上偶有正常犬無反應']]);
+tbl('umn',['項目','UMN','LMN'],[
+['肌力','癱瘓或無力','癱瘓或無力'],['肌肉張力','正常或增加','降低'],['反射','正常或亢進','減弱或消失'],['肌肉萎縮','慢而輕（廢用性）','約 1–2 週即明顯（神經性）'],['步伐','長、僵硬','短、碎步'],['膀胱','脹硬、難擠','鬆弛、滴尿、易擠']]);
+tbl('fourseg',['區段','前肢','後肢'],[['C1–C5','UMN','UMN'],['C6–T2','LMN','UMN'],['T3–L3','正常','UMN'],['L4–S3','正常','LMN'],['全身神經肌肉','LMN','LMN']]);
+tbl('paint',['項目','做法','判讀'],[
+['脊椎壓痛','由遠離疑似處開始，逐節壓棘突旁肌肉，一手放腹部感受繃緊','椎間盤突出、腦膜炎、椎間盤脊椎炎、腫瘤。脊髓實質本身的病灶通常不痛'],
+['頸部活動','只用零食引導左右上下轉頭，不強扳','抗拒、肌肉跳動：頸痛。前肢跛行可能是神經根壓迫'],
+['表層痛覺','輕夾趾間皮膚','需看到<b>大腦反應</b>：轉頭、叫、想咬、瞳孔放大'],
+['深層痛覺','表層消失才測。止血鉗夾趾骨，內外側趾、兩後肢、尾巴都測','只有縮腳是反射，<b>不算有痛覺</b>。消失代表重度脊髓損傷'],
+['膀胱','觸診大小與張力，擠尿並測殘尿','UMN 多為 T3–L3 或更前；LMN 為 S1–S3。須考慮疼痛與便祕']]);
+
+tbl('vst',['要區別的','A','B','決定性的一步'],[
+['周邊或中樞前庭','<b>周邊：</b>意識正常、姿勢反應正常；眼震水平或旋轉，快相離開病灶；可合併 CN VII、Horner','<b>中樞：</b>姿勢反應缺損、意識改變、CN V、VI、IX–XII 等其他腦神經缺損；垂直或變向眼震；常不能走{12}','姿勢反應。但檢查判為周邊的 31 隻犬中，有 7 隻 MRI 不符，未快速改善就要做影像{13}'],
+['一般或反常性前庭','<b>一般：</b>頭傾向病灶側','<b>反常性：</b>頭傾向病灶<b>對側</b>','姿勢反應缺損的那側才是病灶側；位置在小腦或尾側小腦腳'],
+['縮腳或有痛覺','<b>縮腳：</b>局部反射弧','<b>痛覺：</b>訊號上傳到大腦','看頭部與行為反應，不看腳'],
+['T3–L3 休克或 L4–S3','<b>脊髓休克：</b>急性，膝反射常已恢復，切線在胸腰段','<b>真 LMN：</b>膝反射或會陰反射持續消失、萎縮','24–48 小時內重複檢查，影像同時涵蓋兩段{8,9}'],
+['失明的位置','<b>眼、視神經：</b>光反射消失','<b>大腦皮質：</b>光反射正常','光反射加鼻黏膜感覺與姿勢反應'],
+['顏面癱或三叉神經','<b>CN VII：</b>有感覺（會後縮、躲開）但不眨眼','<b>CN V：</b>碰臉無感，威嚇時會眨眼','眼瞼反射與威嚇反應交叉比對'],
+['瞳孔不等大','<b>小的異常：</b>Horner、葡萄膜炎。暗處差距變大','<b>大的異常：</b>CN III、青光眼、虹膜萎縮、阿托品。亮處差距變大','亮室與暗室各看一次'],
+['Horner 的位置','<b>節後：</b>單純 Horner 或合併中耳炎','<b>節前：</b>合併前肢 LMN、皮肌反射消失（T1–T3），或頸部外傷','四徵：縮瞳、眼瞼下垂、眼球內陷、第三眼瞼突出。再做耳鏡、胸片、前肢神經檢查'],
+['發作或暈厥','<b>癲癇：</b>張力多增加、常有自律神經徵象、數秒至數分、有發作後期','<b>暈厥：</b>運動或興奮誘發、全身鬆軟、數秒、立即恢復','錄影、聽診、心電圖{23}'],
+['發作或陣發性運動障礙','<b>癲癇：</b>意識常受影響','<b>運動障礙：</b>意識清楚、無發作後期、可持續數小時','與動物互動能否中斷{23}'],
+['無力或失調','<b>無力：</b>步伐短、休息後改善','<b>失調：</b>方向與步幅亂，力氣可正常','撐住體重再測姿勢反應'],
+['神經或骨科','<b>神經：</b>磨腳背、翻腳背、姿勢反應差','<b>骨科：</b>跛行規律、關節痛、姿勢反應正常','雙側十字韌帶斷裂會假裝成截癱，要做抽屜試驗']]);
+tbl('dc',['項目','犬','貓'],[
+['檢查方式','可牽繩繞圈、上下階梯','放在小房間自由探索，看跳上跳下；單腳跳比翻腳背可靠'],
+['威嚇反應','多數穩定','緊張時常沒反應，需重複並配合視覺追蹤'],
+['急性後肢癱','椎間盤突出最常見','先排除主動脈血栓與外傷'],
+['脊髓疾病譜','椎間盤突出、突出型椎間盤、缺血性脊髓病變、腫瘤為主{26}','組織病理系列以 FIP 與淋巴瘤最多，FIP 多見於 2 歲以下{29}；轉診系列則以非淋巴腫瘤與椎間盤疾病居前{27}'],
+['周邊前庭','特發性 68%，中內耳炎 26%{14}','中內耳炎為最常見原因，特發性次之{15}。另一系列 77 隻前庭病貓中，52% 其實是中樞{16}'],
+['跗關節下沉（蹠行）','跟腱或坐骨神經','先驗血糖：糖尿病神經病變']]);
+
+const G=[
+['吸吮、覓乳、翻正反射','弱或消失：低血糖、低體溫、脫水、缺氧',[0,21,'出生即有，吸吮約至 3 週'],[0,21,'同左'],'20,21'],
+['屈肌優勢','拎起時蜷縮；第 4 天起轉為伸肌優勢至約 3 週',[0,3,'第 0–3 天'],[0,4,'約 3–4 天'],'21'],
+['眼瞼反射出現','',[2,4,'2–4 天'],[1,3,'1–3 天'],'20'],
+['睜眼','逾時未開留意眼炎',[12,15,'12–15 天'],[8,12,'8–12 天'],'20'],
+['瞳孔光反射出現','初期微弱，約 3 週後較易判讀',[10,16,'10–16 天'],[5,14,'5–14 天'],'20'],
+['後肢撐體、開始行走','',[14,16,'14–16 天'],[14,16,'14–16 天'],'20'],
+['Magnus、Landau 反射','轉頭時同側伸直；趴托時背部後仰。過期仍在：發育遲緩',[0,21,'至第 3 週'],[0,21,'至第 3 週'],'20'],
+['交叉伸肌反射（正常期）','過期仍在：UMN 病灶',[0,21,'至約 21 天'],[0,17,'至約 17 天'],'21'],
+['威嚇反應開始出現','可靠判讀約需 10–12 週',[10,28,'10 天–4 週'],[7,28,'7 天–4 週'],'20,21'],
+['單腳跳與成年型姿勢反應','前肢先成熟，後肢較晚',[42,56,'6–8 週'],[42,56,'6–8 週'],'21'],
+['空中翻正成熟（貓）','身體翻正約 25 天成熟',null,[25,35,'25–35 天'],'19'],
+['前掌觸覺放置、走窄板（貓）','',null,[60,75,'放置 60 天，窄板 75 天'],'19']];
+const bar=(c,n,d)=>{if(!d)return'';const l=d[0]/84*100,w=(d[1]-d[0])/84*100,e=l+w,lab=e>60?`right:${100-l}%`:`left:${e}%`;return`<div class="t ${c}"><i>${n}</i><div class="bar"><u style="left:${l}%;width:${w}%"></u><span style="${lab}">${d[2]==='同左'?'同幼犬':d[2]}</span></div></div>`};
+$('gantt').innerHTML=G.map(g=>`<div class="g"><b>${g[0]}<small>${g[1]} ${cite('{'+g[4]+'}')}</small></b><div>${bar('','犬',g[2])}${bar('k','貓',g[3])}</div></div>`).join('')+`<div class="g" style="border:0"><b></b><div class="ax"><span>出生</span><span>2 週</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12 週</span></div></div>`;
+tbl('juv',['發病時間','走向','先想到','區別重點'],[
+['一會走路就異常','不惡化','小腦發育不全（貓：子宮內感染貓泛白血球減少症病毒）{37}；脊柱裂；薦尾發育不全（曼島貓）{43}','幼貓意向性顫抖但精神食慾好、逐漸適應'],
+['數週至數月，原本正常','持續惡化','小腦皮質退化{37}、溶小體儲積症、神經軸突失養','多重定位徵象、眼底或骨骼異常；品種基因檢測'],
+['出生至數月','波動或惡化','水腦（圓頂頭、外下斜視、遲鈍）；門脈分流（飯後遲鈍、流涎，貓明顯）','囟門超音波或影像；膽汁酸、血氨'],
+['1 歲以下','進行性','新孢子蟲：受感染犬多在 1 歲以下，上行性後肢癱、可僵直{22}','CK、血清學、PCR'],
+['任何年齡，未完成疫苗','進行性，可有肌躍症','犬瘟熱；多伴呼吸道、腸胃道、眼部徵象{22}','PCR；肌躍症合併全身徵象高度懷疑'],
+['數週至數月','運動後無力','先天性肌無力症候群；免疫性重症肌無力則 6 月齡後{34}','抗 AChR 抗體陰性不排除先天型'],
+['幼小玩具犬','突發、餵食後改善','低血糖','立即測血糖']]);
+
+$('curves').innerHTML=[
+['血管性','M0 88H20L24 14 60 34 120 52 200 60','超急性，24 小時內達高峰，之後穩定或改善。左右不對稱，多半不痛'],
+['外傷','M0 88H20L23 10 70 18 130 36 200 48','瞬間發生。之後可因出血、水腫、不穩定再惡化'],
+['椎間盤突出（第一型）','M0 88H20L50 60 70 52 85 24 200 18','急性至亞急性，數小時至數日惡化，疼痛'],
+['發炎、感染','M0 88C50 86 70 60 100 44S160 16 200 8','亞急性、進行性。常多發病灶，可伴發燒或疼痛'],
+['代謝、中毒','M0 80L25 30 50 78 80 24 105 74 135 20 160 70 200 34','時好時壞，對稱，多為前腦徵象。先驗血'],
+['腫瘤','M0 86C80 84 120 70 150 56L156 24 200 12','慢性進行，也可因出血或水腫突然惡化。年長動物'],
+['退化性','M0 88C80 82 140 58 200 14','隱匿、數月至數年緩慢惡化'],
+['先天畸形','M0 50H200','出生或開始走路時就有，多不惡化；少數成年後才惡化'],
+['特發性','M0 88H15L20 10C50 14 70 60 110 80L200 86','特發性前庭或顏面癱：突然發生，自行改善，但可能殘留頭傾斜']
+].map(c=>`<div><svg viewBox="0 0 200 92" preserveAspectRatio="none" aria-hidden="true"><path d="${c[1]}"/></svg><h3>${c[0]}</h3><p>${c[2]}</p></div>`).join('');
+
+const H=['疾病','典型病患','發作與病程','關鍵發現','怎麼確認或排除'];
+$('ddxt').innerHTML=[
+['癲癇發作','先分三類：反應性（代謝、中毒）、結構性（腦部病灶）、特發性。貓的特發性癲癇存在，但比例低於犬。{25}',[
+['特發性癲癇','犬 6 月齡至 6 歲{23}；貓首發多在 1–7 歲{25}','反覆，間隔超過 24 小時','<b>發作間期神經學檢查正常</b>','排除診斷。Tier I：病史、檢查、血液尿液；Tier II：加膽汁酸、腦 MRI、CSF；Tier III：加 EEG{23}'],
+['腦瘤','中老年','慢性進行，可能只有發作','對側姿勢反應、威嚇或鼻黏膜感覺缺損','MRI；首發年齡超過 6 歲要積極影像'],
+['腦炎（MUO）','小型、中年犬，母犬偏多{32}','亞急性、進行性','多發病灶，可有失明、前庭徵象、頸痛','MRI、CSF、排除感染。確診需組織病理{32}'],
+['代謝性','任何年齡','時好時壞或突發','對稱，發作間期遲鈍','血糖、鈣、鈉、膽汁酸、血氨'],
+['中毒','接觸史','急性','顫抖、高體溫、心跳快；常無法與發作分清','聚乙醛、咖啡因、除蟲菊精（貓）、黴菌毒素、木糖醇']]],
+['前庭症候群','先用姿勢反應分周邊與中樞，再問病程。',[
+['特發性前庭','犬：年長、體重較大{17}；貓：任何成年','急性，數日開始改善','單純周邊徵象；犬半數合併顏面癱{14}','改善趨勢加排除中耳炎'],
+['中內耳炎','較年輕；有外耳炎或上呼吸道病史{15,17}','較長、可漸進','Horner、顏面神經麻痺{15}','耳鏡、CT 或 MRI、培養。貓要找鼻咽息肉'],
+['缺血性梗塞','年長犬','超急性，不惡化','中樞定位；小腦梗塞可呈反常性前庭{17}','MRI；查血壓、腎病、內分泌'],
+['腦炎、FIP','犬 MUO；年輕貓 FIP','進行性','多發、中樞','MRI、CSF；貓合併眼睛、發燒、高球蛋白'],
+['腫瘤','年長','慢性進行','貓：中樞加姿勢反應缺損{18}','MRI'],
+['甲硝唑中毒','高劑量或長期用藥','急性至亞急性','中樞徵象，垂直眼震','停藥後改善'],
+['硫胺缺乏','貓：生魚、不均衡飲食、久未進食','急性進行','頸部腹屈、瞳孔散大、前庭、發作','立即補充，不等結果'],
+['甲狀腺低下','中年犬','漸進或急性','可合併 CN VII，偶呈中樞','T4、fT4、TSH']]],
+['急性後肢或四肢癱：犬','五個問題：多快、有沒有惡化、痛不痛、對不對稱、在哪一段。{26}',[
+['椎間盤突出（IVDE）','臘腸、法鬥等軟骨失養犬種','急性，常惡化','<b>疼痛、大致對稱</b>，T3–L3 最多{26}','MRI 或 CT'],
+['缺血性脊髓病變（FCE）','大型、年輕至中年','超急性，24 小時後不惡化','<b>不痛、不對稱</b>{26}','MRI；運動中發生，起初可能叫一聲'],
+['ANNPE（非壓迫性髓核突出）','活動或外傷中','超急性，不惡化','不對稱{26}；當下可能疼痛','MRI；臨床上與 FCE 難分'],
+['骨折、脫位','外傷','瞬間','劇痛，位置不定','先固定，X 光或 CT；評估深層痛覺'],
+['進行性脊髓軟化','重度 IVDE 後數日','上行惡化','由 UMN 轉 LMN、切線前移、呼吸衰竭','致命，預後極差'],
+['腫瘤出血、脊膜炎','不定','急性至亞急性','疼痛','MRI、CSF']]],
+['慢性後肢無力：犬','',[
+['退化性脊髓病','約 8 歲以上；德國狼犬、柯基、拳師{33}','數月緩慢惡化','<b>不痛</b>；起初 UMN 失調，晚期轉為 LMN 四肢癱{33}','SOD1 基因加 MRI 排除壓迫；帶兩份變異不等於發病'],
+['椎間盤突出第二型（IVDP）','年長、非軟骨失養大型犬','慢性','輕至中度疼痛或不痛','MRI'],
+['馬尾症候群','中年大型犬','慢性','腰薦痛、尾巴低、跳躍困難、坐骨神經 LMN','MRI 或 CT；膝反射看似亢進'],
+['椎間盤脊椎炎','中大型公犬；最常見 L7–S1{35}','亞急性至慢性','明顯脊椎痛，不一定發燒','X 光可落後數週，MRI 較早；血液與尿液培養、布氏桿菌'],
+['脊椎或脊髓腫瘤','年長','慢性或突然惡化','多疼痛；神經鞘瘤先單肢跛行萎縮','MRI'],
+['頸椎脊髓病（Wobbler）','杜賓、大丹','慢性','後肢較重、前肢短步，四肢皆受影響','MRI，不要只照胸腰椎']]],
+['頸痛','',[
+['SRMA（類固醇反應性腦膜炎）','6–18 月齡；米格魯、伯恩山、拳師、黃金{31}','急性，反覆','<b>發燒、頸痛、神經學檢查多正常</b>{31}','CSF 嗜中性球、CRP 高；約半數會復發{31}'],
+['頸椎椎間盤突出','中年小型犬','急性','劇烈頸痛，可只有前肢跛行（神經根徵象）','MRI'],
+['寰樞椎不穩','年輕玩具犬','急性或反覆','頸痛至四肢癱','側面 X 光，<b>不可強彎頸部</b>'],
+['脊髓空洞、尾側枕骨畸形','查理士王騎士犬','慢性','幽靈抓癢、碰脖子就叫','MRI'],
+['MUO、多發性關節炎','不定','亞急性','多發病灶；或步態僵、關節腫','CSF、關節液']]],
+['全身鬆弛性無力（LMN 四肢癱）','四者都可在數日內癱瘓，靠腦神經、自律神經與病史區分。',[
+['急性多發性神經根神經炎','犬為主，可有浣熊接觸或腸胃炎史','由後肢開始，1–2 天至數日上行{36}','反射消失、<b>感覺保留甚至過敏</b>，尾巴仍會搖，可聲音改變','CSF 蛋白高而細胞正常{36}；電生理'],
+['蜱癱瘓','流行地區、戶外','快速上行，數小時至數日','聲音改變、返流、瞳孔散大、呼吸型態改變{44}','全身找蜱。種類與地區影響預後'],
+['肉毒桿菌','吃腐肉、垃圾','上行，數日','<b>腦神經與自律神經明顯</b>：巨食道、瞳孔散大、流涎；意識清楚','血清、糞便或食物毒素{45}'],
+['重症肌無力','犬雙峰年齡；貓可與胸腺瘤或甲硫咪唑等藥物有關{34}','慢性波動，也有急性暴發型{34}','<b>反射多正常</b>、運動後變差、巨食道；犬可只有局部型','抗 AChR 抗體，早期可偽陰性{36}；胸腔影像'],
+['低血鉀性肌病','貓：慢性腎病、高醛固酮；緬甸貓遺傳型','急性或週期性','頸部腹屈、肌肉痛','血鉀、CK']]],
+['後肢無力：貓','',[
+['主動脈血栓','常有心肌病','超急性','<b>五個 P</b>：疼痛、無脈、蒼白、冰冷、癱瘓；腓腸肌硬','患肢與正常肢比較：乳酸差 ≥ 2.2 mmol/L 或血糖差 ≥ 41 mg/dL 支持（18 隻病貓的小型研究）{30}'],
+['骨折、脫位','較年輕','超急性，外傷','疼痛、不能走{27}','影像、固定'],
+['缺血性脊髓病變','老年','超急性，穩定或改善','<b>不痛、偏一側、多在 C6–T2</b>{27}','MRI；查血壓、甲狀腺、腎、心臟'],
+['椎間盤疾病','中年，純種偏多','急性、進行','疼痛，一般檢查正常','MRI'],
+['FIP 脊髓炎','年輕，2 歲以下{29}','亞急性進行','多發病灶，<b>合併全身異常</b>{27}','CSF、PCR、球蛋白'],
+['淋巴瘤','不定，可 FeLV 陽性','亞急性進行','合併全身異常{27}','MRI、CSF 或其他部位細胞學；FeLV、FIV'],
+['糖尿病神經病變','肥胖中老年','慢性','蹠行、跳不上去','血糖、果糖胺；控制後可改善']]],
+['顫抖、僵直與小腦','',[
+['破傷風','有傷口；貓較具抵抗力','犬約 5–10 天潛伏，貓可達 3 週','牙關緊閉、苦笑臉、耳朵靠攏、第三眼瞼突出、刺激誘發痙攣{46}','臨床診斷。貓常只有局部單肢僵直'],
+['特發性全身顫抖','年輕小型犬，不限白色','急性','全身細顫，興奮時加重、睡著消失','排除中毒；CSF 可輕度發炎'],
+['小腦皮質退化','依品種，數月至成年','慢性進行','意向性顫抖、過度伸展，不無力{37}','MRI 小腦縮小、基因檢測'],
+['有機磷、除蟲菊精','接觸史','急性','顫抖、流涎、縮瞳（有機磷）','病史、膽鹼酯酶']]]
+].map(g=>`<h3>${g[0]}</h3>${g[1]?`<p>${cite(g[1])}</p>`:''}${table(H,g[2])}`).join('');
+$('pro').innerHTML=[['只有疼痛或仍能走',98.5,80],['不能走，後肢仍會動',93,81],['截癱，有深層痛覺',93,60],['截癱，無深層痛覺',61,21]].map(p=>`<div><b>${p[0]}</b><div style="display:block"><span><em style="width:${p[1]}%">手術 ${p[1]}%</em></span><span><em class="m" style="width:${p[2]}%">內科 ${p[2]}%</em></span></div></div>`).join('');
+tbl('mgcs',['分數','運動','腦幹反射','意識'],[
+['6','步態與脊髓反射正常','光反射與頭眼反射正常','偶爾警醒，對環境有反應'],
+['5','偏癱、四肢癱或去大腦活動','光反射慢，頭眼反射正常至減弱','遲鈍或譫妄，有反應但可能不適當'],
+['4','躺臥，間歇性伸肌僵直','雙側無反應縮瞳，頭眼反射正常至減弱','半昏迷，對視覺刺激有反應'],
+['3','躺臥，持續伸肌僵直','針尖瞳孔，頭眼反射減弱至消失','半昏迷，對聲音有反應'],
+['2','持續僵直加角弓反張','單側無反應散瞳，頭眼反射減弱至消失','半昏迷，只對重複疼痛刺激有反應'],
+['1','躺臥、肌肉鬆弛、反射減弱或消失','雙側無反應散瞳，頭眼反射減弱至消失','昏迷，對重複疼痛刺激無反應']]);
+
+const D='https://doi.org/',P='https://pmc.ncbi.nlm.nih.gov/articles/PMC',M='https://pubmed.ncbi.nlm.nih.gov/',b='教科書',f='全文',a='摘要';
+$('refs').innerHTML=[
+['de Lahunta A, Glass E, Kent M. de Lahunta’s Veterinary Neuroanatomy and Clinical Neurology. 5th ed. Elsevier; 2021.','https://shop.elsevier.com/books/de-lahunta-s-veterinary-neuroanatomy-and-clinical-neurology/de-lahunta/978-0-323-69611-1',b],
+['Platt SR, Olby NJ, eds. BSAVA Manual of Canine and Feline Neurology. 4th ed. Gloucester: BSAVA; 2013.','',b],
+['Dewey CW, da Costa RC, eds. Practical Guide to Canine and Feline Neurology. 3rd ed. Wiley-Blackwell; 2016.','',b],
+['Garosi L. Neurological examination of the cat: how to get started. J Feline Med Surg. 2009;11:340–348.',D+'10.1016/j.jfms.2009.03.002',a],
+['Merck Veterinary Manual. The Neurologic Examination of Animals.','https://www.merckvetmanual.com/nervous-system/the-neurologic-examination/the-neurologic-examination-of-animals',a],
+['University of Guelph, VETM 3430. Assessment of Cranial Nerves; Spinal Reflexes.','https://books.lib.uoguelph.ca/vetm3430/chapter/spinal-reflexes/',a],
+['Forterre F, Konar M, Tomek A, et al. Accuracy of the withdrawal reflex for localization of the site of cervical disk herniation in dogs: 35 cases (2004–2007). J Am Vet Med Assoc. 2008;232:559–563.',D+'10.2460/javma.232.4.559',a],
+['Santifort KM, et al. Review: spinal shock, crossed extensor reflex, and mass reflex in dogs and cats. Front Vet Sci. 2026;13:1703941.',D+'10.3389/fvets.2026.1703941',f],
+['McBride R, Parker E, Garabed RB, et al. Developing a predictive model for spinal shock in dogs with spinal cord injury. J Vet Intern Med. 2022;36:663–671.',D+'10.1111/jvim.16352',f],
+['Gutierrez-Quintana R, et al. The cutaneous trunci reflex for localising and grading thoracolumbar spinal cord injuries in dogs. J Small Anim Pract. 2012;53:470–475.','https://eprints.gla.ac.uk/71048',a],
+['Muguet-Chanoit AC, et al. The sensory field and repeatability of the cutaneous trunci muscle reflex of the dog. Vet Surg. 2011;40:781–785.',D+'10.1111/j.1532-950X.2011.00888.x',f],
+['Troxel MT, Drobatz KJ, Vite CH. Signs of neurologic dysfunction in dogs with central versus peripheral vestibular disease. J Am Vet Med Assoc. 2005;227:570–574.',D+'10.2460/javma.2005.227.570',a],
+['Bongartz U, et al. Vestibular disease in dogs: association between neurological examination, MRI lesion localisation and outcome. J Small Anim Pract. 2020;61:57–63.',D+'10.1111/jsap.13070',a],
+['Orlandi R, Gutierrez-Quintana R, Carletti B, et al. Clinical signs, MRI findings and outcome in dogs with peripheral vestibular disease: a retrospective study. BMC Vet Res. 2020;16.',D+'10.1186/s12917-020-02366-8',f],
+['Caldero Carrete J, De Decker S, Volk HA, et al. Peripheral vestibular syndrome in cats: clinical presentation, diagnostic findings and outcome in 196 cases. Vet Rec. 2025;197(9).',D+'10.1002/vetr.5324',f],
+['Negrin A, et al. Clinical signs, magnetic resonance imaging findings and outcome in 77 cats with vestibular disease. J Feline Med Surg. 2010.',M+'19932040/',a],
+['Harrison E, Grapes NJ, Volk HA, De Decker S. Clinical reasoning in canine vestibular syndrome: which presenting factors are important? Vet Rec. 2021;188:e61.',D+'10.1002/vetr.61',a],
+['Grapes NJ, Taylor-Brown FE, Volk HA, De Decker S. Clinical reasoning in feline vestibular syndrome: which presenting features are the most important? J Feline Med Surg. 2021;23:669–678.',D+'10.1177/1098612X20970869',a],
+['Villablanca JR, Olmstead CE. Neurological development of kittens. Dev Psychobiol. 1979;12:101–127.',D+'10.1002/dev.420120204',a],
+['Pereira KHNP, et al. Neonatal clinical assessment of the puppy and kitten: how to identify newborns at risk? Animals. 2024;14:3417.',D+'10.3390/ani14233417',f],
+['dvm360. The pediatric neurological examination (Proceedings)；並參考 Evaluating normal neonates (Proceedings)。','https://www.dvm360.com/view/pediatric-neurological-examination-proceedings',a],
+['Lavely JA. Pediatric seizure disorders in dogs and cats. Vet Clin North Am Small Anim Pract. 2014;44:275–301.',D+'10.1016/j.cvsm.2013.10.004',f],
+['De Risio L, Bhatti S, Muñana K, et al. International veterinary epilepsy task force consensus proposal: diagnostic approach to epilepsy in dogs. BMC Vet Res. 2015;11:148.',D+'10.1186/s12917-015-0462-1',f],
+['Berendt M, Farquhar RG, Mandigers PJJ, et al. IVETF consensus report on epilepsy definition, classification and terminology in companion animals. BMC Vet Res. 2015;11:182.',D+'10.1186/s12917-015-0461-2',f],
+['Moore SA. Seizures and epilepsy in cats. Vet Med (Auckl). 2014;5:41–47.',D+'10.2147/VMRR.S62077',f],
+['Cardy TJA, De Decker S, Kenny PJ, Volk HA. Clinical reasoning in canine spinal disease: what combination of clinical information is useful? Vet Rec. 2015;177(7).',D+'10.1136/vr.102988',a],
+['Mella SL, Cardy TJ, Volk HA, De Decker S. Clinical reasoning in feline spinal disease: which combination of clinical information is useful? J Feline Med Surg. 2020;22:521–530.',D+'10.1177/1098612X19858447',a],
+['Olby NJ, Moore SA, et al. ACVIM consensus statement on diagnosis and management of acute canine thoracolumbar intervertebral disc extrusion. J Vet Intern Med. 2022;36:1570–1596.',D+'10.1111/jvim.16480',f],
+['Marioni-Henry K, Vite CH, Newton AL, Van Winkle TJ. Prevalence of diseases of the spinal cord of cats. J Vet Intern Med. 2004;18:851–858.','https://www.research.ed.ac.uk/en/publications/prevalence-of-diseases-of-the-spinal-cord-of-cats/',a],
+['Yee M, Guillaumin J, et al. Utilization of peripheral glucose and lactate differences in the diagnosis of feline arterial thromboembolism. Front Vet Sci. 2024;11:1505479.',D+'10.3389/fvets.2024.1505479',f],
+['Lau J, Nettifee JA, Early PJ, et al. Clinical characteristics, breed differences, and quality of life in North American dogs with acute steroid-responsive meningitis-arteritis. J Vet Intern Med. 2019;33:1719–1727.',D+'10.1111/jvim.15543',f],
+['Granger N, Smith PM, Jeffery ND. Clinical findings and treatment of non-infectious meningoencephalomyelitis in dogs: a systematic review of 457 published cases from 1962 to 2008. Vet J. 2010.','https://vetsrev.nottingham.ac.uk/bibliography/granger_clinical_2010.html',a],
+['Coates JR, Wininger FA. Canine degenerative myelopathy. Vet Clin North Am Small Anim Pract. 2010;40:929–950.','https://www.em-consulte.com/article/444006/canine-degenerative-myelopathy',a],
+['Mignan T, Targett M, Lowrie M. Classification of myasthenia gravis and congenital myasthenic syndromes in dogs and cats. J Vet Intern Med. 2020;34:1707–1717.',D+'10.1111/jvim.15855',f],
+['Van Hoof C, et al. Clinical features, comparative imaging findings, treatment, and outcome in dogs with discospondylitis: a multi-institutional retrospective study. J Vet Intern Med. 2023;37:1438–1446.',D+'10.1111/jvim.16785',f],
+['MSD Veterinary Manual. Inflammatory Disorders of the Peripheral Nerves and Neuromuscular Junction in Animals.','https://www.msdvetmanual.com/veterinary/nervous-system/diseases-of-the-peripheral-nerves-and-neuromuscular-junction/inflammatory-disorders-of-the-peripheral-nerves-and-neuromuscular-junction-in-animals',a],
+['Merck Veterinary Manual. Congenital and Inherited Cerebellar Disorders in Dogs and Cats.','https://www.merckvetmanual.com/nervous-system/congenital-and-inherited-anomalies-of-the-nervous-system-in-small-animals/congenital-and-inherited-cerebellar-disorders-in-dogs-and-cats',a],
+['Platt SR, Radaelli ST, McDonnell JJ. The prognostic value of the modified Glasgow Coma Scale in head trauma in dogs. J Vet Intern Med. 2001;15:581–584.','https://academic.oup.com/jvim/article/15/6/581/8453182',a],
+['Ash K, et al. Performance evaluation and validation of the animal trauma triage score and modified Glasgow coma scale in dogs: a VetCOT Registry study. J Vet Emerg Crit Care. 2018;28:192–200.',D+'10.1111/vec.12717',f],
+['Penderis J. The wobbly cat: diagnostic and therapeutic approach to generalised ataxia. J Feline Med Surg. 2009;11:349–359.',D+'10.1016/j.jfms.2009.03.003',a],
+['Horsley KT, et al. Effect of sedation on the neurological examination of the patellar and withdrawal reflexes in healthy dogs. Front Vet Sci. 2021;8:664150.',D+'10.3389/fvets.2021.664150',a],
+['Levine JM, Hillman RB, Erb HN, deLahunta A. The influence of age on patellar reflex response in the dog. J Vet Intern Med. 2002;16:244–246.',M+'12041652/',a],
+['Luttgen PJ, Cuddon PA. Spinal cord disorders 章節. In: Saunders Manual of Small Animal Practice. 2006:1294–1303.',D+'10.1016/B0-72-160422-6/50130-3',f],
+['Merck Veterinary Manual. Tick Paralysis in Animals.','https://www.merckvetmanual.com/nervous-system/tick-paralysis/tick-paralysis-in-animals',a],
+['Uriarte A, et al. Botulism in dogs（病例報告）. Can Vet J. 2010.',P+'2942055/',a],
+['Dörfelt S, et al. Retrospective study of tetanus in 18 dogs: causes, management, complications, and immunological status. Front Vet Sci. 2023;10:1249833；並參考 MSD Veterinary Manual, Tetanus in Animals。',D+'10.3389/fvets.2023.1249833',f]
+].map((r,i)=>`<li id="r${i+1}">${r[0]} ${r[1]?`<a href="${r[1]}">連結</a> `:''}<span class="tag">（${r[2]}）</span></li>`).join('');
+document.querySelectorAll('p,li,.note').forEach(e=>{if(!e.closest('#refs')&&/\{\d/.test(e.innerHTML)&&!e.querySelector('p,li'))e.innerHTML=cite(e.innerHTML)});
+}
+</script>
+</body>
+</html>
