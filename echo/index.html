@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>犬貓心臟超音波</title>
+<meta name="claude:search" content="犬貓心臟超音波（echocardiography）掃描與判讀圖譜，供獸醫師查閱。內容有十個標準切面的探頭擺放圖、切面示意圖與真實超音波影像，每項測量的方法、生理物理意義、犬貓參考值與臨床判讀，並可輸入體重與數值換算參考範圍、LVIDDN、LA/Ao 與肺高壓機率。白底、黑色影像版面，紅藍色取自彩色都卜勒。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0f);--ink:light-dark(#141416,#ececee);--mut:light-dark(#55565c,#a9aab2);--line:light-dark(#d5d5d9,#34343a);--soft:light-dark(#f2f2f3,#19191d);--red:light-dark(#c4241a,#ff7466);--blue:light-dark(#1b49c9,#86a5ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,68px);padding-inline:max(5vw,16px)}
+.in{max-width:1200px;margin-inline:auto}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:900;line-height:1.08}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin-bottom:12px}
+h3{font-size:22px;font-weight:700}
+h4{margin:0 0 4px;font-size:16px}
+p{margin:0 0 12px;max-width:44em}
+a{color:var(--blue)}
+.lead{color:var(--mut);margin-bottom:28px}
+small,.s{font-size:13.5px;line-height:1.55;color:var(--mut)}
+.black{background:#050506;color:#f1f1f3;--mut:#b4b5bd;--line:#3a3a41;--red:#ff6a5c;--blue:#7fa0ff;--soft:#17171a}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:center}
+.hero p{font-size:17px;color:#d3d3d8;margin-top:18px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav div{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;padding:11px 12px;min-height:44px}
+nav a:hover{color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+figure{margin:0;background:#050506;color:#f1f1f3}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:10px 14px 12px;font-size:14px;line-height:1.6}
+figcaption cite{display:block;font-style:normal;font-size:13px;color:#a6a7af}
+figcaption a{color:#9db6ff}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:'Noto Sans TC',sans-serif}
+.view{border-top:3px solid var(--ink);padding-top:16px;margin-top:44px}
+.view>p{color:var(--mut);margin:4px 0 16px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.draw{background:var(--soft)}
+.draw p{font-size:13.5px;line-height:1.5;padding:8px 12px 10px;margin:0;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px}
+ol.steps{padding-left:1.2em;gap:8px 36px}.steps li{margin:0;font-size:15.5px}.steps li::marker{font-weight:700}h3+p.s,h3+label{margin-top:8px}
+.m{border-top:3px solid var(--ink);padding-top:16px;margin-top:52px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:14px 32px;align-items:start}
+.m>h3,.m>.why{grid-column:1/-1}
+.m>.why{margin:0 0 4px;max-width:50em}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+dt{font-weight:700;font-size:15px}dd{margin:0;font-size:15.5px}
+.dog dt{color:var(--blue)}.cat dt{color:var(--red)}
+.pics{display:grid;gap:14px}
+.f{display:block;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--ink);font-size:14px}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-bottom:20px}
+label{font-size:14px;font-weight:500;display:block}
+input,select{width:100%;min-height:44px;font:16px 'Noto Sans TC',sans-serif;padding:6px 10px;margin-top:4px;border:1px solid var(--mut);border-radius:4px;background:var(--bg);color:var(--ink)}
+.checks label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:15px}
+.checks input{width:22px;min-height:22px;height:22px;flex:none;margin:0;accent-color:var(--blue)}
+.r{display:grid;grid-template-columns:9em 5em minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-size:15px}
+.r b{font-size:18px}
+.bar{position:relative;height:30px}
+.bar i{position:absolute;left:25%;right:25%;top:5px;height:9px;background:var(--blue);opacity:.45;border-radius:5px}
+.bar::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--line)}
+.bar u{position:absolute;top:0;width:4px;height:19px;margin-left:-2px;background:var(--ink)}
+.bar span{position:absolute;top:15px;font-size:13px;color:var(--mut);transform:translateX(-50%);white-space:nowrap}
+.hi{color:var(--red);font-weight:700}.lo{color:var(--blue);font-weight:700}
+.out{font-size:17px;border-top:3px solid var(--ink);padding-top:12px;margin-top:20px}
+ol,ul{padding-left:1.3em;margin:0 0 12px}li{margin-bottom:6px}
+.ref li{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+@media(min-width:901px){.m .pics{position:sticky;top:64px}}
+@media(max-width:900px){.hero,.m,.two{grid-template-columns:minmax(0,1fr)}.trio{grid-template-columns:repeat(2,minmax(0,1fr))}.trio>figure{grid-column:1/-1}.steps,.three{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){nav{position:static}.r{grid-template-columns:minmax(0,1fr) auto auto;row-gap:2px}.r .bar{grid-column:1/-1;order:9}dl div{grid-template-columns:5.2em minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}.stack td:first-child{padding:0;font-weight:700;font-size:16px}.stack td:first-child::before{display:none}}
+@media(max-width:440px){.trio{grid-template-columns:minmax(0,1fr)}}
+@media print{nav{display:none}.view,.m,figure{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band black"><div class="in hero">
+<div><h1>犬貓心臟超音波</h1>
+<p>先把探頭放對，切面才會對；切面對了，數字才有意義。這裡依掃描順序整理十個標準切面、每個數值的量法、背後的生理與物理，以及臨床上怎麼判讀。</p>
+<p class="s">供獸醫師參考。數值須與臨床表現、胸腔 X 光、血壓及品種參考值一起判讀，不能單獨決定治療。</p></div>
+<div id="hero"></div>
+</div></header>
+<nav aria-label="章節"><div>
+<a href="#prep">準備</a><a href="#views">切面與探頭</a><a href="#measure">測量與意義</a><a href="#calc">數值換算</a><a href="#read">臨床判讀</a><a href="#focus">急診快掃</a><a href="#ref">出處</a>
+</div></nav>
+<main>
+<section class="band" id="prep"><div class="in">
+<h2>從下方掃描，讓心臟貼近探頭</h2>
+<p class="lead">側躺在有開窗的檢查桌上，心臟因重力靠向下側胸壁、肺被推開，聲窗變大。右側切面躺右側，左側切面翻到左側。</p>
+<div class="three">
+<div><h4>保定與環境</h4><p>前肢往頭側拉開，露出腋下。剃毛或撥毛後塗足量耦合膠。喘氣的狗先降溫、安撫。呼吸窘迫的動物先給氧，改站姿或趴姿快掃，不要強迫側躺。</p><p>貓盡量不鎮靜。必須鎮靜時記下藥物：α₂ 致效劑會降低心率與收縮指標，數字不能套用清醒時的參考值。</p></div>
+<div><h4>探頭與機器</h4><p>用相位陣列（心臟）探頭。貓與小型犬約 8–12 MHz，中型犬 5–8 MHz，大型犬 2–5 MHz。頻率越高解析度越好，穿透越淺。</p><p>接上 ECG，舒張末期取 QRS 起點。深度調到心臟佔滿畫面；量壁厚時影格率要大於 40 Hz。</p></div>
+<div><h4>方位記號</h4><p>本頁假設螢幕記號在<strong>右上方</strong>：探頭有記號的那一側，對應畫面右邊。右胸骨旁長軸因此會看到心基在右、心尖在左。</p><p>有些機器或人醫預設相反。開始前用手指輕碰探頭記號端，看畫面哪一側有反應。</p></div>
+</div>
+<h3 style="margin:32px 0 10px">四種模式各回答不同的問題</h3>
+<table class="stack"><thead><tr><th>模式</th><th>物理原理</th><th>用來看</th><th>限制</th></tr></thead><tbody>
+<tr><td>2D（B-mode）</td><td>回波時間換算深度，回波強度換算亮度</td><td>構造、腔室大小、瓣膜形態、積液</td><td>聲束垂直構造時最清楚；側向解析度較差</td></tr>
+<tr><td>M-mode</td><td>單一掃描線隨時間展開，時間解析度最高</td><td>腔徑、壁厚、FS、EPSS、TAPSE</td><td>游標斜切會高估；只代表一條線上的運動</td></tr>
+<tr><td>脈衝波都卜勒 PW</td><td>只取取樣框內的頻移，知道位置</td><td>二尖瓣流入、流出道、肺動脈血流</td><td>速度超過 Nyquist 極限（PRF 的一半）會混疊</td></tr>
+<tr><td>連續波都卜勒 CW</td><td>整條線持續收發，可測高速</td><td>狹窄、逆流、分流的最高速度</td><td>不知道最高速度發生在哪個深度</td></tr>
+<tr><td>彩色都卜勒</td><td>多點平均頻移上色：紅色朝向探頭、藍色遠離探頭</td><td>找逆流、亂流、分流的位置與方向</td><td>噴流面積受增益、PRF、血壓影響，不能單獨分級</td></tr>
+<tr><td>組織都卜勒 TDI</td><td>濾掉快而弱的血流，保留慢而強的心肌訊號</td><td>瓣環速度 S′、E′、A′</td><td>有角度依賴，且受鄰近節段牽動</td></tr>
+</tbody></table>
+<p style="margin-top:16px"><strong>角度決定都卜勒準不準。</strong>量到的速度＝真實速度 × cos θ。夾角 20° 低估約 6%，30° 低估 13%；而壓差與速度平方成正比，30° 時會低估 25%。所以 2D 要讓聲束垂直構造，都卜勒則要讓聲束平行血流，兩者常要不同切面。</p>
+</div></section>
+
+<section class="band" id="views" style="background:var(--soft)"><div class="in">
+<h2>十個標準切面，三個聲窗加劍突下</h2>
+<p class="lead">左圖是探頭在胸壁的位置，藍色端為方位記號；中圖是預期畫面；右圖是實際影像。肋間位置會因體型與胸型不同，以影像為準微調。</p>
+<div id="vlist"></div>
+</div></section>
+
+<section class="band" id="measure"><div class="in">
+<h2>每個數值怎麼量、代表什麼</h2>
+<p class="lead">每項至少取 3 個心搏平均，心房顫動時取更多。犬的腔徑隨體重改變，要用體重標準化的值，不能只背一個固定數字。</p>
+<div id="mlist"></div>
+</div></section>
+
+<section class="band" id="calc" style="background:var(--soft)"><div class="in">
+<h2>依體重換算參考範圍</h2>
+<p class="lead">欄位內是示範數值，請改成病患的測量值；沒量的欄位可清空，只看範圍。長度單位都是 mm。</p>
+<div class="form" id="form">
+<label>物種<select id="sp"><option value="dog">犬</option><option value="cat">貓</option></select></label>
+<label>體重 kg<input id="bw" type="number" inputmode="decimal" step="0.1" min="0" value="8"></label>
+<label>LVIDd<input id="LVIDd" type="number" inputmode="decimal" step="0.1" min="0" value="36"></label>
+<label>LVIDs<input id="LVIDs" type="number" inputmode="decimal" step="0.1" min="0" value="19"></label>
+<label>IVSd<input id="IVSd" type="number" inputmode="decimal" step="0.1" min="0" value="7"></label>
+<label>LVPWd<input id="LVPWd" type="number" inputmode="decimal" step="0.1" min="0" value="7"></label>
+<label>LA（短軸）<input id="LA" type="number" inputmode="decimal" step="0.1" min="0" value="24"></label>
+<label>Ao（短軸）<input id="Ao" type="number" inputmode="decimal" step="0.1" min="0" value="13"></label>
+<label id="tapsel">TAPSE<input id="TAPSE" type="number" inputmode="decimal" step="0.1" min="0" value=""></label>
+</div>
+<div id="rows" aria-live="polite"></div>
+<div class="out" id="verdict" aria-live="polite"></div>
+<div class="two" style="margin-top:36px">
+<div><h3>壓差：簡化 Bernoulli</h3><p class="s">ΔP（mmHg）＝ 4 × V²（m/s）</p>
+<label style="max-width:200px">最高速度 m/s<input id="vel" type="number" inputmode="decimal" step="0.01" min="0" value="3.6"></label>
+<p id="pg" class="out"></p></div>
+<div><h3>犬肺高壓機率（ACVIM 2020）</h3>
+<label style="max-width:200px">TR 最高速度 m/s<input id="trv" type="number" inputmode="decimal" step="0.01" min="0" value="3.2"></label>
+<div class="checks"><label><input type="checkbox" id="s1" checked>心室：收縮期中隔變平、LV 充盈不足*、RV 肥厚或擴張、RV 收縮功能差</label>
+<label><input type="checkbox" id="s2" checked>肺動脈：PA/Ao &gt; 1.0、早期舒張 PR &gt; 2.5 m/s、RPAD &lt; 30%、AT &lt; 52–58 ms 或 AT/ET &lt; 0.30、收縮期切迹</label>
+<label><input type="checkbox" id="s3">右心房與後腔靜脈：擴大</label></div>
+<p id="ph" class="out" aria-live="polite"></p><p class="s">TR 測不到時留空。*左心疾病造成的肺高壓不採用 LV 充盈不足這一項。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="read"><div class="in">
+<h2>判讀順序：先看左心房，再找原因</h2>
+<p class="lead">左心房大小反映長期的充盈負擔，也最能預測心衰竭風險。照同一個順序看，比較不會漏。</p>
+<ol style="max-width:48em">
+<li><strong>左心房大不大？</strong>大代表容量或壓力負荷已經持續一段時間。急性腱索斷裂時左房可以不大，卻已經肺水腫。</li>
+<li><strong>左心室是擴張還是變厚？</strong>擴張想容量負荷或 DCM；變厚想 HCM、壓力負荷或脫水造成的假性變厚。</li>
+<li><strong>收縮好不好？</strong>FS、EF、EPSS 一起看，並考慮逆流與血壓的影響。</li>
+<li><strong>瓣膜與血流：</strong>哪裡有逆流、亂流、分流，速度多快。</li>
+<li><strong>右心與肺動脈：</strong>TR 速度、中隔形狀、RV 與 PA 大小、後腔靜脈。</li>
+<li><strong>積液與腫塊：</strong>心包、胸腔、右心耳與心基。</li>
+</ol>
+<h3 style="margin:36px 0 10px">各疾病的典型組合</h3>
+<table class="stack"><thead><tr><th>疾病</th><th>左心房</th><th>左心室</th><th>收縮</th><th>都卜勒與關鍵徵象</th></tr></thead><tbody>
+<tr><td>黏液瘤樣二尖瓣病 MMVD（犬）</td><td>隨病程變大</td><td>B2 起擴張、變圓</td><td>FS 正常偏高</td><td>瓣葉增厚脫垂、MR 噴流；E 波變高、IVRT 變短</td></tr>
+<tr><td>擴張型心肌病 DCM</td><td>大</td><td>明顯擴張，壁相對薄</td><td>FS、EF 下降，EPSS 上升</td><td>功能性 MR；晚期呈限制型充盈</td></tr>
+<tr><td>肥厚型心肌病 HCM（貓）</td><td>正常到極大</td><td>壁厚 ≥ 6 mm，腔小，乳突肌肥大</td><td>FS 正常或高，末期下降</td><td>SAM 與動態 LVOT 阻塞；E/A 反轉；煙霧狀回音或血栓</td></tr>
+<tr><td>限制型心肌病 RCM（貓）</td><td>很大，常雙房擴大</td><td>厚度與大小大致正常</td><td>正常或略低</td><td>E/A 明顯升高的限制型充盈；可見心內膜纖維化</td></tr>
+<tr><td>肺高壓</td><td>視病因而定</td><td>被壓小，中隔變平</td><td>TAPSE 可能下降</td><td>TR 速度上升，PA 擴張，RPAD 下降，AT 變短</td></tr>
+<tr><td>心包填塞</td><td>常偏小</td><td>偏小，壁看似變厚</td><td>常正常</td><td>積液加上右心房或右心室塌陷；心臟擺動</td></tr>
+<tr><td>開放性動脈導管 PDA</td><td>大</td><td>擴張</td><td>正常或下降</td><td>主肺動脈內連續性亂流，左向右約 5 m/s</td></tr>
+<tr><td>主動脈瓣下狹窄 SAS</td><td>正常或大</td><td>向心性肥厚</td><td>常正常</td><td>LVOT 亂流，主動脈流速升高；常伴 AR</td></tr>
+<tr><td>肺動脈狹窄 PS</td><td>正常</td><td>中隔變平</td><td>常正常</td><td>RV 肥厚，PA 流速升高，狹窄後擴張</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:44px">
+<div><h3>犬 MMVD 分期（ACVIM 2019）</h3><table style="margin-top:8px"><tbody>
+<tr><td><b>A</b></td><td>高風險品種，心臟目前沒有構造異常</td></tr>
+<tr><td><b>B1</b></td><td>有 MMVD、無症狀，影像未達 B2 條件。不需用藥，6–12 個月後複查</td></tr>
+<tr><td><b>B2</b></td><td>無症狀，且同時符合：雜音 ≥ 3/6、LA/Ao ≥ 1.6、LVIDDN ≥ 1.7、VHS &gt; 10.5（依品種調整）。指引建議開始 pimobendan</td></tr>
+<tr><td><b>C</b></td><td>目前或曾經有心衰竭臨床徵象</td></tr>
+<tr><td><b>D</b></td><td>末期，對標準治療反應不佳</td></tr></tbody></table></div>
+<div><h3>貓心肌病分期（ACVIM 2020）</h3><table style="margin-top:8px"><tbody>
+<tr><td><b>A</b></td><td>有風險（好發品種等），尚無心肌病證據</td></tr>
+<tr><td><b>B1</b></td><td>無症狀，左心房正常或輕度擴大，近期風險低</td></tr>
+<tr><td><b>B2</b></td><td>無症狀，左心房中到重度擴大，心衰竭與動脈血栓風險高；考慮 clopidogrel</td></tr>
+<tr><td><b>C</b></td><td>目前或曾經有心衰竭或動脈血栓</td></tr>
+<tr><td><b>D</b></td><td>心衰竭徵象對治療反應不佳</td></tr></tbody></table></div>
+</div>
+<h3 style="margin:44px 0 12px">貓壁厚的三段判讀</h3>
+<div class="three"><div><h4>&lt; 5 mm</h4><p>一般體型的貓視為正常。</p></div><div><h4>5 到 &lt; 6 mm</h4><p>灰色地帶。看體型、家族史、左房、SAM 與 TDI；不確定就列為疑似，日後複查。</p></div><div><h4 class="hi">≥ 6 mm</h4><p>代表肥厚。要先排除高血壓、甲狀腺亢進、脫水與暫時性心肌增厚，才能稱為 HCM。</p></div></div>
+</div></section>
+
+<section class="band black" id="focus"><div class="in">
+<h2>急診快掃：五個問題</h2>
+<p class="lead">呼吸窘迫或休克時不必做完整檢查。站姿或趴姿，邊給氧邊從右胸骨旁掃，每次只看幾秒。</p>
+<table class="stack"><thead><tr><th>問題</th><th>切面</th><th>陽性時看到</th><th>下一步</th></tr></thead><tbody>
+<tr><td>有心包積液嗎？</td><td>右胸骨旁長、短軸；劍突下</td><td>心臟外圈無回音帶，止於心包；右心房塌陷代表填塞</td><td>填塞且不穩定時準備心包穿刺；避免利尿劑</td></tr>
+<tr><td>左心房大嗎？</td><td>右胸骨旁短軸（心基）</td><td>LA 目視明顯大於 Ao 的 1.5 倍以上</td><td>合併多處 B-lines 時，支持心因性肺水腫</td></tr>
+<tr><td>收縮如何？</td><td>短軸乳突肌層</td><td>腔大而幾乎不動，或腔室收縮到幾乎消失</td><td>前者想 DCM、敗血症；後者想低血容、HCM</td></tr>
+<tr><td>右心是否過大？</td><td>短軸乳突肌層</td><td>RV 變大、中隔變平，LV 呈 D 形</td><td>想肺高壓、肺栓塞、心絲蟲</td></tr>
+<tr><td>血容量夠嗎？</td><td>短軸加後腔靜脈</td><td>腔小、壁看似變厚，後腔靜脈細扁</td><td>想低血容；補液後重掃比較</td></tr>
+</tbody></table>
+<div class="two" style="margin-top:28px"><div id="tamp"></div><div><h3>容易看錯的地方</h3><ul style="margin-top:10px">
+<li>心包脂肪有回音且隨心臟一起動；胸水會延伸到肺葉之間，並勾勒出銳利的肺緣。</li>
+<li>心包積液常要從兩個以上的切面確認，別把擴大的左心房或胸水當成心包積液。</li>
+<li>左心房不大，不能排除急性腱索斷裂造成的肺水腫。</li>
+<li>貓胸水合併左房明顯擴大，心因性的可能性高，但仍應抽液化驗。</li>
+<li>快掃沒看到異常，不等於心臟正常。穩定後補做完整檢查。</li></ul></div></div>
+</div></section>
+
+<section class="band" id="ref"><div class="in">
+<h2>出處與授權</h2>
+<p>超音波影像皆取自 CC BY 授權的開放取用論文，僅裁切與縮放，各圖下方標明出處。探頭擺放圖與切面示意圖為本頁自行繪製，非依比例。</p>
+<ol class="ref" id="refs"></ol>
+<p class="s">沒有附出處的操作要點屬於獸醫心臟超音波的通用做法。標準切面名稱與聲窗位置依 Thomas WP 等 1993 年的建議（J Vet Intern Med 1993;7:247–252）。</p>
+</div></section>
+</main>
+<script src="echo.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
